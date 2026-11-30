@@ -388,9 +388,26 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
   const [afficheAbs, setAfficheAbs] = useState(false);
   const [abs, setAbs] = useState(null);
 
+  //  🔴 LA FENÊTRE S'OUVRAIT VIDE. Corriger une seule appréciation puis
+  //  enregistrer effaçait toutes les autres, et la décision du conseil :
+  //  on enregistrait ce que la fenêtre montrait, c'est-à-dire rien. On relit
+  //  donc ce qui est en base, et l'on n'autorise l'enregistrement qu'une fois
+  //  cette lecture faite (`relu`).
+  const [relu, setRelu] = useState(false);
   useEffect(() => {
-    if (resultat) { setAppGen(""); setDecision(""); setAppMat({}); setMsg(""); }
-  }, [resultat]);
+    if (!resultat) return;
+    let vivant = true;
+    setAppGen(""); setDecision(""); setAppMat({}); setMsg(""); setRelu(false);
+    api.getAppreciations(resultat.eleve.id, periodeId)
+      .then((a) => {
+        if (!vivant) return;
+        setAppGen(a.appreciation_generale); setDecision(a.decision); setAppMat(a.parMatiere);
+        setRelu(true);
+      })
+      .catch((e) => { if (vivant) onErreur(`Appréciations déjà saisies illisibles : ${e.message}. Rouvrez le bulletin avant de l'enregistrer.`); });
+    return () => { vivant = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultat, periodeId]);
 
   useEffect(() => {
     if (!resultat || !classeId || !periodeId) { setAfficheAbs(false); setAbs(null); return; }
@@ -418,6 +435,7 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
   const majMat = (id, v) => setAppMat((s) => ({ ...s, [id]: v }));
 
   async function publier() {
+    if (!relu) return;   // jamais d'enregistrement avant d'avoir relu l'existant
     setSaving(true); setMsg(""); onErreur("");
     try {
       await api.publierUnBulletin(ecoleId, classeId, periodeId, resultat, {
@@ -460,13 +478,15 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
             <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Décision du conseil</span>
             <select value={decision} onChange={(e) => setDecision(e.target.value)}
               className="w-full rounded-lg border border-navy-900/15 bg-white px-3 py-2.5 text-sm outline-none focus:border-or-500">
-              {DECISIONS.map((d) => <option key={d} value={d}>{d || "—"}</option>)}
+              {/* Une décision saisie autrefois hors de la liste reste affichée telle quelle. */}
+              {(decision && !DECISIONS.includes(decision) ? [...DECISIONS, decision] : DECISIONS)
+                .map((d) => <option key={d} value={d}>{d || "—"}</option>)}
             </select>
           </label>
         </div>
         {msg && <p className="text-sm text-emerald-700">{msg}</p>}
         <div className="flex justify-end gap-2">
-          <Bouton variante="or" onClick={publier} disabled={saving}>{saving ? "Enregistrement…" : "💾 Enregistrer"}</Bouton>
+          <Bouton variante="or" onClick={publier} disabled={saving || !relu}>{saving ? "Enregistrement…" : !relu ? "Lecture…" : "💾 Enregistrer"}</Bouton>
         </div>
       </div>
 

@@ -600,7 +600,8 @@ function PanneauGrille({ ecoleId, grille, onChange, onErreur }) {
   const copierPartout = async () => {
     try {
       const valides = lignes.filter((l) => l.heure_debut && l.heure_fin);
-      for (const [j] of api.JOURS) if (j !== jour) await api.sauverGrilleJour(ecoleId, j, valides);
+      //  Un seul appel, une seule transaction : tous les jours ou aucun.
+      await api.sauverGrilleJours(ecoleId, api.JOURS.map(([j]) => j).filter((j) => j !== jour), valides);
       await onChange();
       toast.succes("Grille copiée sur tous les jours.");
     } catch (e) { onErreur(e.message); }

@@ -11,6 +11,7 @@ import { periodeDeReference } from "@/lib/dashboard.js";
 import { isoJour } from "@/lib/apercuEnfant.js";
 import { useConfirm, useToast } from "@/composants/Feedback.jsx";
 import { dateFr } from "@/lib/dates.js";
+import { notesModifiees, nbModifiees, lireBrouillon, ecrireBrouillon, effacerBrouillon } from "@/lib/saisieNotes.js";
 
 const TYPES = ["devoir", "composition", "examen", "interro", "tp", "oral", "projet"];
 
@@ -45,6 +46,24 @@ export default function Notes() {
   const [evalActive, setEvalActive] = useState(null);
   const [erreur, setErreur] = useState("");
   const [modale, setModale] = useState(false);
+  //  Des notes tapées mais pas encore enregistrées (signalé par la grille).
+  const [aPerdre, setAPerdre] = useState(false);
+
+  //  Changer de classe, de période, de matière ou d'évaluation démonte la
+  //  grille : on demande d'abord, au lieu de perdre la saisie en silence.
+  const siRienAPerdre = (action) => async (...args) => {
+    if (aPerdre) {
+      const ok = await confirmer({
+        titre: "Notes non enregistrées",
+        message: "Des notes saisies n'ont pas été enregistrées. Si vous continuez, elles seront perdues.",
+        confirmer: "Continuer sans enregistrer",
+      });
+      if (!ok) return;
+      if (evalActive) effacerBrouillon(evalActive.id);
+      setAPerdre(false);
+    }
+    action(...args);
+  };
 
   useEffect(() => {
     (async () => {
@@ -163,9 +182,9 @@ export default function Notes() {
 
         {/* Sélecteurs */}
         <div className="flex flex-wrap gap-3">
-          <Selecteur label="Classe" value={classeId} onChange={setClasseId} options={classes.map((c) => [c.id, c.libelle])} />
-          <Selecteur label="Période" value={periodeId} onChange={setPeriodeId} options={periodes.map((p) => [p.id, p.libelle])} />
-          <Selecteur label="Matière" value={matiereId} onChange={setMatiereId} options={matieresVisibles.map((m) => [m.id, m.libelle])} />
+          <Selecteur label="Classe" value={classeId} onChange={siRienAPerdre(setClasseId)} options={classes.map((c) => [c.id, c.libelle])} />
+          <Selecteur label="Période" value={periodeId} onChange={siRienAPerdre(setPeriodeId)} options={periodes.map((p) => [p.id, p.libelle])} />
+          <Selecteur label="Matière" value={matiereId} onChange={siRienAPerdre(setMatiereId)} options={matieresVisibles.map((m) => [m.id, m.libelle])} />
         </div>
 
         {!pret ? (
@@ -199,7 +218,7 @@ export default function Notes() {
                   {evaluations.map((ev) => (
                     <li key={ev.id} className={ev.actif === false ? "opacity-60" : ""}>
                       <button
-                        onClick={() => setEvalActive(ev)}
+                        onClick={() => { if (evalActive?.id !== ev.id) siRienAPerdre(setEvalActive)(ev); }}
                         className={`w-full rounded-xl border p-3 text-left text-sm transition ${
                           evalActive?.id === ev.id ? "border-or-500 bg-or-500/10" : "border-navy-900/10 hover:border-navy-900/30"
                         }`}
@@ -247,6 +266,7 @@ export default function Notes() {
                   anneeId={annee.id}
                   evaluation={evalActive}
                   onErreur={setErreur}
+                  onModifie={setAPerdre}
                 />
               ) : (
                 <Carte className="grid h-full place-items-center p-10 text-sm text-navy-900/40">
@@ -294,34 +314,76 @@ function Selecteur({ label, value, onChange, options }) {
   );
 }
 
-function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur }) {
+function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModifie }) {
   const [eleves, setEleves] = useState([]);
   const [valeurs, setValeurs] = useState({}); // eleve_id -> {valeur, absent}
+  //  Ce qui est en base (lu ou enregistré) : la référence du « non enregistré ».
+  const [initiales, setInitiales] = useState({});
   const [chargement, setChargement] = useState(true);
   const [enregistre, setEnregistre] = useState(false);
   const [enCours, setEnCours] = useState(false);
+  const [brouillonRendu, setBrouillonRendu] = useState(false);
 
   useEffect(() => {
+    let vivant = true;
     (async () => {
       setChargement(true);
       setEnregistre(false);
+      setBrouillonRendu(false);
       try {
         const els = await api.getElevesClasse(ecoleId, classeId, anneeId);
         const notes = await api.getNotesEvaluation(evaluation.id);
+        if (!vivant) return;
         setEleves(els);
         const v = {};
         for (const n of notes) v[n.eleve_id] = { valeur: n.valeur ?? "", absent: n.absent };
-        setValeurs(v);
+        setInitiales(v);
+        //  Une saisie quittée sans enregistrer (clic dans le menu, onglet
+        //  fermé) est rendue telle quelle — seulement si elle diffère encore
+        //  de ce qui est en base.
+        const b = lireBrouillon(evaluation.id);
+        if (b && notesModifiees(v, b.valeurs)) { setValeurs(b.valeurs); setBrouillonRendu(true); }
+        else { setValeurs(v); effacerBrouillon(evaluation.id); }
       } catch (e) {
-        onErreur(e.message);
+        if (vivant) onErreur(e.message);
       } finally {
-        setChargement(false);
+        if (vivant) setChargement(false);
       }
     })();
+    return () => { vivant = false; };
   }, [ecoleId, classeId, anneeId, evaluation.id, onErreur]);
 
-  const maj = (eleveId, patch) =>
+  const modifie = !chargement && notesModifiees(initiales, valeurs);
+  const nbNonEnregistrees = modifie ? nbModifiees(initiales, valeurs) : 0;
+
+  //  Le parent doit savoir s'il y a des notes à perdre avant de changer de
+  //  classe, de matière ou d'évaluation.
+  useEffect(() => { onModifie?.(modifie); }, [modifie, onModifie]);
+  useEffect(() => () => onModifie?.(false), [onModifie]);
+
+  //  Brouillon sur ce poste, et avertissement du navigateur à la fermeture.
+  useEffect(() => {
+    if (chargement) return;
+    if (modifie) ecrireBrouillon(evaluation.id, valeurs);
+    else effacerBrouillon(evaluation.id);
+  }, [modifie, valeurs, chargement, evaluation.id]);
+  useEffect(() => {
+    if (!modifie) return;
+    const avertir = (e) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", avertir);
+    return () => window.removeEventListener("beforeunload", avertir);
+  }, [modifie]);
+
+  function abandonnerBrouillon() {
+    effacerBrouillon(evaluation.id);
+    setValeurs(initiales);
+    setBrouillonRendu(false);
+  }
+
+  const maj = (eleveId, patch) => {
+    setEnregistre(false);
     setValeurs((s) => ({ ...s, [eleveId]: { ...s[eleveId], ...patch } }));
+  };
 
   async function enregistrer() {
     setEnCours(true);
@@ -336,6 +398,10 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur }) {
         };
       });
       await api.enregistrerNotes(ecoleId, evaluation.id, notes);
+      //  Ce qui vient d'être enregistré devient la nouvelle référence.
+      setInitiales(valeurs);
+      effacerBrouillon(evaluation.id);
+      setBrouillonRendu(false);
       setEnregistre(true);
     } catch (e) {
       onErreur(e.message);
@@ -353,10 +419,20 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur }) {
           {eleves.length} élève(s) · barème /{evaluation.bareme}
         </p>
         <div className="flex items-center gap-3">
-          {enregistre && <span className="text-xs text-emerald-700">✓ Enregistré</span>}
+          {modifie
+            ? <span className="text-xs font-semibold text-or-600">● {nbNonEnregistrees} note{nbNonEnregistrees > 1 ? "s" : ""} non enregistrée{nbNonEnregistrees > 1 ? "s" : ""}</span>
+            : enregistre && <span className="text-xs text-emerald-700">✓ Enregistré</span>}
           <Bouton onClick={enregistrer} disabled={enCours}>{enCours ? "…" : "Enregistrer"}</Bouton>
         </div>
       </div>
+      {brouillonRendu && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-or-500/30 bg-or-500/10 px-5 py-2.5 text-sm text-navy-900">
+          <span>Une saisie non enregistrée a été retrouvée sur ce poste. Vérifiez-la puis enregistrez.</span>
+          <button onClick={abandonnerBrouillon} className="text-xs font-medium text-rose-700 hover:underline">
+            Abandonner cette saisie
+          </button>
+        </div>
+      )}
       {eleves.length === 0 ? (
         <EtatVide icone="✎" titre="Aucun élève inscrit">Inscrivez des élèves dans cette classe pour saisir les notes.</EtatVide>
       ) : (

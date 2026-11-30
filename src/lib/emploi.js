@@ -92,19 +92,24 @@ export async function getGrille(ecoleId) {
   return data ?? [];
 }
 
-// Remplace tous les créneaux d'un jour par la liste fournie.
-export async function sauverGrilleJour(ecoleId, jour, lignes) {
-  const { error: eDel } = await supabase
-    .from("creneaux_horaires").delete().eq("ecole_id", ecoleId).eq("jour", jour);
-  if (eDel) throw eDel;
-  const rows = (lignes ?? []).map((l, i) => ({
-    ecole_id: ecoleId, jour,
-    ordre: i, heure_debut: l.heure_debut, heure_fin: l.heure_fin, pause: !!l.pause,
-  }));
-  if (rows.length === 0) return [];
-  const { data, error } = await supabase.from("creneaux_horaires").insert(rows).select();
+// Remplace la grille d'un ou plusieurs jours par la même liste, en UNE
+// transaction (mig. 235). Avant : « effacer » puis « réinsérer » depuis le
+// navigateur — une coupure entre les deux laissait un jour sans grille, et
+// « copier sur les autres jours » faisait cinq allers-retours.
+export function lignesGrille(lignes) {
+  return (lignes ?? []).map((l) => ({ heure_debut: l.heure_debut, heure_fin: l.heure_fin, pause: !!l.pause }));
+}
+
+export async function sauverGrilleJours(ecoleId, jours, lignes) {
+  const { data, error } = await supabase.rpc("remplacer_grille_horaire", {
+    p_ecole: ecoleId, p_jours: jours, p_lignes: lignesGrille(lignes),
+  });
   if (error) throw error;
   return data ?? [];
+}
+
+export async function sauverGrilleJour(ecoleId, jour, lignes) {
+  return sauverGrilleJours(ecoleId, [jour], lignes);
 }
 
 // --- Salles ---
@@ -206,23 +211,24 @@ export async function getTousEmplois(ecoleId) {
   return data ?? [];
 }
 
-// Applique une génération : remplace l'emploi du temps des classes concernées.
-export async function appliquerGeneration(ecoleId, classeIds, creneaux) {
-  if (classeIds.length) {
-    const { error: eDel } = await supabase
-      .from("emplois_du_temps").delete().eq("ecole_id", ecoleId).in("classe_id", classeIds);
-    if (eDel) throw eDel;
-  }
-  const rows = (creneaux ?? []).map((c) => ({
-    ecole_id: ecoleId,
+// Applique une génération : remplace l'emploi du temps des classes
+// concernées, en UNE transaction (mig. 235). Avant, l'effacement et
+// l'insertion étaient deux appels : une coupure entre les deux laissait ces
+// classes SANS emploi du temps, y compris ce qui avait été saisi à la main.
+export function creneauxGeneration(creneaux) {
+  return (creneaux ?? []).map((c) => ({
     classe_id: c.classe_id, jour: c.jour,
     heure_debut: c.heure_debut, heure_fin: c.heure_fin,
-    matiere_id: c.matiere_id, enseignant_id: c.enseignant_id || null, salle: c.salle || null,
+    matiere_id: c.matiere_id || null, enseignant_id: c.enseignant_id || null, salle: c.salle || null,
   }));
-  if (rows.length === 0) return { inseres: 0 };
-  const { error } = await supabase.from("emplois_du_temps").insert(rows);
+}
+
+export async function appliquerGeneration(ecoleId, classeIds, creneaux) {
+  const { data, error } = await supabase.rpc("appliquer_generation_edt", {
+    p_ecole: ecoleId, p_classes: classeIds ?? [], p_creneaux: creneauxGeneration(creneaux),
+  });
   if (error) throw error;
-  return { inseres: rows.length };
+  return { inseres: Number(data) || 0 };
 }
 
 // --- Import d'un emploi du temps PDF (mig. 222) ---

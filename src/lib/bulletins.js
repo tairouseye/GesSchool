@@ -169,54 +169,92 @@ export async function getDernierBulletin(eleveId, anneeId) {
   return l || null;
 }
 
-// Publie (persiste) les bulletins calculés → visibles par les parents.
+// ===================================================================
+//  Enregistrer les bulletins — UNE transaction en base (mig. 235)
+//
+//  🔴 AVANT : trois appels depuis le navigateur — upsert des bulletins,
+//  effacement des lignes, réinsertion. Une coupure entre les deux derniers
+//  laissait des bulletins SANS lignes. Et l'enregistrement de la classe
+//  réécrivait les lignes sans leurs appréciations : il effaçait celles que
+//  les enseignants avaient saisies, élève par élève.
+//
+//  Désormais `enregistrer_bulletins` fait tout ou rien, et une clé ABSENTE
+//  du paquet garde la valeur en base. D'où deux préparations distinctes :
+//  la classe n'envoie AUCUNE appréciation ; la fenêtre d'un bulletin envoie
+//  les siennes (qu'elle a relues avec `getAppreciations`).
+// ===================================================================
+
+/** Paquet de la classe entière : résultats du calcul, sans appréciation. */
+export function paquetClasse(resultats) {
+  return (resultats?.eleves || []).map((r) => ({
+    eleve_id: r.eleve.id,
+    moyenne: r.moyenne,
+    rang: r.rang,
+    effectif: resultats.effectif ?? null,
+    mention: r.mention,
+    lignes: (r.lignes || []).map((l) => ({ matiere_id: l.matiere_id, moyenne: l.moyenne, coefficient: l.coef })),
+  }));
+}
+
+/** Paquet d'UN bulletin, avec appréciations et décision (clés présentes). */
+export function paquetUnBulletin(r, extra = {}) {
+  const apps = extra.appreciations || {};
+  return [{
+    eleve_id: r.eleve.id,
+    moyenne: r.moyenne,
+    rang: r.rang,
+    effectif: extra.effectif ?? null,
+    mention: r.mention,
+    appreciation_generale: (extra.appreciation_generale || "").trim() || null,
+    decision: extra.decision || null,
+    lignes: (r.lignes || []).map((l) => ({
+      matiere_id: l.matiere_id, moyenne: l.moyenne, coefficient: l.coef,
+      appreciation: (apps[l.matiere_id] || "").trim() || null,
+    })),
+  }];
+}
+
+async function enregistrer(classeId, periodeId, paquet) {
+  const { data, error } = await supabase.rpc("enregistrer_bulletins", {
+    p_classe: classeId, p_periode: periodeId, p_bulletins: paquet,
+  });
+  if (error) throw error;
+  return Number(data) || 0;
+}
+
+/**
+ * Ce qui a déjà été saisi sur le bulletin d'un élève : appréciation
+ * générale, décision, appréciation par matière. La fenêtre du bulletin
+ * s'ouvrait vide : ré-enregistrer effaçait tout ce qui y était.
+ */
+export async function getAppreciations(eleveId, periodeId) {
+  const vide = { appreciation_generale: "", decision: "", parMatiere: {} };
+  if (!eleveId || !periodeId) return vide;
+  const { data: b, error } = await supabase
+    .from("bulletins")
+    .select("id, appreciation_generale, decision")
+    .eq("eleve_id", eleveId).eq("periode_id", periodeId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!b) return vide;
+  const { data: lignes, error: e2 } = await supabase
+    .from("bulletin_lignes")
+    .select("matiere_id, appreciation")
+    .eq("bulletin_id", b.id);
+  if (e2) throw e2;
+  const parMatiere = {};
+  for (const l of lignes ?? []) if (l.appreciation) parMatiere[l.matiere_id] = l.appreciation;
+  return { appreciation_generale: b.appreciation_generale || "", decision: b.decision || "", parMatiere };
+}
+
+// Enregistre les bulletins calculés de la classe (ils naissent en brouillon,
+// invisibles du parent : la diffusion passe par `avancerBulletins`).
 export async function publierBulletins(ecoleId, classeId, periodeId, resultats) {
   const eleves = resultats.eleves || [];
   if (!eleves.length) return 0;
-  const genere_le = new Date().toISOString();
+  await enregistrer(classeId, periodeId, paquetClasse(resultats));
 
-  // 1) Upsert de TOUS les bulletins en un seul appel (au lieu d'un par élève).
-  const { data: bulletins, error } = await supabase
-    .from("bulletins")
-    .upsert(
-      eleves.map((r) => ({
-        ecole_id: ecoleId,
-        eleve_id: r.eleve.id,
-        classe_id: classeId,
-        periode_id: periodeId,
-        moyenne_generale: r.moyenne,
-        rang: r.rang,
-        effectif: resultats.effectif,
-        mention: r.mention,
-        genere_le,
-      })),
-      { onConflict: "eleve_id,periode_id" }
-    )
-    .select("id, eleve_id");
-  if (error) throw error;
-
-  const idParEleve = Object.fromEntries((bulletins ?? []).map((b) => [b.eleve_id, b.id]));
-  const bulletinIds = Object.values(idParEleve);
-
-  // 2) Remplace toutes les lignes en masse (un delete + un insert groupés).
-  if (bulletinIds.length) {
-    const { error: eDel } = await supabase.from("bulletin_lignes").delete().in("bulletin_id", bulletinIds);
-    if (eDel) throw eDel;
-  }
-  const lignes = [];
-  for (const r of eleves) {
-    const bid = idParEleve[r.eleve.id];
-    if (!bid) continue;
-    for (const l of r.lignes) {
-      lignes.push({ ecole_id: ecoleId, bulletin_id: bid, matiere_id: l.matiere_id, moyenne: l.moyenne, coefficient: l.coef });
-    }
-  }
-  if (lignes.length) {
-    const { error: eIns } = await supabase.from("bulletin_lignes").insert(lignes);
-    if (eIns) throw eIns;
-  }
-
-  // 3) Archivage GED (best-effort, non bloquant).
+  // Archivage GED (best-effort, non bloquant), une fois la base à jour.
   for (const r of eleves) {
     archiverDocument(ecoleId, {
       type: "bulletin", famille: "pedagogie", titre: "Bulletin de notes",
@@ -231,35 +269,7 @@ export async function publierBulletins(ecoleId, classeId, periodeId, resultats) 
 
 // Publie UN bulletin avec ses appréciations (par matière + générale + décision).
 export async function publierUnBulletin(ecoleId, classeId, periodeId, r, extra = {}) {
-  const { data: b, error } = await supabase
-    .from("bulletins")
-    .upsert({
-      ecole_id: ecoleId,
-      eleve_id: r.eleve.id,
-      classe_id: classeId,
-      periode_id: periodeId,
-      moyenne_generale: r.moyenne,
-      rang: r.rang,
-      effectif: extra.effectif ?? null,
-      mention: r.mention,
-      appreciation_generale: extra.appreciation_generale || null,
-      decision: extra.decision || null,
-      genere_le: new Date().toISOString(),
-    }, { onConflict: "eleve_id,periode_id" })
-    .select("id")
-    .single();
-  if (error) throw error;
-
-  await supabase.from("bulletin_lignes").delete().eq("bulletin_id", b.id);
-  const apps = extra.appreciations || {};
-  const lignes = r.lignes.map((l) => ({
-    ecole_id: ecoleId, bulletin_id: b.id, matiere_id: l.matiere_id,
-    moyenne: l.moyenne, coefficient: l.coef, appreciation: apps[l.matiere_id] || null,
-  }));
-  if (lignes.length) {
-    const { error: e2 } = await supabase.from("bulletin_lignes").insert(lignes);
-    if (e2) throw e2;
-  }
+  const n = await enregistrer(classeId, periodeId, paquetUnBulletin(r, extra));
   // Archivage GED (best-effort, non bloquant).
   archiverDocument(ecoleId, {
     type: "bulletin", famille: "pedagogie", titre: "Bulletin de notes",
@@ -268,7 +278,7 @@ export async function publierUnBulletin(ecoleId, classeId, periodeId, r, extra =
     periode_id: periodeId,
     donnees: { moyenne: r.moyenne, rang: r.rang, effectif: extra.effectif ?? null, mention: r.mention, decision: extra.decision || null },
   });
-  return b.id;
+  return n;
 }
 
 // --- Configuration de notation par école (barème, mentions, options) ---

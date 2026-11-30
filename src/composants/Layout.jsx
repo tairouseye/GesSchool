@@ -250,6 +250,28 @@ export default function Layout() {
       .filter((p) => (vus.has(p.to) ? false : vus.add(p.to)));
   })();
 
+  //  🔴 LA GRILLE CACHAIT LA PAGE (audit du 30/11/2026, P1-12). Sur
+  //  téléphone, elle ne se fermait que par `ouvrirTuile`. Une page ouverte
+  //  autrement — résultat de recherche, notification, lien, bouton retour —
+  //  se chargeait DESSOUS : l'adresse changeait, l'écran non, et l'on
+  //  croyait que la recherche ne marchait pas.
+  //  Règle : tout changement d'adresse ferme la grille, sauf celui que
+  //  provoque `changerEspace`, qui l'ouvre exprès (`garderTuiles`). Le
+  //  premier affichage n'est pas un changement : la grille d'accueil reste.
+  const cheminVu = useRef(location.pathname);
+  const garderTuiles = useRef(false);
+  useEffect(() => {
+    const avant = cheminVu.current;
+    if (avant === location.pathname) return;
+    cheminVu.current = location.pathname;
+    //  « / » n'est qu'un aiguillage : il renvoie aussitôt vers l'accueil du
+    //  rôle (RedirectionAccueil). Ce n'est pas un geste de l'utilisateur, la
+    //  grille d'arrivée doit rester ouverte.
+    if (avant === "/") return;
+    if (garderTuiles.current) { garderTuiles.current = false; return; }
+    setTuiles(false);
+  }, [location.pathname]);
+
   const changerEspace = (e) => {
     setEspaceId(e.id);
     setMenu(false);
@@ -261,7 +283,11 @@ export default function Layout() {
     //  quand il n'y a rien à signer — on atterrissait donc sur une page
     //  absente du menu. `routeDAtterrissage` applique ici la règle que la
     //  connexion applique déjà : du travail d'abord.
-    navigate(routeDAtterrissage(e, roles, estPromoteur, modulesActifs, ecole) || e.accueil);
+    const cible = routeDAtterrissage(e, roles, estPromoteur, modulesActifs, ecole) || e.accueil;
+    //  Seulement si l'adresse va vraiment changer : sinon le drapeau
+    //  resterait levé et garderait la grille au changement suivant.
+    if (cible !== location.pathname) garderTuiles.current = true;
+    navigate(cible);
   };
 
   // Ouvrir une page depuis une tuile (mobile) : referme la grille.
