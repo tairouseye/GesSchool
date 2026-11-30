@@ -5,6 +5,14 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.319.0] — Ne plus rien perdre
+Étape 1 de l'audit de l'espace École du 30 novembre 2026. Migration 235.
+- **Bulletins : les appréciations ne disparaissent plus.** La fenêtre d'un bulletin s'ouvrait vide : corriger une appréciation puis enregistrer effaçait toutes les autres et la décision. Elle relit désormais ce qui a été saisi, et « Enregistrer » attend la fin de cette lecture. Le bouton « Enregistrer » de la classe ne touche plus aux appréciations.
+- **Bulletins, emploi du temps et grille horaire enregistrés d'un seul bloc** (mig. 235) : tout réussit ou rien ne change. Une coupure de réseau ne laisse plus un bulletin sans lignes, ni des classes sans emploi du temps, ni un jour sans grille. « Copier sur les autres jours » se fait en un seul geste.
+- **Notes non enregistrées** : « ● 3 notes non enregistrées » s'affiche ; changer de classe, de période, de matière ou d'évaluation demande confirmation ; fermer l'onglet avertit. Une saisie quittée par le menu est retrouvée au retour, avec un message.
+- **« Nouvelle note » seulement pour une vraie note** (mig. 235) : plus d'alerte aux parents pour une case vide ou un élève absent. Une case laissée vide puis remplie plus tard prévient désormais la famille.
+- **Téléphone** : une page ouverte par la recherche, une notification ou un lien n'est plus cachée sous la grille des modules.
+
 ## [2.318.0] — La caisse règle aussi les mois pas encore facturés
 Migration 234.
 - **Encaisser** : après le choix de l'élève, la fenêtre montre ses factures ouvertes **et les mois sans facture**. Les mois en retard et le mois en cours sont cochés d'office ; la facture du mois naît réglée, le reçu s'imprime comme d'habitude. Avant, une famille en retard sur un mois non facturé ressortait « rien à régler », et il fallait passer par « Plus → Encaisser une avance ».

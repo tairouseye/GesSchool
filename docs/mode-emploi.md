@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.318 · mise à jour du 9 novembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.319 · mise à jour du 30 novembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -367,6 +367,8 @@ Les classes du préscolaire n'ont pas de notes. À la place, le **suivi des acqu
 ---
 
 ## 6. Notes (menu **Notes**)
+
+> **Rien ne se perd** (version 2.319). Tant que des notes tapées ne sont pas enregistrées, « ● 3 notes non enregistrées » s’affiche ; changer de classe, de période, de matière ou d’évaluation demande confirmation. Si vous quittez la page par le menu, la saisie est retrouvée au retour, avec un message : vérifiez-la puis cliquez **Enregistrer**. Les parents ne sont prévenus « Nouvelle note » que pour une vraie note — jamais pour une case vide ou un élève absent.
 
 ### 6.1 Le principe
 
