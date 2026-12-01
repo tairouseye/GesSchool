@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.319 · mise à jour du 30 novembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.320 · mise à jour du 30 novembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -420,6 +420,8 @@ Cliquez l'évaluation : la liste des élèves de la classe apparaît.
 
 Les bulletins naissent en **brouillon** : **le parent ne les voit pas encore**.
 
+> **Des bulletins justes** (version 2.320). Seuls les élèves **inscrits** ou **réinscrits** comptent : un élève pré-inscrit, transféré, en abandon ou exclu n’apparaît plus dans la classe, ni dans l’effectif imprimé. Deux élèves à la même moyenne ont **le même rang** (« 2e ex aequo »), et le suivant est 4e. Si une matière évaluée n’a pas de coefficient, un encadré le signale, avec un lien vers **Paramètres → Structure académique**. Une note au-dessus du barème (25 sur 20) est refusée dès la saisie.
+
 ### 7.2 Le panneau « Circuit »
 Il apparaît dès qu'une classe a des bulletins et répond à la seule question qui compte : *est-ce que les familles le voient ?*
 
@@ -430,9 +432,12 @@ Il apparaît dès qu'une classe a des bulletins et répond à la seule question 
 | **Publié** | Visible dans l'espace parent. |
 
 - **✓ Valider** puis **📤 Publier aux parents** font avancer **toute la classe**.
+- **↩️ Rouvrir pour correction** ramène en brouillon une classe **validée** mais pas encore publiée.
 - **↩️ Retirer de l'espace parent** ramène en brouillon — l'écran prévient que les familles qui l'ont déjà consulté ne le verront plus.
 - Le panneau indique **combien de familles ont consulté** le bulletin (« 7 consultés sur 12 publiés »).
 - Une classe dont les bulletins sont **dispersés entre deux états** est signalée comme telle : on ne vous dira pas « publié » si trois élèves sont restés en brouillon.
+- **📢 À la publication, les familles sont prévenues** : « Bulletin disponible », qui ouvre directement la rubrique Bulletins de l’enfant.
+- **🔒 Un bulletin validé ou publié ne se modifie plus**, par personne : ni sa moyenne, ni ses appréciations, ni sa décision. Pour le corriger, la direction le **rouvre** (ou le **retire** s’il est publié), on corrige, puis on valide à nouveau. Chaque retour en brouillon est inscrit au journal des actes.
 - **Seule la direction** arrête et diffuse. Un enseignant voit l'état de sa classe mais n'a aucun bouton — et cela vaut aussi par l'API, pas seulement à l'écran.
 
 #### Si un bulletin ne correspond plus aux notes
@@ -443,7 +448,7 @@ Le panneau « Circuit » **le détecte seul** et affiche un encadré rouge :
 
 > ⚠️ 3 bulletin(s) ne correspondent plus aux notes actuelles — avec le **nom** de chaque élève, l'ancienne et la nouvelle valeur (`12.25 → 14.5`), et le nombre de **familles qui ont déjà consulté** le chiffre dépassé.
 
-**Pour corriger** : **Calculer les bulletins**, puis **💾 Enregistrer les bulletins**. Ceux qui sont déjà publiés **le restent** — la correction parvient aussitôt aux familles, sans avoir à republier.
+**Pour corriger** (version 2.320) : **↩️ Rouvrir pour correction** — ou **↩️ Retirer de l’espace parent** s’il est publié —, puis **Calculer les bulletins**, **💾 Enregistrer les bulletins**, et valider (puis publier) à nouveau. Un bulletin validé étant figé, le simple réenregistrement ne passe plus : c’est voulu, une famille ne voit plus changer un bulletin sans qu’il ait été rouvert.
 
 Deux précisions :
 - Un **brouillon** périmé n'est jamais signalé : rien n'a été arrêté ni diffusé, et le recalculer est le geste normal.

@@ -67,9 +67,12 @@ Il répond à la seule question qui compte : *est-ce que les familles le voient 
 | **Publié** | visible dans l'espace parent |
 
 - **✓ Valider** puis **📤 Publier aux parents** font avancer **toute la classe**.
+- **↩️ Rouvrir pour correction** ramène en brouillon une classe validée, pas encore publiée.
 - **↩️ Retirer de l'espace parent** ramène en brouillon, en vous prévenant que les familles qui l'ont lu ne le verront plus.
+- À la publication, les familles reçoivent **« Bulletin disponible »**.
+- **🔒 Un bulletin validé ne se modifie plus**, par personne. Pour le corriger : le rouvrir, corriger, valider à nouveau.
 
-> **Si une note change après la diffusion**, le panneau vous le dit de lui-même, en rouge : « 3 bulletins ne correspondent plus aux notes actuelles », avec les noms, l'ancienne et la nouvelle valeur, et combien de familles ont déjà lu le chiffre dépassé. Pour corriger : **Calculer**, puis **Enregistrer**. Les bulletins publiés le restent — la correction part aussitôt.
+> **Si une note change après la diffusion**, le panneau vous le dit de lui-même, en rouge : « 3 bulletins ne correspondent plus aux notes actuelles », avec les noms, l'ancienne et la nouvelle valeur, et combien de familles ont déjà lu le chiffre dépassé. Pour corriger : **Rouvrir pour correction** (ou **Retirer de l'espace parent**), puis **Calculer**, **Enregistrer**, et valider à nouveau.
 - Le panneau indique **combien de familles ont consulté** le bulletin.
 - Une classe aux **états mélangés** est signalée comme telle : on ne vous dira pas « publié » si trois élèves sont restés en brouillon.
 

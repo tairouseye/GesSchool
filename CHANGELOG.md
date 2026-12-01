@@ -5,6 +5,15 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.320.0] — Des bulletins justes et figés
+Étape 2 de l'audit de l'espace École (lots 2.1 à 2.5). Migration 236.
+- **Une note ne dépasse plus le barème** (mig. 236) : 25 sur 20 est signalé sous la case (« Max 20 ») et l'enregistrement attend la correction ; la base refuse aussi, et refuse de baisser un barème sous une note déjà saisie.
+- **Seuls les élèves inscrits ou réinscrits comptent** : un élève pré-inscrit, transféré, en abandon ou exclu ne figure plus sur la feuille d'appel, la saisie des notes, le classement ni dans l'effectif imprimé du bulletin.
+- **Ex aequo** : même moyenne, même rang (1, 2, 2, 4), avec la mention « ex aequo » sur les écrans de l'école et le procès-verbal.
+- **Un bulletin validé ne se modifie plus** (mig. 236) : moyenne, rang, appréciations, décision et matières sont figés, pour tout le monde. Nouvelle action **Rouvrir pour correction** dans le circuit ; chaque retour en brouillon est inscrit au journal des actes. La famille ne voit plus changer un bulletin sans qu'il ait été rouvert.
+- **« Bulletin disponible »** (mig. 236) : les familles sont prévenues à la publication ; l'alerte ouvre la rubrique Bulletins de l'enfant.
+- **Matières sans coefficient** signalées sur l'écran Bulletins, avec un lien vers la structure académique.
+
 ## [2.319.0] — Ne plus rien perdre
 Étape 1 de l'audit de l'espace École du 30 novembre 2026. Migration 235.
 - **Bulletins : les appréciations ne disparaissent plus.** La fenêtre d'un bulletin s'ouvrait vide : corriger une appréciation puis enregistrer effaçait toutes les autres et la décision. Elle relit désormais ce qui a été saisi, et « Enregistrer » attend la fin de cette lecture. Le bouton « Enregistrer » de la classe ne touche plus aux appréciations.
