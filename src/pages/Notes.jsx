@@ -11,7 +11,7 @@ import { periodeDeReference } from "@/lib/dashboard.js";
 import { isoJour } from "@/lib/apercuEnfant.js";
 import { useConfirm, useToast } from "@/composants/Feedback.jsx";
 import { dateFr } from "@/lib/dates.js";
-import { notesModifiees, nbModifiees, lireBrouillon, ecrireBrouillon, effacerBrouillon } from "@/lib/saisieNotes.js";
+import { notesModifiees, nbModifiees, lireBrouillon, ecrireBrouillon, effacerBrouillon, erreurNote } from "@/lib/saisieNotes.js";
 
 const TYPES = ["devoir", "composition", "examen", "interro", "tp", "oral", "projet"];
 
@@ -386,6 +386,7 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
   };
 
   async function enregistrer() {
+    if (eleves.some((e) => { const v = valeurs[e.id] || {}; return !v.absent && erreurNote(v.valeur, evaluation.bareme); })) return;
     setEnCours(true);
     onErreur("");
     try {
@@ -410,6 +411,11 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
     }
   }
 
+  //  Une note hors barème est signalée sous sa case et bloque l'enregistrement :
+  //  la base la refuserait de toute façon (mig. 236), mais avec la saisie entière.
+  const erreurDe = (id) => { const v = valeurs[id] || {}; return v.absent ? null : erreurNote(v.valeur, evaluation.bareme); };
+  const nbErreurs = eleves.filter((e) => erreurDe(e.id)).length;
+
   if (chargement) return <Carte className="p-8 text-sm text-navy-900/50">Chargement…</Carte>;
 
   return (
@@ -422,9 +428,14 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
           {modifie
             ? <span className="text-xs font-semibold text-or-600">● {nbNonEnregistrees} note{nbNonEnregistrees > 1 ? "s" : ""} non enregistrée{nbNonEnregistrees > 1 ? "s" : ""}</span>
             : enregistre && <span className="text-xs text-emerald-700">✓ Enregistré</span>}
-          <Bouton onClick={enregistrer} disabled={enCours}>{enCours ? "…" : "Enregistrer"}</Bouton>
+          <Bouton onClick={enregistrer} disabled={enCours || nbErreurs > 0}>{enCours ? "…" : "Enregistrer"}</Bouton>
         </div>
       </div>
+      {nbErreurs > 0 && (
+        <p className="border-b border-rose-300 bg-rose-50 px-5 py-2.5 text-sm text-rose-700">
+          {nbErreurs} note{nbErreurs > 1 ? "s sont" : " est"} hors barème (de 0 à {evaluation.bareme}) : corrigez-{nbErreurs > 1 ? "les" : "la"} pour enregistrer.
+        </p>
+      )}
       {brouillonRendu && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-or-500/30 bg-or-500/10 px-5 py-2.5 text-sm text-navy-900">
           <span>Une saisie non enregistrée a été retrouvée sur ce poste. Vérifiez-la puis enregistrez.</span>
@@ -447,6 +458,7 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
           <tbody>
             {eleves.map((e) => {
               const v = valeurs[e.id] || {};
+              const err = erreurDe(e.id);
               return (
                 <tr key={e.id} className="border-t border-navy-900/5">
                   <td className="px-5 py-2 font-medium text-navy-900">{e.prenom} {e.nom}</td>
@@ -464,8 +476,11 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
                       value={v.absent ? "" : v.valeur ?? ""}
                       onChange={(ev) => maj(e.id, { valeur: ev.target.value.replace(",", ".").replace(/[^0-9.]/g, "") })}
                       placeholder="—"
-                      className="w-20 rounded-lg border border-navy-900/15 bg-white px-2 py-1 text-right font-mono text-sm outline-none focus:border-or-500 disabled:bg-creme"
+                      aria-invalid={err ? true : undefined}
+                      aria-label={`Note de ${e.prenom} ${e.nom}`}
+                      className={`w-20 rounded-lg border bg-white px-2 py-1 text-right font-mono text-sm outline-none disabled:bg-creme ${err ? "border-rose-500 text-rose-700 focus:border-rose-500" : "border-navy-900/15 focus:border-or-500"}`}
                     />
+                    {err && <p className="mt-0.5 text-[11px] font-medium text-rose-700">{err}</p>}
                   </td>
                 </tr>
               );

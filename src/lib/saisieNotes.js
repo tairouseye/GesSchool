@@ -40,6 +40,25 @@ export function nbModifiees(initiales = {}, courantes = {}) {
   return n;
 }
 
+/**
+ * Ce qui ne va pas dans une note tapée, ou `null`.
+ *
+ * 🔴 25 SUR 20 ÉTAIT ACCEPTÉ (audit, P1-1) : la moyenne de matière pouvait
+ * dépasser 20 et fausser le rang de toute la classe. La base refuse
+ * désormais (mig. 236) ; l'écran le dit AVANT, sous la case, pour que
+ * l'enseignant corrige sans perdre le reste de sa saisie.
+ */
+export function erreurNote(valeur, bareme) {
+  if (valeur == null || String(valeur).trim() === "") return null;
+  const t = String(valeur).trim().replace(",", ".");
+  const n = Number(t);
+  if (!Number.isFinite(n)) return "Nombre attendu";
+  if (n < 0) return "Pas de note négative";
+  const b = Number(bareme);
+  if (Number.isFinite(b) && b > 0 && n > b) return `Max ${String(b).replace(".", ",")}`;
+  return null;
+}
+
 // --- Brouillon sur ce poste ------------------------------------------------
 const cle = (evaluationId) => `notes_brouillon_${evaluationId}`;
 

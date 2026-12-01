@@ -234,7 +234,7 @@ export default function ParentEnfant() {
   // Ouverture d'une section → marque comme lues les alertes de sa catégorie
   // (la pastille « nouveau » disparaît). Le test dans l'updater évite tout appel inutile.
   useEffect(() => {
-    const cat = { notes: "note", absences: "absence", paiements: "facture" }[onglet];
+    const cat = { notes: "note", bulletins: "bulletin", absences: "absence", paiements: "facture" }[onglet];
     if (!cat) return;
     setAlertes((a) => {
       if (!(a[cat] > 0)) return a;
@@ -266,7 +266,8 @@ export default function ParentEnfant() {
   const demandesEnfant = demandes.filter((d) => d.eleve_id === undefined || d.eleve_id === id);
   const demandesEnCours = demandesEnfant.filter((d) => d.statut === "en_attente" || d.statut === "en_cours").length;
   const badges = {
-    documents: demandesEnCours, notes: alertes.note || 0, absences: alertes.absence || 0,
+    //  Les Bulletins n'ont pas de tuile : on y va depuis les Notes, qui portent donc aussi leur pastille.
+    documents: demandesEnCours, notes: (alertes.note || 0) + (alertes.bulletin || 0), absences: alertes.absence || 0,
     annonces: Number(enfant?.annonces_nouvelles) || 0,
   };
 

@@ -78,7 +78,7 @@ export default function Classement() {
                     const dist = distinction(r.moyenne);
                     return (
                       <tr key={r.eleve.id} className="border-t border-navy-900/5">
-                        <td className="px-6 py-2.5 font-mono text-navy-900/60">{r.rang ?? "—"}</td>
+                        <td className="px-6 py-2.5 font-mono text-navy-900/60">{r.rang ?? "—"}{r.exAequo && <span className="ml-1 font-sans text-[11px] text-navy-900/50">ex aequo</span>}</td>
                         <td className="px-6 py-2.5 font-medium text-navy-900">{r.eleve.prenom} {r.eleve.nom}</td>
                         <td className="px-6 py-2.5 text-right font-mono font-semibold">{r.moyenne != null ? r.moyenne.toFixed(2) : "—"}</td>
                         <td className="px-6 py-2.5">{dist && <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${TON_DIST[dist]}`}>{dist}</span>}</td>

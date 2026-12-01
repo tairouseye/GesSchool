@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { periodeDeReference } from "@/lib/dashboard.js";
 import { isoJour } from "@/lib/apercuEnfant.js";
 import { useAuth } from "@/contextes/AuthContext.jsx";
@@ -50,6 +51,8 @@ export default function Bulletins() {
   //  Les bulletins arrêtés ou diffusés qui ne correspondent plus aux notes
   //  (null = pas encore vérifié, ou rien d'arrêté à vérifier).
   const [perimes, setPerimes] = useState(null);
+  //  Bulletins arrêtés ou diffusés : leur contenu est figé (mig. 236).
+  const figes = (etat?.valide || 0) + (etat?.publie || 0);
   const [niveaux, setNiveaux] = useState([]);
   const [responsables, setResponsables] = useState([]);
   const confirmer = useConfirm();
@@ -255,12 +258,27 @@ export default function Bulletins() {
               {resultats.eleves.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   <Bouton onClick={() => setPvOuvert(true)}>🧾 Imprimer le PV</Bouton>
-                  <Bouton variante="or" onClick={enregistrer} disabled={enPublication}>
+                  {/*  Un bulletin validé ne se modifie plus (mig. 236) : on ne
+                       propose pas un geste que la base refusera. */}
+                  <Bouton variante="or" onClick={enregistrer} disabled={enPublication || figes > 0}>
                     {enPublication ? "Enregistrement…" : "💾 Enregistrer les bulletins"}
                   </Bouton>
                 </div>
               )}
             </div>
+            {figes > 0 && (
+              <p className="border-b border-navy-900/10 bg-navy-900/[0.03] px-6 py-2.5 text-sm text-navy-900/70">
+                🔒 {figes} bulletin{figes > 1 ? "s sont validés ou publiés : ils ne se modifient" : " est validé ou publié : il ne se modifie"} plus.
+                Pour corriger, la direction choisit <b>Rouvrir pour correction</b> (ou <b>Retirer de l'espace parent</b>) dans le circuit ci-dessus, puis enregistre et valide à nouveau.
+              </p>
+            )}
+            {resultats.sansCoefficient?.length > 0 && (
+              <div className="border-b border-or-500/30 bg-or-500/10 px-6 py-2.5 text-sm text-navy-900">
+                ⚠️ {resultats.sansCoefficient.length > 1 ? "Ces matières n'ont" : "Cette matière n'a"} pas de coefficient pour cette classe :{" "}
+                <b>{resultats.sansCoefficient.join(", ")}</b>. {resultats.sansCoefficient.length > 1 ? "Elles comptent" : "Elle compte"} pour 1 dans la moyenne générale.{" "}
+                <Link to="/parametres/structure" className="font-medium text-navy-700 underline hover:text-or-600">Régler les coefficients</Link>
+              </div>
+            )}
             {resultats.eleves.length === 0 ? (
               <EtatVide icone="🎓" titre="Aucun élève inscrit">Aucun élève inscrit dans cette classe pour cette période.</EtatVide>
             ) : (
@@ -277,7 +295,7 @@ export default function Bulletins() {
                 <tbody>
                   {resultats.eleves.map((r) => (
                     <tr key={r.eleve.id} className="border-t border-navy-900/5 hover:bg-creme/60">
-                      <td className="px-6 py-3 font-mono text-navy-900/60">{r.rang ?? "—"}</td>
+                      <td className="px-6 py-3 font-mono text-navy-900/60">{r.rang ?? "—"}{r.exAequo && <span className="ml-1 font-sans text-[11px] text-navy-900/50">ex aequo</span>}</td>
                       <td className="px-6 py-3 font-medium text-navy-900">{r.eleve.prenom} {r.eleve.nom}</td>
                       <td className="px-6 py-3 text-right font-mono font-semibold">
                         {r.moyenne != null ? r.moyenne.toFixed(2) : "—"}
@@ -347,9 +365,9 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
             </tr>
           </thead>
           <tbody>
-            {eleves.map((r, i) => (
+            {eleves.map((r) => (
               <tr key={r.eleve.id} className="border-b border-navy-900/10">
-                <td className="px-2 py-2">{r.rang ?? i + 1}</td>
+                <td className="px-2 py-2">{r.rang ?? "—"}{r.exAequo ? " ex aequo" : ""}</td>
                 <td className="px-2 py-2 font-medium">{r.eleve.nom} {r.eleve.prenom}</td>
                 <td className="px-2 py-2 text-right font-mono">{r.moyenne != null ? Number(r.moyenne).toFixed(2) : "—"}</td>
                 <td className="px-2 py-2">{r.mention || ""}</td>
@@ -394,14 +412,17 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
   //  donc ce qui est en base, et l'on n'autorise l'enregistrement qu'une fois
   //  cette lecture faite (`relu`).
   const [relu, setRelu] = useState(false);
+  //  Validé ou publié : contenu figé (mig. 236). On ne propose pas d enregistrer.
+  const [statut, setStatut] = useState(null);
+  const fige = statut === "valide" || statut === "publie";
   useEffect(() => {
     if (!resultat) return;
     let vivant = true;
-    setAppGen(""); setDecision(""); setAppMat({}); setMsg(""); setRelu(false);
+    setAppGen(""); setDecision(""); setAppMat({}); setMsg(""); setRelu(false); setStatut(null);
     api.getAppreciations(resultat.eleve.id, periodeId)
       .then((a) => {
         if (!vivant) return;
-        setAppGen(a.appreciation_generale); setDecision(a.decision); setAppMat(a.parMatiere);
+        setAppGen(a.appreciation_generale); setDecision(a.decision); setAppMat(a.parMatiere); setStatut(a.statut);
         setRelu(true);
       })
       .catch((e) => { if (vivant) onErreur(`Appréciations déjà saisies illisibles : ${e.message}. Rouvrez le bulletin avant de l'enregistrer.`); });
@@ -435,7 +456,7 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
   const majMat = (id, v) => setAppMat((s) => ({ ...s, [id]: v }));
 
   async function publier() {
-    if (!relu) return;   // jamais d'enregistrement avant d'avoir relu l'existant
+    if (!relu || fige) return;   // jamais avant d'avoir relu l'existant, jamais un bulletin figé
     setSaving(true); setMsg(""); onErreur("");
     try {
       await api.publierUnBulletin(ecoleId, classeId, periodeId, resultat, {
@@ -485,8 +506,14 @@ function ModaleBulletin({ resultat, notation, ecole, classe, periode, annee, eco
           </label>
         </div>
         {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+        {fige && (
+          <p className="text-sm text-navy-900/70">
+            🔒 Ce bulletin est {statut === "publie" ? "publié" : "validé"} : il ne se modifie plus. Pour le corriger,
+            la direction le rouvre depuis le circuit de la classe.
+          </p>
+        )}
         <div className="flex justify-end gap-2">
-          <Bouton variante="or" onClick={publier} disabled={saving || !relu}>{saving ? "Enregistrement…" : !relu ? "Lecture…" : "💾 Enregistrer"}</Bouton>
+          <Bouton variante="or" onClick={publier} disabled={saving || !relu || fige}>{saving ? "Enregistrement…" : !relu ? "Lecture…" : fige ? "🔒 Validé" : "💾 Enregistrer"}</Bouton>
         </div>
       </div>
 
@@ -575,6 +602,7 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
           <div className="rounded-xl bg-or-500 p-4 text-navy-900">
             <p className="text-xs text-navy-900/60">Rang</p>
             <p className="font-display text-2xl font-bold">{resultat.rang ?? "—"}</p>
+            {resultat.exAequo && <p className="text-[11px] text-navy-900/50">ex aequo</p>}
           </div>
         )}
         <div className="rounded-xl border border-navy-900/15 p-4">
@@ -733,12 +761,11 @@ function PanneauCircuit({ etat, perimes, peutAvancer, estResponsableDuCycle, rol
               <li className="text-xs text-rose-700/90">… et {perimes.detail.length - 8} autre(s)</li>
             )}
           </ul>
-          {/*  Dire le geste exact, et ce qu'il produit : réenregistrer ne
-               remet PAS en brouillon (l'upsert ne touche pas au statut), donc
-               la correction part aussitôt aux familles. */}
+          {/*  Dire le geste exact. Depuis la mig. 236, un bulletin validé ou
+               publié est FIGÉ : réenregistrer ne passe plus, il faut le rouvrir. */}
           <p className="mt-2.5 text-xs text-rose-700/90">
-            Pour corriger : <b>Calculer les bulletins</b>, puis <b>Enregistrer les bulletins</b>.
-            Ceux qui sont publiés le restent — la correction parvient aussitôt aux familles.
+            Pour corriger : <b>Rouvrir pour correction</b> (ou <b>Retirer de l'espace parent</b> s'il est publié),
+            puis <b>Calculer les bulletins</b>, <b>Enregistrer les bulletins</b>, et valider à nouveau.
           </p>
         </div>
       )}
@@ -799,16 +826,17 @@ function PanneauCircuit({ etat, perimes, peutAvancer, estResponsableDuCycle, rol
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {actes.map((a) => (
             <Bouton key={a.cle}
-              variante={a.cle === "publier" ? "or" : a.cle === "retirer" ? "fantome" : "primaire"}
+              variante={a.cle === "publier" ? "or" : a.cle === "retirer" || a.cle === "rouvrir" ? "fantome" : "primaire"}
               onClick={async () => {
                 //  Un avertissement se CONFIRME : publier sans PV signé, ou
                 //  retirer un bulletin que des familles ont déjà lu, ne doit
                 //  pas partir sur un simple clic.
                 if (a.bloque && !await confirmer(`${a.bloque}\n\nContinuer ?`)) return;
                 onAvancer(a.statut, a.cle === "publier" ? "publié(s) aux parents"
-                  : a.cle === "valider" ? "validé(s)" : "retiré(s) de l'espace parent");
+                  : a.cle === "valider" ? "validé(s)"
+                  : a.cle === "rouvrir" ? "rouvert(s) pour correction" : "retiré(s) de l'espace parent");
               }}>
-              {a.cle === "publier" ? "📤 " : a.cle === "retirer" ? "↩️ " : "✓ "}{a.label}
+              {a.cle === "publier" ? "📤 " : a.cle === "retirer" || a.cle === "rouvrir" ? "↩️ " : "✓ "}{a.label}
             </Bouton>
           ))}
           {actes.some((a) => a.cle === "publier" && a.bloque) && (

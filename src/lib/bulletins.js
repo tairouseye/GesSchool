@@ -16,6 +16,16 @@ export async function getPeriodes(ecoleId, anneeId) {
   return data ?? [];
 }
 
+// Les statuts d'inscription qui font partie de la classe.
+//
+// 🔴 TOUS LES STATUTS ÉTAIENT LUS (audit de l'espace École, P1-2). Un élève
+// transféré, en abandon ou exclu restait sur la feuille d'appel, dans la
+// saisie des notes, dans le classement — et dans l'EFFECTIF imprimé sur le
+// bulletin des autres (« 5e sur 36 » au lieu de « sur 35 »).
+// Décision de l'école (30/11/2026) : un PRÉ-INSCRIT ne compte pas non plus ;
+// il n'est pas encore dans la classe.
+export const STATUTS_EN_CLASSE = ["inscrit", "reinscrit"];
+
 // Élèves inscrits dans une classe (année courante).
 export async function getElevesClasse(ecoleId, classeId, anneeId) {
   const { data, error } = await supabase
@@ -23,7 +33,8 @@ export async function getElevesClasse(ecoleId, classeId, anneeId) {
     .select("eleve_id, eleves(id, prenom, nom, matricule)")
     .eq("ecole_id", ecoleId)
     .eq("classe_id", classeId)
-    .eq("annee_id", anneeId);
+    .eq("annee_id", anneeId)
+    .in("statut", STATUTS_EN_CLASSE);
   if (error) throw error;
   return (data ?? [])
     .map((i) => i.eleves)
@@ -228,11 +239,11 @@ async function enregistrer(classeId, periodeId, paquet) {
  * s'ouvrait vide : ré-enregistrer effaçait tout ce qui y était.
  */
 export async function getAppreciations(eleveId, periodeId) {
-  const vide = { appreciation_generale: "", decision: "", parMatiere: {} };
+  const vide = { appreciation_generale: "", decision: "", parMatiere: {}, statut: null };
   if (!eleveId || !periodeId) return vide;
   const { data: b, error } = await supabase
     .from("bulletins")
-    .select("id, appreciation_generale, decision")
+    .select("id, appreciation_generale, decision, statut")
     .eq("eleve_id", eleveId).eq("periode_id", periodeId)
     .maybeSingle();
   if (error) throw error;
@@ -244,7 +255,7 @@ export async function getAppreciations(eleveId, periodeId) {
   if (e2) throw e2;
   const parMatiere = {};
   for (const l of lignes ?? []) if (l.appreciation) parMatiere[l.matiere_id] = l.appreciation;
-  return { appreciation_generale: b.appreciation_generale || "", decision: b.decision || "", parMatiere };
+  return { appreciation_generale: b.appreciation_generale || "", decision: b.decision || "", parMatiere, statut: b.statut || null };
 }
 
 // Enregistre les bulletins calculés de la classe (ils naissent en brouillon,
@@ -382,14 +393,47 @@ export async function calculerBulletins(ecoleId, classeId, anneeId, periodeId, m
     return { eleve, moyenne: r2(moyenne), lignes: lignes.map((l) => ({ ...l, moyenne: r2(l.moyenne) })) };
   });
 
-  // Rang (par moyenne décroissante ; les sans-moyenne en fin)
-  const classes = [...resultats].sort((a, b) => (b.moyenne ?? -1) - (a.moyenne ?? -1));
-  classes.forEach((r, i) => {
-    r.rang = r.moyenne == null ? null : i + 1;
+  const classes = classerResultats(resultats, cfg);
+
+  //  Une matière évaluée sans coefficient compte pour 1, sans que personne
+  //  le sache : la moyenne générale peut être fausse. On le dit à l'écran.
+  const sansCoefficient = matieresEvaluees
+    .filter((id) => coefsMatiere[id] == null)
+    .map((id) => matiereById[id]?.libelle || "Matière");
+
+  return { eleves: classes, effectif: eleves.length, evaluations: evals, sansCoefficient };
+}
+
+/**
+ * Classe les résultats et pose rang, ex aequo et mention.
+ *
+ * 🔴 PAS D'EX AEQUO AVANT (audit, P1-3) : le rang était la position dans la
+ * liste triée — deux élèves à 12,50 étaient 4e et 5e, selon l'ordre
+ * alphabétique. Désormais, même moyenne (telle qu'elle est AFFICHÉE, donc
+ * arrondie) = même rang, et le suivant prend le rang qui suit le nombre
+ * d'élèves devant lui : 1, 2, 2, 4 (règle des conseils de classe).
+ * Les élèves sans moyenne n'ont pas de rang et passent en fin de liste.
+ */
+export function classerResultats(resultats = [], cfg = DEFAUT_NOTATION) {
+  const tries = [...resultats].sort((a, b) => (b.moyenne ?? -1) - (a.moyenne ?? -1));
+  const parMoyenne = new Map();
+  for (const r of tries) if (r.moyenne != null) parMoyenne.set(r.moyenne, (parMoyenne.get(r.moyenne) || 0) + 1);
+  tries.forEach((r, i) => {
+    if (r.moyenne == null) { r.rang = null; r.exAequo = false; }
+    else {
+      //  Le premier de son groupe d'égalité donne le rang à tout le groupe.
+      r.rang = i > 0 && tries[i - 1].moyenne === r.moyenne ? tries[i - 1].rang : i + 1;
+      r.exAequo = parMoyenne.get(r.moyenne) > 1;
+    }
     r.mention = mention(r.moyenne, cfg);
   });
+  return tries;
+}
 
-  return { eleves: classes, effectif: eleves.length, evaluations: evals };
+/** « 1er », « 2e », « 2e ex aequo », ou « — ». */
+export function rangLisible(rang, exAequo = false) {
+  if (rang == null) return "—";
+  return `${rang}${rang === 1 ? "er" : "e"}${exAequo ? " ex aequo" : ""}`;
 }
 
 // --- Absences au bulletin (migration 163) ----------------------------------

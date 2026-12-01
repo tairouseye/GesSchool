@@ -47,7 +47,8 @@ test("le circuit propose l'étape suivante, pas toutes les étapes", async () =>
   const { actions } = await C();
   const cles = (o) => actions(o).map((a) => a.cle);
   assert.deepEqual(cles({ compte: { brouillon: 24 }, peutAvancer: true }), ["valider", "publier"]);
-  assert.deepEqual(cles({ compte: { valide: 24 }, peutAvancer: true }), ["publier"]);
+  //  Un bulletin validé est figé (mig. 236) : on doit pouvoir le rouvrir.
+  assert.deepEqual(cles({ compte: { valide: 24 }, peutAvancer: true }), ["publier", "rouvrir"]);
   assert.deepEqual(cles({ compte: { publie: 24 }, peutAvancer: true }), ["retirer"]);
 });
 

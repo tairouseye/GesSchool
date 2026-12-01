@@ -9,6 +9,7 @@ const fmt = (d) =>
   d ? new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
 
 const ICONE = (titre = "") => {
+  if (/bulletin/i.test(titre)) return "🎓";
   if (/note/i.test(titre)) return "📘";
   if (/absence|retard/i.test(titre)) return "🚫";
   if (/facture/i.test(titre)) return "💳";
@@ -19,7 +20,7 @@ const ICONE = (titre = "") => {
 //  l'adresse : avant, une alerte « Nouvelle facture » laissait le parent
 //  chercher l'enfant, puis la tuile Paiements. Catégories posées par la base
 //  (_notifier_parents, migration 112 et suivantes) ; inconnue → pas de lien.
-const RUBRIQUE_DE = { note: "notes", absence: "absences", facture: "paiements", transport: "transport", annonce: "annonces" };
+const RUBRIQUE_DE = { note: "notes", bulletin: "bulletins", absence: "absences", facture: "paiements", transport: "transport", annonce: "annonces" };
 function lienAlerte(n) {
   if (n.categorie === "message") return "/parent/messages";
   const r = RUBRIQUE_DE[n.categorie];

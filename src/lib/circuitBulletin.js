@@ -82,6 +82,12 @@ export function actions({ compte = {}, peutAvancer = false, conseilComplet = fal
       bloque: conseilComplet ? null : "Le procès-verbal n'est pas encore signé par les deux responsables.",
     });
   }
+  //  Un bulletin validé est FIGÉ (mig. 236) : pour le corriger, il faut
+  //  pouvoir le rouvrir. Sans cette action, une classe validée mais pas
+  //  encore publiée n'avait aucun moyen de revenir en brouillon.
+  if (reste("valide")) {
+    out.push({ cle: "rouvrir", statut: "brouillon", label: "Rouvrir pour correction" });
+  }
   if (reste("publie")) {
     out.push({
       cle: "retirer", statut: "brouillon", label: "Retirer de l'espace parent",
