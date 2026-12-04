@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.320 · mise à jour du 30 novembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.321 · mise à jour du 1er décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -420,7 +420,7 @@ Cliquez l'évaluation : la liste des élèves de la classe apparaît.
 
 Les bulletins naissent en **brouillon** : **le parent ne les voit pas encore**.
 
-> **Des bulletins justes** (version 2.320). Seuls les élèves **inscrits** ou **réinscrits** comptent : un élève pré-inscrit, transféré, en abandon ou exclu n’apparaît plus dans la classe, ni dans l’effectif imprimé. Deux élèves à la même moyenne ont **le même rang** (« 2e ex aequo »), et le suivant est 4e. Si une matière évaluée n’a pas de coefficient, un encadré le signale, avec un lien vers **Paramètres → Structure académique**. Une note au-dessus du barème (25 sur 20) est refusée dès la saisie.
+> **Des bulletins justes** (version 2.320). Seuls les élèves **inscrits** ou **réinscrits** comptent : un élève pré-inscrit, transféré, en abandon ou exclu n’apparaît plus dans la classe, ni dans l’effectif imprimé. Deux élèves à la même moyenne ont **le même rang** (« 2e ex aequo »), et le suivant est 4e. Si une matière évaluée n’a pas de coefficient, un encadré le signale, avec un lien vers **Paramètres → Structure académique**. Une note au-dessus du barème (25 sur 20) est refusée dès la saisie. Depuis la version 2.321, **le calcul est fait par GesSchool lui-même**, de la même façon sur tous les postes : une moyenne, un rang ou une mention ne se saisissent jamais à la main.
 
 ### 7.2 Le panneau « Circuit »
 Il apparaît dès qu'une classe a des bulletins et répond à la seule question qui compte : *est-ce que les familles le voient ?*

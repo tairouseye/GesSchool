@@ -5,6 +5,12 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.321.0] — Les moyennes se calculent dans la base
+Étape 2 de l'audit de l'espace École, lot 2.6. Migration 237.
+- **Un seul calcul, fait par la base** (mig. 237) : moyennes, rangs (ex aequo compris) et mentions ne sont plus calculés dans le navigateur. Bulletins, Classement, la vue « toutes les classes » et le contrôle des bulletins périmés lisent le même résultat, quel que soit le poste. Règle inchangée, vérifiée identique sur les bulletins existants.
+- **Une moyenne ne se saisit plus** : l'enregistrement recalcule lui-même à partir des notes ; une moyenne, un rang ou une mention écrits par l'API sont refusés. Les appréciations et la décision restent libres tant que le bulletin est en brouillon.
+- **Plus rapide** : la vue « toutes les classes » fait un appel par classe au lieu de cinq lectures.
+
 ## [2.320.0] — Des bulletins justes et figés
 Étape 2 de l'audit de l'espace École (lots 2.1 à 2.5). Migration 236.
 - **Une note ne dépasse plus le barème** (mig. 236) : 25 sur 20 est signalé sous la case (« Max 20 ») et l'enregistrement attend la correction ; la base refuse aussi, et refuse de baisser un barème sous une note déjà saisie.
