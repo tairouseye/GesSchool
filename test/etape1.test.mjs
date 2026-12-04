@@ -22,13 +22,8 @@ const resultat = (id, moyenne, rang) => ({
 test("🔴 l'enregistrement de la classe n'envoie AUCUNE appréciation (donc n'en efface aucune)", () => {
   const p = B.paquetClasse({ eleves: [resultat("e1", 11.5, 1), resultat("e2", 10, 2)], effectif: 2 });
   assert.equal(p.length, 2);
-  for (const b of p) {
-    assert.equal("appreciation_generale" in b, false);
-    assert.equal("decision" in b, false);
-    for (const l of b.lignes) assert.equal("appreciation" in l, false);
-  }
-  assert.deepEqual(p[0].lignes[0], { matiere_id: "m1", moyenne: 12, coefficient: 2 });
-  assert.equal(p[0].effectif, 2);
+  //  Depuis la mig. 237, la base recalcule : le paquet ne dit que qui enregistrer.
+  assert.deepEqual(p, [{ eleve_id: "e1" }, { eleve_id: "e2" }]);
 });
 
 test("un bulletin seul envoie ses appréciations et sa décision (clés présentes)", () => {
@@ -38,7 +33,9 @@ test("un bulletin seul envoie ses appréciations et sa décision (clés présent
   });
   assert.equal(b.appreciation_generale, "Bon trimestre");
   assert.equal(b.decision, "Félicitations");
-  assert.equal(b.effectif, 30);
+  //  Aucun résultat envoyé : la base les recalcule (mig. 237).
+  for (const k of ["moyenne", "rang", "effectif", "mention"]) assert.equal(k in b, false, k);
+  assert.equal("moyenne" in b.lignes[0], false);
   assert.equal(b.lignes[0].appreciation, "Très bien");
   //  Une case vidée volontairement efface l'appréciation : la clé est présente, à null.
   assert.equal("appreciation" in b.lignes[1], true);

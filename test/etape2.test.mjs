@@ -7,39 +7,41 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chargerLib } from "./bundle.helper.mjs";
 
-const B = await chargerLib("etape2-bulletins", ['export { classerResultats, rangLisible, STATUTS_EN_CLASSE, DEFAUT_NOTATION } from "@/lib/bulletins.js";']);
+const B = await chargerLib("etape2-bulletins", ['export { depuisCalcul, rangLisible, STATUTS_EN_CLASSE } from "@/lib/bulletins.js";']);
 const N = await chargerLib("etape2-notes", ['export { erreurNote } from "@/lib/saisieNotes.js";']);
 const MIG = readFileSync(new URL("../supabase/migrations/236_bulletins_justes_et_figes.sql", import.meta.url), "utf8");
 
-const el = (id, moyenne) => ({ eleve: { id }, moyenne, lignes: [] });
-const rangs = (rs) => Object.fromEntries(rs.map((r) => [r.eleve.id, [r.rang, r.exAequo]]));
+// --- Rang ex aequo : calculé par la base depuis la mig. 237 -------------------
+//  La règle (1, 2, 2, 4) vit dans `_calcul_bulletins` ; l'écran ne fait que
+//  mettre en forme. La mise en forme est vérifiée ici, la règle dans
+//  test/etape2b.test.mjs et en base (supabase/tests/essai_237.sql).
 
-// --- Rang ex aequo ---------------------------------------------------------
+const CALC = {
+  effectif: 4, nb_evaluations: 3, sans_coefficient: ["m2"],
+  eleves: [
+    { eleve_id: "a", prenom: "A", nom: "Ba", matricule: "M1", moyenne: 15.2, rang: 1, ex_aequo: false, mention: "Bien",
+      lignes: [{ matiere_id: "m1", moyenne: 15.5, coef: 2 }, { matiere_id: "m2", moyenne: 14.6, coef: 1 }] },
+    { eleve_id: "b", prenom: "B", nom: "Diop", matricule: "M2", moyenne: "12.50", rang: 2, ex_aequo: true, mention: "Assez Bien", lignes: [] },
+    { eleve_id: "c", prenom: "C", nom: "Fall", matricule: "M3", moyenne: 12.5, rang: 2, ex_aequo: true, mention: "Assez Bien", lignes: [] },
+    { eleve_id: "x", prenom: "X", nom: "Sy", matricule: "M4", moyenne: null, rang: null, ex_aequo: false, mention: "—", lignes: [] },
+  ],
+};
+const MATIERES = [{ id: "m1", libelle: "Français" }, { id: "m2", libelle: "Mathématiques" }];
 
-test("🔴 même moyenne = même rang, et le suivant saute (1, 2, 2, 4)", () => {
-  const r = rangs(B.classerResultats([el("a", 15), el("b", 12.5), el("c", 12.5), el("d", 10)]));
-  assert.deepEqual(r, { a: [1, false], b: [2, true], c: [2, true], d: [4, false] });
+test("🔴 le calcul de la base arrive à l'écran sous la forme connue, ex aequo compris", () => {
+  const r = B.depuisCalcul(CALC, MATIERES);
+  assert.equal(r.effectif, 4);
+  assert.equal(r.nbEvaluations, 3);
+  assert.deepEqual(r.sansCoefficient, ["Mathématiques"]);
+  assert.deepEqual(r.eleves.map((e) => [e.eleve.id, e.rang, e.exAequo]), [["a", 1, false], ["b", 2, true], ["c", 2, true], ["x", null, false]]);
+  assert.equal(r.eleves[1].moyenne, 12.5);            // texte numérique → nombre
+  assert.equal(r.eleves[3].moyenne, null);
+  assert.deepEqual(r.eleves[0].eleve, { id: "a", prenom: "A", nom: "Ba", matricule: "M1" });
+  assert.deepEqual(r.eleves[0].lignes[0], { matiere_id: "m1", matiere: "Français", moyenne: 15.5, coef: 2 });
 });
 
-test("trois à égalité en tête : 1, 1, 1, 4", () => {
-  const r = rangs(B.classerResultats([el("a", 14), el("b", 14), el("c", 14), el("d", 9)]));
-  assert.deepEqual(r, { a: [1, true], b: [1, true], c: [1, true], d: [4, false] });
-});
-
-test("sans moyenne : pas de rang, en fin de liste ; les autres ne sont pas décalés", () => {
-  const tries = B.classerResultats([el("x", null), el("a", 11), el("b", 13)]);
-  assert.deepEqual(tries.map((t) => t.eleve.id), ["b", "a", "x"]);
-  assert.deepEqual(rangs(tries), { b: [1, false], a: [2, false], x: [null, false] });
-});
-
-test("deux élèves sans moyenne ne sont pas « ex aequo »", () => {
-  const r = rangs(B.classerResultats([el("x", null), el("y", null)]));
-  assert.deepEqual(r, { x: [null, false], y: [null, false] });
-});
-
-test("la mention suit toujours la moyenne", () => {
-  const [r] = B.classerResultats([el("a", 16)], B.DEFAUT_NOTATION);
-  assert.equal(r.mention, "Très Bien");
+test("réponse vide ou absente : rien à afficher, sans planter", () => {
+  assert.deepEqual(B.depuisCalcul(null), { effectif: 0, nbEvaluations: 0, sansCoefficient: [], eleves: [] });
 });
 
 test("rang lisible : 1er, 2e, 2e ex aequo, —", () => {

@@ -44,10 +44,9 @@ export async function getElevesClasse(ecoleId, classeId, anneeId) {
 
 // --- Évaluations ---
 //
-// ⚠️ `actif` est filtré ICI, et c'est ce qui donne son sens à l'archivage :
-// cette fonction est le SEUL chemin vers les évaluations, pour la saisie des
-// notes comme pour `calculerBulletins()`. Une évaluation archivée sort donc
-// des moyennes sans qu'on ait à y penser ailleurs (migration 160).
+// ⚠️ `actif` est filtré ICI pour la saisie des notes, et dans
+// `calculer_bulletins` (mig. 237) pour les moyennes : une évaluation archivée
+// sort des moyennes sans qu'on ait à y penser ailleurs (migration 160).
 export async function getEvaluations(ecoleId, classeId, periodeId, matiereId, { archivees = false } = {}) {
   let q = supabase
     .from("evaluations")
@@ -115,44 +114,6 @@ export async function enregistrerNotes(ecoleId, evaluationId, notes) {
   if (error) throw error;
 }
 
-// Coefficients de matière pour une classe.
-// Priorité : grille par série (si la classe a une série) ou par niveau ;
-// repli sur l'ancien coefficient d'affectation ; défaut 1.
-async function getCoefsMatiere(ecoleId, classeId, anneeId) {
-  const map = {};
-
-  // 1) Portée de la classe (niveau / série) → grille de coefficients
-  const { data: classe } = await supabase
-    .from("classes")
-    .select("niveau_id, serie_id")
-    .eq("id", classeId)
-    .maybeSingle();
-  if (classe) {
-    let q = supabase
-      .from("coefficients_matieres")
-      .select("matiere_id, coefficient")
-      .eq("ecole_id", ecoleId);
-    q = classe.serie_id ? q.eq("serie_id", classe.serie_id) : q.eq("niveau_id", classe.niveau_id);
-    const { data: grille } = await q;
-    for (const c of grille ?? []) map[c.matiere_id] = Number(c.coefficient) || 1;
-  }
-
-  // 2) Repli : coefficients portés par les affectations (compat ascendante)
-  const { data: aff } = await supabase
-    .from("affectations")
-    .select("matiere_id, coefficient")
-    .eq("ecole_id", ecoleId)
-    .eq("classe_id", classeId)
-    .eq("annee_id", anneeId);
-  for (const a of aff ?? []) {
-    // Une affectation « toutes matières » ne porte le coefficient d'aucune
-    // matière en particulier (migration 161) : elle n'alimente pas la grille.
-    if (!a.matiere_id) continue;
-    if (map[a.matiere_id] == null) map[a.matiere_id] = Number(a.coefficient) || 1;
-  }
-  return map;
-}
-
 // Dernier bulletin (période la plus avancée) d'un élève sur une année.
 // Sert à l'« attestation de résultats » du secrétariat.
 //
@@ -195,16 +156,14 @@ export async function getDernierBulletin(eleveId, anneeId) {
 //  les siennes (qu'elle a relues avec `getAppreciations`).
 // ===================================================================
 
-/** Paquet de la classe entière : résultats du calcul, sans appréciation. */
+//  ⚠️ DEPUIS LA MIG. 237, LA BASE RECALCULE : moyennes, rangs, effectif,
+//  mentions et coefficients ne s'envoient plus — ils seraient ignorés. Le
+//  paquet ne dit que QUI enregistrer et, pour un bulletin seul, ses
+//  appréciations.
+
+/** Paquet de la classe entière : les élèves, sans appréciation. */
 export function paquetClasse(resultats) {
-  return (resultats?.eleves || []).map((r) => ({
-    eleve_id: r.eleve.id,
-    moyenne: r.moyenne,
-    rang: r.rang,
-    effectif: resultats.effectif ?? null,
-    mention: r.mention,
-    lignes: (r.lignes || []).map((l) => ({ matiere_id: l.matiere_id, moyenne: l.moyenne, coefficient: l.coef })),
-  }));
+  return (resultats?.eleves || []).map((r) => ({ eleve_id: r.eleve.id }));
 }
 
 /** Paquet d'UN bulletin, avec appréciations et décision (clés présentes). */
@@ -212,14 +171,10 @@ export function paquetUnBulletin(r, extra = {}) {
   const apps = extra.appreciations || {};
   return [{
     eleve_id: r.eleve.id,
-    moyenne: r.moyenne,
-    rang: r.rang,
-    effectif: extra.effectif ?? null,
-    mention: r.mention,
     appreciation_generale: (extra.appreciation_generale || "").trim() || null,
     decision: extra.decision || null,
     lignes: (r.lignes || []).map((l) => ({
-      matiere_id: l.matiere_id, moyenne: l.moyenne, coefficient: l.coef,
+      matiere_id: l.matiere_id,
       appreciation: (apps[l.matiere_id] || "").trim() || null,
     })),
   }];
@@ -329,105 +284,57 @@ export function mention(moy, cfg = DEFAUT_NOTATION) {
   return cfg.insuffisant || "Insuffisant";
 }
 
-// Calcule les bulletins de toute une classe pour une période.
-// Retourne : { eleves:[{eleve, moyenne, rang, mention, lignes:[{matiere, moyenne, coef}]}], effectif }
-export async function calculerBulletins(ecoleId, classeId, anneeId, periodeId, matieres, cfg = DEFAUT_NOTATION) {
-  const eleves = await getElevesClasse(ecoleId, classeId, anneeId);
-  const evals = await getEvaluations(ecoleId, classeId, periodeId);
-  const coefsMatiere = await getCoefsMatiere(ecoleId, classeId, anneeId);
-  // Conversion /20 (interne) → échelle d'affichage de l'école.
-  const facteur = (Number(cfg.bareme) || 20) / 20;
-  const r2 = (x) => (x == null ? null : Math.round(x * facteur * 100) / 100);
-
-  // Notes de toutes les évaluations de la période
-  const evalIds = evals.map((e) => e.id);
-  let notes = [];
-  if (evalIds.length) {
-    const { data, error } = await supabase.from("notes").select("*").in("evaluation_id", evalIds);
-    if (error) throw error;
-    notes = data ?? [];
-  }
-  const matiereById = Object.fromEntries((matieres ?? []).map((m) => [m.id, m]));
-
-  // Index O(1) : note par (évaluation, élève) + évaluations groupées par matière.
-  // (Évite un scan linéaire du tableau `notes` pour chaque cellule du bulletin.)
-  const noteByKey = new Map(notes.map((n) => [`${n.evaluation_id}:${n.eleve_id}`, n]));
-  const evalsByMatiere = new Map();
-  for (const e of evals) {
-    const arr = evalsByMatiere.get(e.matiere_id);
-    if (arr) arr.push(e); else evalsByMatiere.set(e.matiere_id, [e]);
-  }
-  const matieresEvaluees = [...evalsByMatiere.keys()];
-
-  const resultats = eleves.map((eleve) => {
-    const lignes = [];
-    for (const mId of matieresEvaluees) {
-      const evalsM = evalsByMatiere.get(mId) || [];
-      let sommeNotes = 0, sommeCoefs = 0;
-      for (const ev of evalsM) {
-        const note = noteByKey.get(`${ev.id}:${eleve.id}`);
-        if (!note || note.absent || note.valeur == null) continue;
-        const bareme = Number(ev.bareme) || 20;
-        const note20 = (Number(note.valeur) / bareme) * 20;
-        const c = Number(ev.coefficient) || 1;
-        sommeNotes += note20 * c;
-        sommeCoefs += c;
-      }
-      const moyM = sommeCoefs > 0 ? sommeNotes / sommeCoefs : null;
-      lignes.push({
-        matiere_id: mId,
-        matiere: matiereById[mId]?.libelle || "Matière",
-        moyenne: moyM,
-        coef: coefsMatiere[mId] ?? 1,
-      });
-    }
-    // Moyenne générale pondérée par les coefs matière
-    let sN = 0, sC = 0;
-    for (const l of lignes) {
-      if (l.moyenne == null) continue;
-      sN += l.moyenne * l.coef;
-      sC += l.coef;
-    }
-    const moyenne = sC > 0 ? sN / sC : null;
-    // Conversion à l'échelle d'affichage de l'école (barème).
-    return { eleve, moyenne: r2(moyenne), lignes: lignes.map((l) => ({ ...l, moyenne: r2(l.moyenne) })) };
-  });
-
-  const classes = classerResultats(resultats, cfg);
-
-  //  Une matière évaluée sans coefficient compte pour 1, sans que personne
-  //  le sache : la moyenne générale peut être fausse. On le dit à l'écran.
-  const sansCoefficient = matieresEvaluees
-    .filter((id) => coefsMatiere[id] == null)
-    .map((id) => matiereById[id]?.libelle || "Matière");
-
-  return { eleves: classes, effectif: eleves.length, evaluations: evals, sansCoefficient };
-}
+// ===================================================================
+//  Calcul des bulletins — fait par la BASE (mig. 237)
+//
+//  🔴 AVANT : moyennes, rangs et mentions étaient calculés ici, dans le
+//  navigateur, puis écrits tels quels — falsifiables par l'API, et
+//  dépendants du poste. La règle (inchangée : pondérations, coefficients,
+//  barème, rang ex aequo 1-2-2-4, élèves inscrits ou réinscrits) vit
+//  désormais dans `calculer_bulletins`, et l'enregistrement la rejoue lui-même.
+//  Vérifiée identique sur les bulletins existants le 01/12/2026.
+//
+//  Ce module ne fait plus que METTRE EN FORME la réponse pour les écrans,
+//  sous la forme qu'ils connaissent déjà.
+// ===================================================================
 
 /**
- * Classe les résultats et pose rang, ex aequo et mention.
- *
- * 🔴 PAS D'EX AEQUO AVANT (audit, P1-3) : le rang était la position dans la
- * liste triée — deux élèves à 12,50 étaient 4e et 5e, selon l'ordre
- * alphabétique. Désormais, même moyenne (telle qu'elle est AFFICHÉE, donc
- * arrondie) = même rang, et le suivant prend le rang qui suit le nombre
- * d'élèves devant lui : 1, 2, 2, 4 (règle des conseils de classe).
- * Les élèves sans moyenne n'ont pas de rang et passent en fin de liste.
+ * Réponse de `calculer_bulletins` → forme attendue par les écrans.
+ * Fonction PURE (testée) : libellés de matière, nombres, ex aequo.
  */
-export function classerResultats(resultats = [], cfg = DEFAUT_NOTATION) {
-  const tries = [...resultats].sort((a, b) => (b.moyenne ?? -1) - (a.moyenne ?? -1));
-  const parMoyenne = new Map();
-  for (const r of tries) if (r.moyenne != null) parMoyenne.set(r.moyenne, (parMoyenne.get(r.moyenne) || 0) + 1);
-  tries.forEach((r, i) => {
-    if (r.moyenne == null) { r.rang = null; r.exAequo = false; }
-    else {
-      //  Le premier de son groupe d'égalité donne le rang à tout le groupe.
-      r.rang = i > 0 && tries[i - 1].moyenne === r.moyenne ? tries[i - 1].rang : i + 1;
-      r.exAequo = parMoyenne.get(r.moyenne) > 1;
-    }
-    r.mention = mention(r.moyenne, cfg);
-  });
-  return tries;
+export function depuisCalcul(calc, matieres = []) {
+  const libelle = Object.fromEntries((matieres ?? []).map((m) => [m.id, m.libelle]));
+  const nombre = (x) => (x == null || x === "" ? null : Number(x));
+  return {
+    effectif: Number(calc?.effectif) || 0,
+    nbEvaluations: Number(calc?.nb_evaluations) || 0,
+    sansCoefficient: (calc?.sans_coefficient ?? []).map((id) => libelle[id] || "Matière"),
+    eleves: (calc?.eleves ?? []).map((e) => ({
+      eleve: { id: e.eleve_id, prenom: e.prenom, nom: e.nom, matricule: e.matricule },
+      moyenne: nombre(e.moyenne),
+      rang: e.rang == null ? null : Number(e.rang),
+      exAequo: !!e.ex_aequo,
+      mention: e.mention ?? "—",
+      lignes: (e.lignes ?? []).map((l) => ({
+        matiere_id: l.matiere_id,
+        matiere: libelle[l.matiere_id] || "Matière",
+        moyenne: nombre(l.moyenne),
+        coef: Number(l.coef) || 1,
+      })),
+    })),
+  };
+}
+
+// Calcule les bulletins de toute une classe pour une période.
+// Retourne : { eleves:[{eleve, moyenne, rang, exAequo, mention, lignes:[{matiere, moyenne, coef}]}],
+//              effectif, nbEvaluations, sansCoefficient }
+// `ecoleId`, `anneeId` et `cfg` ne servent plus : la base connaît la classe,
+// son année et les réglages de notation de l'école. Gardés pour ne pas
+// toucher aux appelants.
+export async function calculerBulletins(ecoleId, classeId, anneeId, periodeId, matieres, cfg = DEFAUT_NOTATION) {
+  const { data, error } = await supabase.rpc("calculer_bulletins", { p_classe: classeId, p_periode: periodeId });
+  if (error) throw error;
+  return depuisCalcul(data, matieres);
 }
 
 /** « 1er », « 2e », « 2e ex aequo », ou « — ». */

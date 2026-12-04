@@ -253,7 +253,7 @@ export default function Bulletins() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy-900/10 px-6 py-3 text-sm text-navy-900/60">
               <span>
                 {classe?.libelle} · {periode?.libelle} · {resultats.effectif} élève(s) ·{" "}
-                {resultats.evaluations.length} évaluation(s)
+                {resultats.nbEvaluations} évaluation(s)
               </span>
               {resultats.eleves.length > 0 && (
                 <div className="flex flex-wrap gap-2">
