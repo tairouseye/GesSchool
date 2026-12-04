@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.323 · mise à jour du 4 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.324 · mise à jour du 4 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -309,6 +309,8 @@ En arrivant, l'enseignant voit **son** accueil, sur téléphone comme sur ordina
 
 Si l'accueil dit que votre compte n'est pas relié à une fiche enseignant, voyez §4.6.
 
+**L'accueil du surveillant.** **À faire aujourd'hui** (classes sans appel, retards du jour, justificatifs déposés par les parents, absences non justifiées), à côté **Aujourd'hui** (élèves absents, en retard), puis ses gestes : **Feuille de présence**, **Vie scolaire**, **Assiduité**, **Messages**.
+
 **L'accueil du responsable pédagogique.** D'abord **À faire maintenant** (classes sans appel, documents à signer, bulletins à publier ou à relire, justificatifs, absences non justifiées, demandes), à côté **L'école aujourd'hui**, puis ses gestes : **Absences du jour**, **Bulletins**, **Écrire une annonce**, **Messages**. **Voir le tableau de bord** ouvre le tableau de bord Pédagogie complet.
 
 ### 5.1 Le matin : la feuille de présence
@@ -318,8 +320,11 @@ Si l'accueil dit que votre compte n'est pas relié à une fiche enseignant, voye
 *(Anciennement « Appel ».)*
 
 1. Choisissez votre **classe** dans le sélecteur en haut — s'il n'y en a qu'une, elle est déjà là.
-2. Pour chaque élève : **Présent** · **Absent** · **Retard**. **Tout le monde est présent par défaut**, vous ne marquez que les exceptions.
-3. **Valider**.
+2. Choisissez le **moment** : **Journée** (une feuille par jour), ou **Matin** / **Après-midi** si l'école fait l'appel deux fois. Chaque moment a sa propre feuille ; le poste retient votre façon de faire et propose le bon moment selon l'heure.
+3. Pour chaque élève : **Présent** · **Absent** · **Retard**. **Tout le monde est présent par défaut**, vous ne marquez que les exceptions.
+4. **Valider**.
+
+> **Au bulletin, les absences se comptent en demi-journées** : une journée d'absence compte 2, un matin ou un après-midi compte 1.
 
 **Ce qui se passe ensuite** : les absences partent à l'administration **et** aux **parents des absents** (🔔). Le parent peut alors justifier depuis son espace, et vous retrouverez sa réponse dans **Vie scolaire** (§13.1).
 
@@ -383,7 +388,7 @@ Une **note** appartient toujours à une **évaluation** : on ne saisit pas une n
 |---|---|
 | **Type** | devoir, composition, interrogation… |
 | **Libellé** | ce que l'élève reconnaîtra : « Devoir n°2 — fractions » |
-| **Barème** | sur combien l'évaluation est notée. Vous pouvez noter sur 10 ou sur 40 : le bulletin ramènera tout au barème de l'école (§2.2) |
+| **Noté sur** | le barème, choisi dans la liste (5, 10, 20, 30, 40, 50, 100). Vous pouvez noter sur 10 ou sur 40 : le bulletin ramènera tout au barème de l'école (§2.2) |
 | **Coefficient** | le poids dans la moyenne de la matière |
 | **Date** | sert au classement chronologique et au suivi |
 
@@ -393,6 +398,9 @@ Cliquez l'évaluation : la liste des élèves de la classe apparaît.
 
 - Saisissez les notes **sur le barème de l'évaluation** (si elle est sur 40, saisissez sur 40).
 - Cochez **Absent** pour un élève qui n'a pas fait l'épreuve : il ne pèsera pas sur sa moyenne. **Une absence n'est pas un zéro** — un zéro fait chuter la moyenne, une absence est neutre. La distinction compte pour la famille.
+- **Au clavier** : tapez une note, **Entrée**, la note suivante… (↑ et ↓ aussi). Pas besoin de la souris.
+- **Depuis Excel** : copiez la colonne des notes (dans l'ordre de la liste), cliquez la **première case**, collez : les notes se répartissent vers le bas. « abs » devient **Absent**.
+- Une lettre ou un signe tapé par erreur est **signalé sous la case** (« Nombre attendu ») au lieu de disparaître. « 12,5 » et « 12.5 » sont acceptés.
 - **✓ Enregistré** s'affiche quand c'est écrit. Vous pouvez quitter et revenir : rien n'est perdu.
 
 ### 6.4 Ce que cela change ailleurs

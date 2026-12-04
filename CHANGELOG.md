@@ -5,6 +5,16 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.324.0] — Gagner du temps au quotidien
+Étape 5 de l'audit de l'espace École. Migration 241.
+- **Appel par demi-journée** (mig. 241) : **Journée**, **Matin** ou **Après-midi** en haut de la feuille de présence ; chaque moment a sa feuille. Un élève peut être absent le matin et en retard l'après-midi. Le poste retient la façon de faire de l'école et propose le bon moment selon l'heure. L'alerte aux parents dit « Le matin du … ».
+- **Absences au bulletin en demi-journées** : une journée compte 2, un matin ou un après-midi 1 (« 3 demi-journées, dont 1 justifiée »).
+- **Saisie des notes au clavier** : **Entrée** passe à l'élève suivant (↑ ↓ aussi). **Coller une colonne d'Excel** dans la première case répartit les notes vers le bas (« abs » = absent).
+- **Plus rien n'est effacé en silence** : une lettre tapée dans une note ou un coefficient est signalée sous la case au lieu de disparaître ; « 12,5 » est accepté. Le barème d'une évaluation se choisit dans une liste (5, 10, 20, 30, 40, 50, 100).
+- **Feuille de présence sur téléphone** : boutons Présent / Absent / Retard de 44 px, toujours sous le nom.
+- **Menu Pédagogie allégé** : Programmation officielle, Photos et Fournitures rejoignent « Plus d'outils » ; « Plus d'outils » et « Administration » sont repliés tant qu'on ne les ouvre pas. Rien n'est retiré.
+- **Accueil du surveillant** : classes sans appel, retards du jour, justificatifs déposés, absences non justifiées, puis ses gestes (feuille de présence, vie scolaire, assiduité, messages).
+
 ## [2.323.0] — Fin d'année et conseil de classe
 Étape 4 de l'audit de l'espace École. Migrations 239 et 240.
 - **Moyenne annuelle** (mig. 239) : calculée par GesSchool à partir des moyennes de chaque période, avec un poids réglable (Paramètres → Notation : chaque période compte pareil, la dernière compte double, ou personnalisé). Rang annuel (ex aequo compris) et mention. Le bulletin de la dernière période imprime un **récapitulatif de l'année** ; Classement propose **« Année entière »**.
