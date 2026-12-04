@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.321 · mise à jour du 1er décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.322 · mise à jour du 4 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -681,14 +681,16 @@ Des **relances récurrentes** se configurent dans Paramètres : des paliers (par
 GesSchool **génère automatiquement** les emplois du temps sous contraintes (aucun prof/classe/salle en double), avec aperçu avant application. Onglets :
 
 1. **Grille horaire** : définissez, **jour par jour**, les créneaux type (08h–09h…) ; cochez **« pause »** pour une récréation (non planifiable). Bouton **« Copier sur tous les jours »**.
-2. **Volumes** : par **niveau**, le nombre de séances/semaine de chaque matière (boutons +/− ; enregistrement auto).
+2. **Volumes** : par **niveau**, la **durée de cours par semaine** de chaque matière — « 4 h 30 », « 4,5 » ou « 45 min » (boutons −/+ par demi-heure ; enregistrement auto). Depuis la version 2.322, c’est une vraie durée : avec des créneaux de 30 minutes, « 2 h » donne quatre créneaux (avant : deux).
 3. **Salles** : la liste des salles (pour éviter qu'une salle soit occupée par deux classes en même temps).
 4. **Par enseignant** : l'emploi du temps individuel d'un prof (imprimable) et sa **grille de disponibilité** — cliquez un créneau pour le marquer **indisponible** ; la génération n'y placera aucun cours.
 5. **⚡ Générer** : une **checklist de préparation** (Grille ✓ · Volumes ✓ · Salles · Affectations) rappelle ce qui manque. Cochez les classes → **Générer l'aperçu** → un **rapport** indique les séances placées et, le cas échéant, les **heures non placées avec leur raison** (grille pleine, prof déjà pris, prof indisponible, salle indisponible, pas d'affectation). **Appliquer** écrase l'emploi du temps des classes choisies (retouche manuelle possible ensuite).
 
+> **Des emplois du temps fiables en 15 et 30 minutes** (version 2.322). Deux cours qui se **chevauchent** dans une même classe sont refusés, même s’ils ne commencent pas à la même heure (08:00–09:00 et 08:30–09:00) — sauf deux **groupes** différents (G1, G2). Un **enseignant** ou une **salle** déjà pris ailleurs sont signalés : cochez « C’est voulu (cours regroupé) » pour enregistrer quand même. La génération, elle, ne crée jamais ces conflits. **Charge & qualité** compte les vraies durées (un créneau de 30 min n’y vaut plus une heure).
+
 **Onglet Par classe** : choisissez la classe, puis l'un des deux modes.
 - **Affichage** (par défaut) : la semaine présentée comme l'emploi du temps papier — les heures en lignes, les jours en colonnes, un cours de deux heures sur deux lignes, une couleur par matière (légende sous la grille), les pauses en bandeau gris. Deux groupes sur le même horaire partagent la case (« G1 · Psychomotricité / G2 · Jeux »).
-- **✏️ Modifier** : la saisie, jour par jour — **+ Ajouter** un créneau, **✕** pour le supprimer (avec confirmation).
+- **✏️ Modifier** : la saisie, jour par jour — **+ Ajouter** un créneau, **cliquez un créneau** pour le modifier (heures, jour, matière, enseignant, salle), **✕** pour le supprimer (avec confirmation). **📋 Copier vers une autre classe** recopie toute la semaine (CM1 A → CM1 B) : l’enseignant est celui affecté à la matière dans la classe choisie, et les salles ne sont pas reprises (sauf les groupes G1, G2).
 
 **📄 Charger un PDF** : pour reprendre un emploi du temps déjà fait sous Word ou Excel, sans tout ressaisir. Choisissez le PDF ; l'appli lit la grille (jours en colonnes, horaires à gauche), retrouve la classe d'après le titre (« EMPLOI DU TEMPS CI / CP A ») — un même PDF peut servir à plusieurs classes —, puis vous demande la **matière** de chaque activité (pré-remplie d'après ce que l'école a déjà rangé ; « Sans cours » pour les pauses). La grille obtenue s'affiche ; **Remplacer l'emploi du temps** l'enregistre.
 - ⚠️ **Cela remplace** tout l'emploi du temps de la classe. Le **PDF n'est pas conservé** : la grille de l'appli reste le seul emploi du temps en circulation, celui que voient les parents. Pour une correction, rechargez le PDF corrigé ou retouchez en mode **Modifier**.

@@ -5,6 +5,16 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.322.0] — Des emplois du temps fiables en 15 et 30 minutes
+Étape 3 de l'audit de l'espace École. Migration 238.
+- **Les chevauchements se voient enfin** : deux cours qui se recouvrent dans une même classe sont refusés, même s'ils ne commencent pas à la même heure (08:00–09:00 et 08:30–09:00), à l'écran pendant la saisie comme en base (mig. 238). Deux **groupes** différents (G1, G2) peuvent avoir cours en même temps. Une fin avant le début est refusée.
+- **Enseignant ou salle déjà pris ailleurs** : signalé pendant la saisie (« Aminata Camara a déjà PS de 08:00 à 09:00 ») ; « C'est voulu (cours regroupé) » permet d'enregistrer quand même.
+- **Modifier un créneau** d'un clic (heures, jour, matière, enseignant, salle), au lieu de le supprimer puis le recréer.
+- **Copier l'emploi du temps** d'une classe vers une autre, avec les enseignants de la classe cible.
+- **Volumes en minutes** (mig. 238) : « 4 h 30 », « 4,5 » ou « 45 min » ; −/+ par demi-heure. Avec des créneaux de 30 minutes, « 2 h » donne quatre créneaux (avant : deux).
+- **Générateur** : conflits vérifiés en plages horaires, y compris face aux emplois du temps importés d'un PDF ; volume respecté sans dépassement ; ce qui ne rentre pas est rapporté en minutes.
+- **Charge & qualité** : vraies durées (un créneau de 30 min comptait pour une heure, ce qui doublait la charge affichée chez Tut'Tank).
+
 ## [2.321.0] — Les moyennes se calculent dans la base
 Étape 2 de l'audit de l'espace École, lot 2.6. Migration 237.
 - **Un seul calcul, fait par la base** (mig. 237) : moyennes, rangs (ex aequo compris) et mentions ne sont plus calculés dans le navigateur. Bulletins, Classement, la vue « toutes les classes » et le contrôle des bulletins périmés lisent le même résultat, quel que soit le poste. Règle inchangée, vérifiée identique sur les bulletins existants.
