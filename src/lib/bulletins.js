@@ -566,6 +566,31 @@ export async function retirerSignature(conseilId, profilId) {
  */
 export async function etatBulletinsPeriode(ecoleId, classes, anneeId, periodeId, matieres, cfg = DEFAUT_NOTATION, onEtats = null) {
   if (!periodeId || !classes?.length) return [];
+  //  🔴 UN SEUL APPEL (étape 6 de l'audit, P2-7, mig. 242). Avant : jusqu'à
+  //  trois par classe (état, calcul, enregistré) — 60 pour 20 classes, ce
+  //  qui rendait la vue lente sur une connexion mobile.
+  const { data, error } = await supabase.rpc("etat_bulletins_periode", {
+    p_periode: periodeId, p_classes: classes.map((c) => c.id),
+  });
+  if (!error) {
+    const parClasse = new Map((data ?? []).map((l) => [l.classe_id, l]));
+    const lignes = classes.map((classe) => {
+      const l = parClasse.get(classe.id);
+      if (!l) return { classe, etat: null, perimes: undefined, erreur: true };
+      const etat = {
+        brouillon: Number(l.brouillon) || 0, valide: Number(l.valide) || 0, publie: Number(l.publie) || 0,
+        consultes: Number(l.consultes) || 0, conseilId: l.conseil_id || null,
+        conseilComplet: Boolean(l.conseil_complet), signatures: Array.isArray(l.signatures) ? l.signatures : [],
+      };
+      const perimes = l.calcul && l.enregistres
+        ? bulletinsPerimes({ calculs: depuisCalcul(l.calcul, matieres).eleves, enregistres: l.enregistres })
+        : (etat.valide + etat.publie > 0 ? null : undefined);
+      return { classe, etat, perimes, erreur: false };
+    });
+    onEtats?.(lignes);
+    return lignes;
+  }
+  //  Repli : la fonction n'existe pas encore (migration 242 non appliquée).
   const etats = await Promise.allSettled(classes.map((c) => etatBulletins(c.id, periodeId)));
   //  Les états arrivent vite, la vérification des notes non (cinq lectures
   //  par classe) : l'écran montre déjà les classes pendant qu'elle tourne.

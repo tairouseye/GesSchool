@@ -3,20 +3,29 @@ import { trierClasses } from "@/lib/academique.js";
 
 // GesSchool — « appel en classe » : rattache le prof connecté à ses classes.
 
-// Fiche enseignant correspondant au compte connecté (par profil_id ou email).
-export async function getMonEnseignant(ecoleId, profilId, email) {
-  const ors = [];
-  if (profilId) ors.push(`profil_id.eq.${profilId}`);
-  if (email) ors.push(`email.eq.${email}`);
-  if (ors.length === 0) return null;
-  const { data, error } = await supabase
-    .from("enseignants")
-    .select("id, prenom, nom")
-    .eq("ecole_id", ecoleId)
-    .or(ors.join(","))
-    .limit(1);
-  if (error) throw error;
-  return (data && data[0]) || null;
+// Fiche enseignant du compte connecté — PAR SON COMPTE seulement.
+//
+// 🔴 AVANT (audit, P2-19) : la fiche était cherchée aussi par e-mail, la
+// première venue (`limit(1)`). Or la base ne reconnaît un enseignant que par
+// `enseignants.profil_id` (`enseigne_classe`) : l'écran lui montrait ses
+// classes, puis la base lui refusait les élèves et les notes. Désormais, si
+// la fiche n'est pas encore reliée, on la relie UNE FOIS (mig. 242 :
+// seulement si une seule fiche libre porte l'e-mail du compte), puis on la
+// relit par le compte. `email` ne sert plus : gardé pour les appelants.
+export async function getMonEnseignant(ecoleId, profilId, email) { // eslint-disable-line no-unused-vars
+  if (!profilId || !ecoleId) return null;
+  const lire = async () => {
+    const { data, error } = await supabase
+      .from("enseignants").select("id, prenom, nom")
+      .eq("ecole_id", ecoleId).eq("profil_id", profilId).limit(1);
+    if (error) throw error;
+    return (data && data[0]) || null;
+  };
+  const fiche = await lire();
+  if (fiche) return fiche;
+  const { data: etat, error } = await supabase.rpc("rattacher_mon_enseignant");
+  if (error || etat !== "relie") return null;   // 'aucune', 'doublon' : la direction relie la fiche
+  return lire();
 }
 
 // Classes du prof (année courante) : prof principal + matières affectées.

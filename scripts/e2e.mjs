@@ -10,7 +10,12 @@
 //
 //  Pas dans la chaîne de déploiement : il faut Chrome et la base de démo en
 //  ligne, et un réseau lent ferait échouer un déploiement sans raison.
-//  À lancer avant une livraison qui touche la connexion ou l'espace parent.
+//  À lancer avant chaque livraison (étape 6 de l'audit de l'espace École).
+//
+//  ⚠️ Remis à jour le 04/12/2026 (P2-23) : trois parcours échouaient à tort
+//  depuis les refontes de l'accueil parent et des accueils par métier.
+//  Pour changer de page APRÈS la connexion, on change l'adresse (#…) au lieu
+//  de recharger : un rechargement complet fait perdre la session de démo.
 // =====================================================================
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
@@ -59,6 +64,8 @@ async function session(largeur, hauteur) {
   await cmd("Runtime.enable");
   await cmd("Log.enable");
   const aller = (chemin) => cmd("Page.navigate", { url: `${BASE}/#${chemin}` });
+  //  Navigation interne, sans rechargement (garde la session de démo).
+  const vers = (chemin) => evalue(`(location.hash = ${JSON.stringify(chemin)}), 1`);
   const texte = () => evalue("document.body.innerText");
   //  Attend qu'une condition (expression JS) devienne vraie, sans sommeil fixe.
   const jusqua = async (expr, delai = 30000) => {
@@ -68,7 +75,7 @@ async function session(largeur, hauteur) {
   };
   const cliquer = (t) => evalue(`(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.includes(${JSON.stringify(t)})); if (b) { b.click(); return true; } return false; })()`);
   const fermer = () => { ws.close(); chrome.kill(); setTimeout(() => { try { rmSync(profil, { recursive: true, force: true }); } catch { /* verrou Windows */ } }, 1500); };
-  return { cmd, evalue, aller, texte, jusqua, cliquer, fermer, erreurs };
+  return { cmd, evalue, aller, vers, texte, jusqua, cliquer, fermer, erreurs };
 }
 
 //  Connexion « Démo » : le bouton, puis l'espace voulu ; on attend d'avoir
@@ -90,18 +97,18 @@ async function connexionDemo(s, espace) {
 const PARCOURS = [
   ["Parent : l'accueil montre chaque enfant en carte", 390, 844, async (s) => {
     await connexionDemo(s, "parent");
-    //  Une carte = un lien vers la fiche de l'enfant, sous « Mon enfant » / « Mes enfants ».
-    if (!await s.jusqua(`/Mes? enfants?/.test(document.body.innerText) && [...document.querySelectorAll("a")].some((a) => /enfant\\/[^/]+$/.test(a.getAttribute("href") || ""))`)) throw new Error("cartes des enfants absentes");
+    //  Une carte = un lien vers la page de l'enfant (#/parent/enfant/<id>).
+    if (!await s.jusqua(`[...document.querySelectorAll("a")].some((a) => (a.getAttribute("href") || "").includes("/parent/enfant/"))`)) throw new Error("cartes des enfants absentes");
   }],
   ["Parent : la page de l'enfant ouvre la rubrique Paiements", 390, 844, async (s) => {
     await connexionDemo(s, "parent");
     //  Les liens vers les enfants n'existent qu'une fois `mes_enfants` revenue.
-    const enfant = `[...document.querySelectorAll("a")].map((a) => a.getAttribute("href") || "").find((h) => /enfant\\/[^/]+$/.test(h))`;
+    const enfant = `[...document.querySelectorAll("a")].map((a) => a.getAttribute("href") || "").find((h) => h.includes("/parent/enfant/") && h.split("/").length === 4)`;
     await s.jusqua(enfant);
     const lien = await s.evalue(enfant);
     if (!lien) throw new Error("aucun lien vers un enfant");
-    await s.aller(`${lien.replace(/^#/, "")}/paiements`);
-    if (!await s.jusqua(`/Suivi paiements/.test(document.body.innerText) && /réglé|payé|à régler|Aucune facture|Tout ce qui/i.test(document.body.innerText)`)) throw new Error("rubrique Paiements vide");
+    await s.vers(`${lien.replace(/^#/, "")}/paiements`);
+    if (!await s.jusqua(`/Paiements/.test(document.body.innerText) && /Payé|à payer|Aucune facture/i.test(document.body.innerText)`)) throw new Error("rubrique Paiements vide");
   }],
   ["Direction : le tableau de bord Gestion affiche ses chiffres", 1366, 900, async (s) => {
     await connexionDemo(s, "direction");
@@ -117,12 +124,34 @@ const PARCOURS = [
   }],
   ["Direction : la fenêtre Encaisser s'ouvre et cherche un élève", 1366, 900, async (s) => {
     await connexionDemo(s, "direction");
-    await s.aller("/");
+    //  L'encaissement est sur l'accueil Gestion (le promoteur arrive sur Pilotage).
+    await s.vers("/gestion");
     await s.jusqua(`[...document.querySelectorAll("button")].some((b) => b.textContent.includes("Encaisser un paiement"))`);
     await s.cliquer("Encaisser un paiement");
     if (!await s.jusqua(`[...document.querySelectorAll('[role=dialog]')].some((d) => d.innerText.includes("Encaisser"))`, 8000)) throw new Error("fenêtre absente");
     await s.evalue(`(() => { const i = [...document.querySelectorAll('[role=dialog] input')].find((x) => x.placeholder?.includes("Nom")); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, "Am"); i.dispatchEvent(new Event("input", { bubbles: true })); return 1; })()`);
     if (!await s.jusqua(`[...document.querySelectorAll('[role=dialog] button')].length > 3`)) throw new Error("le sélecteur d'élève ne répond pas");
+  }],
+  //  Ajouté le 04/12/2026 (audit, UX-16) : sur téléphone, la page ouverte par
+  //  la recherche restait cachée sous la grille de tuiles.
+  ["Direction (téléphone) : la recherche ouvre la fiche de l'élève, visible", 390, 844, async (s) => {
+    await connexionDemo(s, "direction");
+    await s.evalue(`window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true })), 1`);
+    if (!await s.jusqua(`document.querySelector('input[aria-label="Rechercher"]')`, 5000)) throw new Error("fenêtre de recherche absente");
+    await s.evalue(`(() => { const i = document.querySelector('input[aria-label="Rechercher"]'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(i, "Am"); i.dispatchEvent(new Event("input", { bubbles: true })); return 1; })()`);
+    if (!await s.jusqua(`document.querySelectorAll('[role=option]').length > 0`)) throw new Error("aucun résultat");
+    const avant = await s.evalue("location.hash");
+    await s.evalue(`document.querySelector('[role=option]').click(), 1`);
+    if (!await s.jusqua(`location.hash !== ${JSON.stringify(avant)}`, 8000)) throw new Error("le choix n'ouvre aucune page");
+    //  La grille de tuiles (« Tout replier ») ne doit plus couvrir la page.
+    await s.jusqua("false", 1500);
+    if (await s.evalue(`/Tout (re|dé)plier/.test(document.body.innerText)`)) throw new Error("la grille de tuiles reste par-dessus la page");
+  }],
+  ["Feuille de présence (téléphone) : matin / après-midi, boutons de 44 px", 390, 844, async (s) => {
+    await connexionDemo(s, "direction");
+    await s.vers("/appel");
+    if (!await s.jusqua(`/Journée/.test(document.body.innerText) && /Matin/.test(document.body.innerText) && /Après-midi/.test(document.body.innerText)`)) throw new Error("choix du moment absent");
+    if (!await s.jusqua(`[...document.querySelectorAll("button")].some((b) => b.textContent.trim() === "Absent" && b.getBoundingClientRect().height >= 44)`)) throw new Error("boutons de l'appel trop petits sur téléphone");
   }],
 ];
 
