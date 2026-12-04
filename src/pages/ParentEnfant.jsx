@@ -840,9 +840,9 @@ function BulletinParent({ b, lignes }) {
             </p>
           ) : (
             <p className="text-navy-900/80">
-              <b className="text-navy-900/50">Absences :</b> {b.absences}
+              <b className="text-navy-900/50">Absences :</b> {b.absences} demi-journée{Number(b.absences) > 1 ? "s" : ""}
               {Number(b.absences) > 0 && (
-                <span className="text-navy-900/55"> dont {b.absences_justifiees ?? 0} justifiée{Number(b.absences_justifiees) > 1 ? "s" : ""}</span>
+                <span className="text-navy-900/55">, dont {b.absences_justifiees ?? 0} justifiée{Number(b.absences_justifiees) > 1 ? "s" : ""}</span>
               )}
             </p>
           )}
@@ -2099,7 +2099,7 @@ function Absences({ absences, onChange }) {
         <Carte key={a.id || i} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
             <p className="text-sm">
-              <span className="font-mono text-xs text-navy-900/50">{dateFr(a.date_abs)}</span>{" "}
+              <span className="font-mono text-xs text-navy-900/50">{dateFr(a.date_abs)}{a.moment === "matin" ? " · matin" : a.moment === "apres_midi" ? " · après-midi" : ""}</span>{" "}
               <span className="font-medium text-navy-900 capitalize">{a.type === "retard" ? "Retard" : "Absence"}</span>
               {a.motif && <span className="text-navy-900/50"> · {a.motif}</span>}
             </p>

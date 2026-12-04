@@ -11,7 +11,7 @@ import { periodeDeReference } from "@/lib/dashboard.js";
 import { isoJour } from "@/lib/apercuEnfant.js";
 import { useConfirm, useToast } from "@/composants/Feedback.jsx";
 import { dateFr } from "@/lib/dates.js";
-import { notesModifiees, nbModifiees, lireBrouillon, ecrireBrouillon, effacerBrouillon, erreurNote } from "@/lib/saisieNotes.js";
+import { notesModifiees, nbModifiees, lireBrouillon, ecrireBrouillon, effacerBrouillon, erreurNote, lireNote, collerNotes } from "@/lib/saisieNotes.js";
 
 const TYPES = ["devoir", "composition", "examen", "interro", "tp", "oral", "projet"];
 
@@ -400,6 +400,34 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
     setValeurs((s) => ({ ...s, [eleveId]: { ...s[eleveId], ...patch } }));
   };
 
+  //  ⌨️ Au clavier (lot 5.1) : Entrée ou ↓ passe à l'élève suivant, ↑ au
+  //  précédent. On saisit une classe entière sans toucher la souris.
+  const allerA = (i) => {
+    const el = document.querySelector(`[data-note-index="${i}"]`);
+    if (el) { el.focus(); el.select?.(); }
+  };
+  const auClavier = (i) => (ev) => {
+    if (ev.key === "Enter" || ev.key === "ArrowDown") { ev.preventDefault(); allerA(i + 1); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); allerA(i - 1); }
+  };
+  //  📋 Coller une colonne d'Excel : la première case reçoit la première
+  //  valeur, et ainsi de suite vers le bas (« abs » = absent).
+  const [colle, setColle] = useState("");
+  const coller = (i) => (ev) => {
+    const cases = collerNotes(ev.clipboardData?.getData("text") ?? "");
+    if (!cases) return;                       // un simple nombre : collage ordinaire
+    ev.preventDefault();
+    const cibles = eleves.slice(i, i + cases.length);
+    setEnregistre(false);
+    setValeurs((s) => {
+      const n = { ...s };
+      cibles.forEach((e, k) => { n[e.id] = { ...n[e.id], ...cases[k] }; });
+      return n;
+    });
+    const reste = cases.length - cibles.length;
+    setColle(`${cibles.length} note${cibles.length > 1 ? "s" : ""} collée${cibles.length > 1 ? "s" : ""}${reste > 0 ? ` — ${reste} valeur${reste > 1 ? "s" : ""} en trop ignorée${reste > 1 ? "s" : ""} (plus d'élèves dans la liste)` : ""}. Vérifiez, puis enregistrez.`);
+  };
+
   async function enregistrer() {
     if (eleves.some((e) => { const v = valeurs[e.id] || {}; return !v.absent && erreurNote(v.valeur, evaluation.bareme); })) return;
     setEnCours(true);
@@ -410,7 +438,7 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
         return {
           eleve_id: e.id,
           absent: !!v.absent,
-          valeur: v.valeur === "" || v.valeur == null ? null : Number(v.valeur),
+          valeur: v.absent ? null : lireNote(v.valeur),   // « 12,5 » accepté
         };
       });
       await api.enregistrerNotes(ecoleId, evaluation.id, notes);
@@ -459,6 +487,14 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
           </button>
         </div>
       )}
+      {colle && (
+        <p className="border-b border-emerald-300 bg-emerald-50 px-5 py-2 text-sm text-emerald-800">📋 {colle}</p>
+      )}
+      {eleves.length > 0 && !fermee && (
+        <p className="border-b border-navy-900/5 px-5 py-2 text-xs text-navy-900/50">
+          ⌨️ <b>Entrée</b> passe à l&apos;élève suivant. 📋 Vous pouvez <b>coller une colonne d&apos;Excel</b> dans la première case : les notes se répartissent vers le bas (« abs » = absent).
+        </p>
+      )}
       {eleves.length > 0 && (
         <p className="border-b border-navy-900/5 px-5 py-2 text-xs text-navy-900/50">
           {absZero
@@ -478,7 +514,7 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
             </tr>
           </thead>
           <tbody>
-            {eleves.map((e) => {
+            {eleves.map((e, i) => {
               const v = valeurs[e.id] || {};
               const err = erreurDe(e.id);
               return (
@@ -497,7 +533,12 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
                       inputMode="decimal"
                       disabled={fermee || v.absent}
                       value={v.absent ? "" : v.valeur ?? ""}
-                      onChange={(ev) => maj(e.id, { valeur: ev.target.value.replace(",", ".").replace(/[^0-9.]/g, "") })}
+                      //  Plus rien n'est effacé en silence (lot 5.5) : ce qui
+                      //  n'est pas un nombre est signalé sous la case.
+                      onChange={(ev) => maj(e.id, { valeur: ev.target.value })}
+                      onKeyDown={auClavier(i)}
+                      onPaste={coller(i)}
+                      data-note-index={i}
                       placeholder="—"
                       aria-invalid={err ? true : undefined}
                       aria-label={`Note de ${e.prenom} ${e.nom}`}
@@ -518,17 +559,21 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
 function ModaleEvaluation({ ouvert, onFermer, onCreer }) {
   const [f, setF] = useState({ type: "devoir", libelle: "", bareme: "20", coefficient: "1", date_eval: "" });
   const maj = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  //  Le coefficient n'est plus nettoyé en silence (lot 5.5) : on dit ce qui ne va pas.
+  const coef = lireNote(f.coefficient);
+  const erreurCoef = coef === null ? null : Number.isNaN(coef) || coef <= 0 ? "Tapez un nombre, par exemple 1, 2 ou 0,5." : null;
   return (
     <Modale ouvert={ouvert} onFermer={onFermer} titre="Nouvelle évaluation">
       <form
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (erreurCoef) return;
           onCreer({
             type: f.type,
             libelle: f.libelle.trim() || null,
             bareme: Number(f.bareme) || 20,
-            coefficient: Number(f.coefficient) || 1,
+            coefficient: coef || 1,
             date_eval: f.date_eval || null,
           });
         }}
@@ -544,13 +589,22 @@ function ModaleEvaluation({ ouvert, onFermer, onCreer }) {
         </label>
         <Champ label="Libellé (optionnel)" value={f.libelle} onChange={(e) => maj("libelle", e.target.value)} placeholder="Devoir n°1" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Champ label="Barème" value={f.bareme} onChange={(e) => maj("bareme", e.target.value.replace(/[^0-9]/g, ""))} />
-          <Champ label="Coefficient" value={f.coefficient} onChange={(e) => maj("coefficient", e.target.value.replace(/[^0-9.]/g, ""))} />
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Noté sur</span>
+            <select value={f.bareme} onChange={(e) => maj("bareme", e.target.value)}
+              className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500">
+              {["5", "10", "20", "30", "40", "50", "100"].map((b) => <option key={b} value={b}>{b}</option>)}
+            </select>
+          </label>
+          <div>
+            <Champ label="Coefficient" value={f.coefficient} inputMode="decimal" onChange={(e) => maj("coefficient", e.target.value)} />
+            {erreurCoef && <p className="mt-1 text-xs text-rose-700">{erreurCoef}</p>}
+          </div>
           <Champ label="Date" type="date" value={f.date_eval} onChange={(e) => maj("date_eval", e.target.value)} />
         </div>
         <div className="flex justify-end gap-2">
           <Bouton type="button" variante="fantome" onClick={onFermer}>Annuler</Bouton>
-          <Bouton type="submit">Créer</Bouton>
+          <Bouton type="submit" disabled={!!erreurCoef}>Créer</Bouton>
         </div>
       </form>
     </Modale>

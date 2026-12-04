@@ -106,7 +106,6 @@ export const ESPACES = [
       { to: "/cahier-textes", label: "Cahier de textes", aide: "Ce qui a été fait en classe, et les devoirs donnés.", icone: "📓", cle: "cahier", types: ["ecole"], groupe: "Au quotidien" },
       { to: "/progression", label: "Avancement du programme", aide: "Où en est chaque classe dans son programme, chapitre par chapitre.", icone: "🗂️", cle: "progression", types: ["ecole"], groupe: "Au quotidien" },
       { to: "/acquis", label: "Suivi des acquis", aide: "Au préscolaire : les compétences observées, sans notes.", icone: "🧸", cle: "acquis", types: ["ecole"], groupe: "Au quotidien" },
-      { to: "/programmation", label: "Programmation officielle", aide: "Le document officiel de l'IEF : ce qu'il faut couvrir dans l'année.", icone: "📑", cle: "programmation", types: ["ecole"], groupe: "Au quotidien" },
       // Deux pages pour un même besoin, parce que les modèles diffèrent :
       // `emplois_du_temps` planifie par CLASSE (école), `emplois_sup` par
       // FILIÈRE et SEMESTRE (université, migration 138). D'où le gating.
@@ -115,13 +114,11 @@ export const ESPACES = [
 
       // Élèves & structure
       { to: "/eleves", label: "Élèves", labelSup: "Étudiants", icone: "👤", cle: "eleves", groupe: "Élèves & structure" },
-      { to: "/photos", label: "Photos des élèves", labelSup: "Photos des étudiants", icone: "📷", cle: "photos", groupe: "Élèves & structure" },
       // `horsMenu` : la Structure académique s'ouvre depuis Paramètres
       // (28/10/2026), mais l'entrée reste ici parce que l'arbre des cases
       // d'accès est CALCULÉ depuis ce menu (acces.js) — la retirer
       // supprimerait la case `structure` que les policies citent.
       { to: "/parametres/structure", label: "Niveaux & classes", icone: "🏫", cle: "structure", types: ["ecole"], groupe: "Élèves & structure", horsMenu: true, transverse: true },
-      { to: "/fournitures", label: "Fournitures", aide: "La liste des fournitures par classe, et ce qui a été remis.", icone: "🎒", cle: "fournitures", types: ["ecole"], groupe: "Élèves & structure" },
       { to: "/filieres", label: "Filières & maquettes", icone: "🏛️", cle: "filieres", types: ["superieur"], groupe: "Élèves & structure" },
       { to: "/admissions", label: "Admissions", icone: "📨", cle: "admissions", types: ["superieur"], groupe: "Élèves & structure" },
       { to: "/inscriptions-sup", label: "Inscriptions", icone: "📝", cle: "inscriptions_sup", types: ["superieur"], groupe: "Élèves & structure" },
@@ -147,6 +144,14 @@ export const ESPACES = [
       // vivaient que dans Gestion, espace auquel elle n'accède pas.
       { to: "/annonces", label: "Annonces", icone: "📣", cle: "annonces", groupe: "Communication" },
       { to: "/messagerie", label: "Messagerie", icone: "💬", cle: "messagerie", groupe: "Communication" },
+
+      // Plus d'outils (étape 5 de l'audit, P2-15) : le menu Pédagogie comptait
+      // 22 entrées. Ce qui sert quelques fois par an est rangé ici, replié
+      // d'office (Layout.jsx) — rien n'est retiré, et la section s'ouvre
+      // d'elle-même quand on y est.
+      { to: "/programmation", label: "Programmation officielle", aide: "Le document officiel de l'IEF : ce qu'il faut couvrir dans l'année.", icone: "📑", cle: "programmation", types: ["ecole"], groupe: "Plus d'outils" },
+      { to: "/photos", label: "Photos des élèves", labelSup: "Photos des étudiants", icone: "📷", cle: "photos", groupe: "Plus d'outils" },
+      { to: "/fournitures", label: "Fournitures", aide: "La liste des fournitures par classe, et ce qui a été remis.", icone: "🎒", cle: "fournitures", types: ["ecole"], groupe: "Plus d'outils" },
 
       // Administration — en dernier, voir le commentaire de l'accueil.
       { to: "/situation-paiements", label: "Situation des paiements", aide: "Où en est chaque famille : facturé, payé, reste à payer.", icone: "💳", cle: "situation_paiements", groupe: "Administration" },

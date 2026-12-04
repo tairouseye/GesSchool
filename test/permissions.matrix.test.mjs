@@ -256,7 +256,10 @@ test("accueil de métier : le rôle le plus large l'emporte ; le promoteur garde
   assert.equal(P.accueilMetier(["enseignant", "secretaire"]), "enseignant");
   assert.equal(P.accueilMetier(["comptable", "secretaire"]), "comptable");
   assert.equal(P.accueilMetier(["direction", "enseignant"]), "responsable");
-  for (const r of [["admin_ecole"], ["super_admin"], ["admin_ecole", "enseignant"], ["surveillant"], []]) {
+  //  Étape 5 (P2-16) : le surveillant a désormais son accueil.
+  assert.equal(P.accueilMetier(["surveillant"]), "surveillant");
+  assert.equal(P.accueilMetier(["enseignant", "surveillant"]), "enseignant");
+  for (const r of [["admin_ecole"], ["super_admin"], ["admin_ecole", "enseignant"], []]) {
     assert.equal(P.accueilMetier(r), null, r.join("+"));
   }
 });

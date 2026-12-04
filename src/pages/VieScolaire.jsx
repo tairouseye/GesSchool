@@ -72,7 +72,7 @@ function Appel({ ecoleId, annee, classes, onErreur }) {
     try {
       const [els, abs] = await Promise.all([
         getElevesClasse(ecoleId, classeId, annee.id),
-        api.getAbsencesJour(ecoleId, classeId, date),
+        api.getAbsencesJour(ecoleId, classeId, date, "journee"),   // la feuille « journée » (mig. 241)
       ]);
       setEleves(els);
       const map = {};
@@ -179,7 +179,7 @@ function Appel({ ecoleId, annee, classes, onErreur }) {
             <tbody>
               {recents.map((a) => (
                   <tr key={a.id} className={`border-t border-navy-900/5 ${a.statut === "en_attente" ? "bg-or-500/5" : ""}`}>
-                    <td className="px-6 py-2 font-mono text-xs">{dateFr(a.date_abs)}</td>
+                    <td className="px-6 py-2 font-mono text-xs">{dateFr(a.date_abs)}{a.moment === "matin" ? " · matin" : a.moment === "apres_midi" ? " · après-midi" : ""}</td>
                     <td className="px-6 py-2 font-medium text-navy-900">{a.eleves?.prenom} {a.eleves?.nom}</td>
                     <td className="px-6 py-2 text-navy-900/60">{a.classes?.libelle}</td>
                     <td className="px-6 py-2 capitalize">{a.type === "retard" ? "Retard" : "Absence"}</td>

@@ -17,6 +17,7 @@ import { moduleActif } from "@/lib/modules.js";
 import { couvreScolaire, couvreSuperieur } from "@/lib/paliers.js";
 import MaJournee from "@/composants/MaJournee.jsx";
 import AccueilResponsable from "@/composants/AccueilResponsable.jsx";
+import AccueilSurveillant from "@/composants/AccueilSurveillant.jsx";
 import { aTraiterPedagogie } from "@/lib/aTraiter.js";
 import MiseEnRoute from "@/composants/MiseEnRoute.jsx";
 
@@ -38,6 +39,7 @@ export default function AccueilPedagogie() {
   const metier = couvreScolaire(ecole) && !params.get("chiffres") ? accueilMetier(roles) : null;
   if (metier === "enseignant") return <MaJournee />;
   if (metier === "responsable") return <AccueilResponsable />;
+  if (metier === "surveillant") return <AccueilSurveillant />;
   return <AccueilDirection />;
 }
 

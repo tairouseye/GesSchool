@@ -7,7 +7,7 @@ import { getAnneeCourante, getClasses } from "@/lib/academique.js";
 import { getMonEnseignant, getMesClasses } from "@/lib/appel.js";
 import { voitToutesClasses } from "@/lib/permissions.js";
 import { getElevesClasse } from "@/lib/bulletins.js";
-import { getAbsencesJour, enregistrerAppel, getAppelValide } from "@/lib/viescolaire.js";
+import { getAbsencesJour, enregistrerAppel, getAppelValide, MOMENTS, LIBELLE_MOMENT, momentParDefaut, memoriserMoment } from "@/lib/viescolaire.js";
 
 const ETATS = [
   ["present", "Présent", "bg-emerald-500 text-white", "text-emerald-700"],
@@ -46,6 +46,9 @@ export default function Appel() {
   const [enCours, setEnCours] = useState(false);
   const [apercu, setApercu] = useState(false);   // feuille signée, imprimable
   const [valideLe, setValideLe] = useState(null); // heure de validation du jour
+  //  Journée, matin ou après-midi (mig. 241). Une école qui fait l'appel
+  //  matin et après-midi retrouve d'office le bon moment selon l'heure.
+  const [moment, setMoment] = useState(() => momentParDefaut(new Date()));
 
   // Initialisation : année, fiche enseignant, classes du prof
   useEffect(() => {
@@ -76,8 +79,8 @@ export default function Appel() {
     try {
       const [els, abs, valide] = await Promise.all([
         getElevesClasse(ecoleId, classeId, annee.id),
-        getAbsencesJour(ecoleId, classeId, auj()),
-        getAppelValide(classeId, auj()),
+        getAbsencesJour(ecoleId, classeId, auj(), moment),
+        getAppelValide(classeId, auj(), moment),
       ]);
       setEleves(els);
       setValideLe(valide);
@@ -86,7 +89,7 @@ export default function Appel() {
       for (const a of abs) map[a.eleve_id] = a.type; // 'absence' | 'retard'
       setEtats(map);
     } catch (e) { setErreur(e.message); }
-  }, [ecoleId, classeId, annee]);
+  }, [ecoleId, classeId, annee, moment]);
 
   useEffect(() => { chargerClasse(); }, [chargerClasse]);
 
@@ -101,9 +104,9 @@ export default function Appel() {
     setEnCours(true); setErreur(""); setInfo("");
     try {
       const entries = eleves.map((e) => ({ eleve_id: e.id, etat: etats[e.id] || "present", motif: null }));
-      await enregistrerAppel(ecoleId, classeId, auj(), entries, utilisateur?.id);
+      await enregistrerAppel(ecoleId, classeId, auj(), entries, utilisateur?.id, moment);
       setValideLe(new Date().toISOString());
-      setInfo(`Appel validé ✓ ${pl(compteurs.absence, "absent")}, ${pl(compteurs.retard, "retard")}. Transmis à l'administration et aux parents concernés.`);
+      setInfo(`Appel ${moment === "journee" ? "" : `(${LIBELLE_MOMENT[moment]}) `}validé ✓ ${pl(compteurs.absence, "absent")}, ${pl(compteurs.retard, "retard")}. Transmis à l'administration et aux parents concernés.`);
     } catch (e) { setErreur(e.message); }
     finally { setEnCours(false); }
   }
@@ -145,7 +148,7 @@ export default function Appel() {
         {info && <Alerte ton="succes">{info}</Alerte>}
         {!info && valideLe && (
           <Alerte ton="succes">
-            Appel déjà validé aujourd&apos;hui à {new Date(valideLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. Vous pouvez encore le corriger.
+            Appel {moment === "journee" ? "" : `(${LIBELLE_MOMENT[moment]}) `}déjà validé aujourd&apos;hui à {new Date(valideLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. Vous pouvez encore le corriger.
           </Alerte>
         )}
 
@@ -157,6 +160,18 @@ export default function Appel() {
           </Carte>
         ) : (
           <>
+            {/*  Le moment de l'appel : chaque moment a sa propre feuille. */}
+            <div role="radiogroup" aria-label="Moment de l'appel"
+              className="flex w-full rounded-xl border border-navy-900/10 bg-white p-1 sm:w-auto sm:inline-flex">
+              {MOMENTS.map(([val, label]) => (
+                <button key={val} role="radio" aria-checked={moment === val}
+                  onClick={() => { setMoment(val); memoriserMoment(val); }}
+                  className={`min-h-11 flex-1 rounded-lg px-4 text-sm font-medium transition sm:min-h-0 sm:flex-none sm:py-2 ${
+                    moment === val ? "bg-navy-900 text-creme" : "text-navy-900/60 hover:bg-navy-900/5"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
             <Carte className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="flex gap-4 text-sm">
                 <span className="text-emerald-700">Présents : <b>{compteurs.present}</b></span>
@@ -170,12 +185,13 @@ export default function Appel() {
               {eleves.length === 0 ? (
                 <EtatVide icone="✅" titre="Aucun élève inscrit">Aucun élève inscrit dans cette classe.</EtatVide>
               ) : eleves.map((e) => (
-                <div key={e.id} className="flex flex-wrap items-center justify-between gap-3 p-3 sm:px-5">
+                <div key={e.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-5">
                   <span className="font-medium text-navy-900">{e.prenom} {e.nom}</span>
-                  <div className="flex gap-1.5">
+                  <div className="flex w-full gap-1.5 sm:w-auto">
                     {ETATS.map(([val, label, actif]) => (
                       <button key={val} onClick={() => setEtat(e.id, val)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                        aria-pressed={(etats[e.id] || "present") === val}
+                        className={`min-h-11 flex-1 rounded-lg px-3 text-sm font-medium transition sm:min-h-0 sm:flex-none sm:py-1.5 sm:text-xs ${
                           (etats[e.id] || "present") === val ? actif : "bg-navy-900/5 text-navy-900/50"
                         }`}>
                         {label}
@@ -208,6 +224,7 @@ export default function Appel() {
             enseignant : la feuille portait alors un « L'enseignant(e) »
             anonyme au-dessus du trait de signature. */
         parDefaut={`${profil?.prenom || ""} ${profil?.nom || ""}`.trim()}
+        moment={moment}
       />
     </>
   );
@@ -218,7 +235,7 @@ export default function Appel() {
 // Elle complète le registre VIERGE imprimable depuis la liste d'élèves : ici
 // les états sont déjà renseignés, là-bas les colonnes sont à cocher au stylo.
 // Les deux ont leur usage, et l'école choisit.
-function ModaleFeuille({ ouvert, onFermer, ecole, classe, annee, eleves, etats, enseignant, parDefaut }) {
+function ModaleFeuille({ ouvert, onFermer, ecole, classe, annee, eleves, etats, enseignant, parDefaut, moment }) {
   if (!ouvert) return null;
   const etatDe = (id) => etats[id] || "present";
   const LIB = { present: "Présent", absence: "Absent", retard: "Retard" };
@@ -239,7 +256,7 @@ function ModaleFeuille({ ouvert, onFermer, ecole, classe, annee, eleves, etats, 
           </p>
         </div>
         <h1 className="text-center font-display text-lg font-bold uppercase tracking-wide">Feuille de présence</h1>
-        <p className="mb-3 text-center text-xs capitalize text-navy-900/60">{dateLisible()}</p>
+        <p className="mb-3 text-center text-xs text-navy-900/60">{dateLisible()}{moment && moment !== "journee" ? ` · ${moment === "matin" ? "Matin" : "Après-midi"}` : ""}</p>
 
         <table className="w-full border-collapse text-[11px]">
           <thead>

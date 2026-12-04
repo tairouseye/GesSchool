@@ -51,11 +51,14 @@ function LogoEcole({ logoUrl, sigle, size }) {
 // du téléphone : replier « Bibliothèque » sur mobile la retrouve repliée sur
 // l'ordinateur. Une même clé, deux affichages.
 const cleSection = (titre) => `menu_sec_${titre}`;
+//  Repliées tant que l'utilisateur ne les a pas ouvertes (étape 5, P2-15) :
+//  ce qui sert rarement ne doit pas repousser l'appel et les notes.
+const REPLIEES_PAR_DEFAUT = new Set(["Plus d'outils", "Administration"]);
 const sectionOuverte = (titre) => {
   if (!titre) return true;
   try { const v = localStorage.getItem(cleSection(titre)); if (v !== null) return v === "1"; }
   catch { /* navigation privée, stockage bloqué : on ouvre */ }
-  return true;
+  return !REPLIEES_PAR_DEFAUT.has(titre);
 };
 const memoriserSection = (titre, ouvert) => {
   try { localStorage.setItem(cleSection(titre), ouvert ? "1" : "0"); } catch { /* ignoré */ }

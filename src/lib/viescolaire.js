@@ -8,14 +8,40 @@ export const STATUTS_JUSTIF = {
   justifie: { label: "Justifié", ton: "vert" },
 };
 
-// Absences/retards d'une classe pour une date donnée.
-export async function getAbsencesJour(ecoleId, classeId, date) {
-  const { data, error } = await supabase
+// Les moments d'un appel (mig. 241). « journee » : une feuille par jour,
+// comme avant ; « matin » / « apres_midi » : une feuille par demi-journée.
+// Au bulletin, une journée d'absence compte 2 demi-journées, un matin 1.
+export const MOMENTS = [
+  ["journee", "Journée"],
+  ["matin", "Matin"],
+  ["apres_midi", "Après-midi"],
+];
+export const LIBELLE_MOMENT = { journee: "la journée", matin: "le matin", apres_midi: "l'après-midi" };
+
+//  Le poste se souvient de la façon de faire de l'école : une feuille par
+//  jour, ou par demi-journée. En demi-journée, le bon moment est proposé
+//  selon l'heure (avant 13 h : le matin).
+const CLE_MODE = "appel_mode";
+export function momentParDefaut(maintenant = new Date(), mode = null) {
+  let m = mode;
+  if (m == null) { try { m = localStorage.getItem(CLE_MODE); } catch { m = null; } }
+  if (m !== "demi") return "journee";
+  return maintenant.getHours() < 13 ? "matin" : "apres_midi";
+}
+export function memoriserMoment(moment) {
+  try { localStorage.setItem(CLE_MODE, moment === "journee" ? "journee" : "demi"); } catch { /* stockage bloqué */ }
+}
+
+// Absences/retards d'une classe pour une date donnée (et un moment, si précisé).
+export async function getAbsencesJour(ecoleId, classeId, date, moment = null) {
+  let q = supabase
     .from("absences")
     .select("*")
     .eq("ecole_id", ecoleId)
     .eq("classe_id", classeId)
     .eq("date_abs", date);
+  if (moment) q = q.eq("moment", moment);
+  const { data, error } = await q;
   if (error) throw error;
   return data ?? [];
 }
@@ -43,7 +69,7 @@ export async function getAbsencesJour(ecoleId, classeId, date) {
 // y pointe un etudiant pour UNE SEANCE et non pour une journee (mig. 171).
 // Les deux circuits ne se croisent jamais : les lignes du superieur ont
 // `classe_id` NULL, donc l appel d une classe ne les voit pas.
-export function diffAppel({ ecoleId, classeId, date, entries = [], existantes = [], saisiPar = null, contexte = null }) {
+export function diffAppel({ ecoleId, classeId, date, entries = [], existantes = [], saisiPar = null, contexte = null, moment = null }) {
   const parEleve = new Map();
   for (const a of existantes) {
     if (!parEleve.has(a.eleve_id)) parEleve.set(a.eleve_id, []);
@@ -69,6 +95,7 @@ export function diffAppel({ ecoleId, classeId, date, entries = [], existantes = 
         ...(contexte || { classe_id: classeId }),
         type: e.etat, date_abs: date, motif: e.motif || null,
         statut: "non_justifie", saisi_par: saisiPar || null,
+        ...(moment ? { moment } : {}),
       });
       continue;
     }
@@ -83,19 +110,21 @@ export function diffAppel({ ecoleId, classeId, date, entries = [], existantes = 
   return { aSupprimer, aMettreAJour, aInserer };
 }
 
-export async function enregistrerAppel(ecoleId, classeId, date, entries, saisiPar) {
-  // 1) L'existant du jour. La table n'a pas de contrainte d'unicité sur
+export async function enregistrerAppel(ecoleId, classeId, date, entries, saisiPar, moment = "journee") {
+  // 1) L'existant du jour, pour CE moment : la feuille du matin ne touche pas
+  //    à celle de l'après-midi. La table n'a pas de contrainte d'unicité sur
   //    (eleve, date) : un élève peut porter plusieurs lignes.
   const { data: existantes, error: eLire } = await supabase
     .from("absences")
     .select("id, eleve_id, type, motif")
     .eq("ecole_id", ecoleId)
     .eq("classe_id", classeId)
-    .eq("date_abs", date);
+    .eq("date_abs", date)
+    .eq("moment", moment);
   if (eLire) throw eLire;
 
   const { aSupprimer, aMettreAJour, aInserer } =
-    diffAppel({ ecoleId, classeId, date, entries, existantes: existantes ?? [], saisiPar });
+    diffAppel({ ecoleId, classeId, date, entries, existantes: existantes ?? [], saisiPar, moment });
 
   // Les élèves absents de `entries` (hors classe, désinscrits) ne sont pas
   // touchés : on ne supprime que ce qu'on a explicitement remis à « présent ».
@@ -115,16 +144,16 @@ export async function enregistrerAppel(ecoleId, classeId, date, entries, saisiPa
   //  Un appel sans absent n'écrit rien ci-dessus : cette ligne dit qu'il a eu
   //  lieu (mig. 231). En dernier : une absence compte plus que le constat.
   const { error } = await supabase.from("appels_valides").upsert(
-    { ecole_id: ecoleId, classe_id: classeId, date_appel: date, valide_par: saisiPar, valide_le: new Date().toISOString() },
-    { onConflict: "classe_id,date_appel" },
+    { ecole_id: ecoleId, classe_id: classeId, date_appel: date, moment, valide_par: saisiPar, valide_le: new Date().toISOString() },
+    { onConflict: "classe_id,date_appel,moment" },
   );
   if (error && error.code !== "PGRST205") throw error; // table absente : 231 pas encore appliquée
 }
 
 // L'heure de validation de l'appel d'une classe, `null` s'il n'a pas eu lieu.
-export async function getAppelValide(classeId, date) {
+export async function getAppelValide(classeId, date, moment = "journee") {
   const { data, error } = await supabase.from("appels_valides").select("valide_le")
-    .eq("classe_id", classeId).eq("date_appel", date).maybeSingle();
+    .eq("classe_id", classeId).eq("date_appel", date).eq("moment", moment).maybeSingle();
   return error ? null : data?.valide_le || null;
 }
 
@@ -233,4 +262,22 @@ export async function enregistrerAppelSeance(ecoleId, seanceId, date, entries, s
     if (error) throw error;
   }
   return { supprimees: aSupprimer.length, modifiees: aMettreAJour.length, ajoutees: aInserer.length };
+}
+
+/**
+ * La vie scolaire du jour, pour l'accueil du surveillant (étape 5, P2-16) :
+ * absents et retards d'aujourd'hui, tous moments confondus, avec l'élève et
+ * la classe. `parType` compte les élèves (un élève absent le matin ET
+ * l'après-midi compte une fois).
+ */
+export async function vieScolaireDuJour(ecoleId, jour = new Date().toISOString().slice(0, 10)) {
+  const { data, error } = await supabase
+    .from("absences")
+    .select("id, eleve_id, type, moment, statut, eleves(prenom, nom), classes(libelle)")
+    .eq("ecole_id", ecoleId).eq("date_abs", jour)
+    .order("moment");
+  if (error) throw error;
+  const liste = data ?? [];
+  const eleves = (t) => new Set(liste.filter((a) => a.type === t).map((a) => a.eleve_id)).size;
+  return { liste, absents: eleves("absence"), retards: eleves("retard") };
 }

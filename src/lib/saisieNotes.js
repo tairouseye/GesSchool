@@ -51,9 +51,10 @@ export function nbModifiees(initiales = {}, courantes = {}) {
 export function erreurNote(valeur, bareme) {
   if (valeur == null || String(valeur).trim() === "") return null;
   const t = String(valeur).trim().replace(",", ".");
+  if (/^-\s*\d/.test(t)) return "Pas de note négative";
+  //  Chiffres seulement (« 1e2 » ou « 0x10 » ne sont pas des notes).
+  if (!/^\d+(\.\d+)?$/.test(t)) return "Nombre attendu";
   const n = Number(t);
-  if (!Number.isFinite(n)) return "Nombre attendu";
-  if (n < 0) return "Pas de note négative";
   const b = Number(bareme);
   if (Number.isFinite(b) && b > 0 && n > b) return `Max ${String(b).replace(".", ",")}`;
   return null;
@@ -75,4 +76,37 @@ export function ecrireBrouillon(evaluationId, valeurs, stockage = globalThis.loc
 
 export function effacerBrouillon(evaluationId, stockage = globalThis.localStorage) {
   try { stockage?.removeItem(cle(evaluationId)); } catch { /* ignoré */ }
+}
+
+// ===================================================================
+//  Saisie rapide (étape 5 de l'audit, lot 5.1 et 5.5 — 04/12/2026)
+// ===================================================================
+
+/** « 12,5 » ou « 12.5 » → 12.5 ; vide → null ; illisible → NaN. */
+export function lireNote(texte) {
+  const t = String(texte ?? "").trim().replace(",", ".");
+  if (t === "") return null;
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+
+//  Ce qui veut dire « absent » dans un tableur : abs, a, absent, ABS…
+const ABSENT = /^(a|abs|absent|absente|abs\.)$/i;
+
+/**
+ * Une colonne copiée depuis Excel (ou une liste tapée ailleurs) → une case
+ * par élève, dans l'ordre. Rend `null` pour un simple nombre (collage
+ * ordinaire dans une case).
+ *   « 12\n14,5\nabs\n\n9 » → [{valeur:"12"}, {valeur:"14,5"}, {absent:true}, {valeur:""}, {valeur:"9"}]
+ * Seule la PREMIÈRE colonne compte quand plusieurs sont copiées (le nom de
+ * l'élève à côté de la note, par exemple, est ignoré s'il vient après).
+ */
+export function collerNotes(texte) {
+  const lignes = String(texte ?? "").replace(/\r/g, "").split("\n");
+  while (lignes.length && lignes[lignes.length - 1].trim() === "") lignes.pop();
+  if (lignes.length <= 1 && !String(texte ?? "").includes("\t")) return null;
+  return lignes.map((l) => {
+    const cellule = l.split("\t")[0].trim();
+    if (ABSENT.test(cellule)) return { valeur: "", absent: true };
+    return { valeur: cellule, absent: false };
+  });
 }

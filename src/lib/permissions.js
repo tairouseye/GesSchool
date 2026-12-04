@@ -195,6 +195,8 @@ export function accueilMetier(roles) {
   if (r.includes("direction")) return "responsable";
   if (r.includes("comptable")) return "comptable";
   if (r.includes("enseignant")) return "enseignant";
+  //  Étape 5 (P2-16) : le surveillant a son accueil (appels, retards, justificatifs).
+  if (r.includes("surveillant")) return "surveillant";
   return r.includes("secretaire") ? "caisse" : null;
 }
 

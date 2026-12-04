@@ -822,9 +822,9 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
             </p>
           ) : (
             <p className="text-navy-900/80">
-              <b className="text-navy-900/50">Absences :</b> {abs.absences}
+              <b className="text-navy-900/50">Absences :</b> {abs.absences} demi-journée{abs.absences > 1 ? "s" : ""}
               {abs.absences > 0 && (
-                <span className="text-navy-900/55"> dont {abs.justifiees} justifiée{abs.justifiees > 1 ? "s" : ""}</span>
+                <span className="text-navy-900/55">, dont {abs.justifiees} justifiée{abs.justifiees > 1 ? "s" : ""}</span>
               )}
               {abs.retards > 0 && <span className="text-navy-900/55"> · {abs.retards} retard{abs.retards > 1 ? "s" : ""}</span>}
             </p>
