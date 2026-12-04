@@ -5,6 +5,14 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.325.0] — Plus solide
+Étape 6 de l'audit de l'espace École. Migration 242.
+- **Fonctions fermées aux visiteurs** (mig. 242) : les actions à droits élevés (abonnement, modules, comptabilité, création d'école…) et les déclencheurs ne sont plus appelables sans connexion, et une fonction nouvelle ne l'est plus d'office. Restent ouvertes ce qui sert avant la connexion : vérification d'un document par son QR, candidature en ligne, encarts de la page de connexion. Aucune fuite n'avait été constatée : chaque action vérifiait déjà qui l'appelle.
+- **Base plus rapide** (mig. 242) : 30 index sur les tables les plus lues (notes, évaluations, absences, bulletins, inscriptions, factures…) ; 29 règles d'accès lisent l'utilisateur une fois par requête au lieu d'une fois par ligne.
+- **Bulletins, « Toutes les classes » en un seul appel** (mig. 242) : avant, jusqu'à trois appels par classe — soixante pour vingt classes.
+- **Enseignant reconnu par son compte** (mig. 242) : la fiche portant l'e-mail du compte est reliée une fois pour toutes, si elle est seule ; deux fiches au même e-mail ne sont jamais devinées. Avant, l'écran trouvait la fiche par e-mail mais la base refusait ensuite les élèves.
+- **Parcours de bout en bout à jour** : 7 parcours (parent, direction, recherche sur téléphone, feuille de présence), tous réussis contre le site en ligne ; à lancer avant chaque livraison (`npm run e2e`).
+
 ## [2.324.0] — Gagner du temps au quotidien
 Étape 5 de l'audit de l'espace École. Migration 241.
 - **Appel par demi-journée** (mig. 241) : **Journée**, **Matin** ou **Après-midi** en haut de la feuille de présence ; chaque moment a sa feuille. Un élève peut être absent le matin et en retard l'après-midi. Le poste retient la façon de faire de l'école et propose le bon moment selon l'heure. L'alerte aux parents dit « Le matin du … ».
