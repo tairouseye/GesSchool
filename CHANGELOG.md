@@ -5,6 +5,16 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.323.0] — Fin d'année et conseil de classe
+Étape 4 de l'audit de l'espace École. Migrations 239 et 240.
+- **Moyenne annuelle** (mig. 239) : calculée par GesSchool à partir des moyennes de chaque période, avec un poids réglable (Paramètres → Notation : chaque période compte pareil, la dernière compte double, ou personnalisé). Rang annuel (ex aequo compris) et mention. Le bulletin de la dernière période imprime un **récapitulatif de l'année** ; Classement propose **« Année entière »**.
+- **Conseil de classe en un tableau** : distinction et décision de chaque élève sur une seule page, avec **« Proposer selon les moyennes »** qui remplit les cases vides (admis au-dessus de la moyenne de passage ; Félicitations, Tableau d'honneur, Encouragements). Le PV imprime la moyenne annuelle, la distinction et la décision.
+- **Décision et distinction séparées** : un élève peut être admis **et** félicité. Les distinctions rangées autrefois dans la décision ont été déplacées.
+- **Passage d'année pré-rempli** : les décisions du conseil de fin d'année sont reprises (redoublants cochés, exclus sortants), avec « Conseil : … » à côté de chaque élève. Un redoublant est désormais proposé dans une classe de **son** niveau (il gardait celle du niveau suivant).
+- **Clôture des périodes** (mig. 239, 240) : la direction clôture un trimestre depuis Bulletins ; plus aucune note ni évaluation ne s'y écrit, pour personne. Réouverture possible ; date, auteur et journal tenus par la base.
+- **Élève absent à une évaluation** : au choix de l'école, l'évaluation ne compte pas (comme avant) ou compte **0** sauf absence justifiée ce jour-là en vie scolaire. La règle est rappelée sur la saisie des notes.
+- **Le parent voit tout le bulletin** (mig. 239) : l'appréciation générale et la décision du conseil, prévues mais jamais transmises, s'affichent enfin, avec la distinction et le récapitulatif de l'année (selon les choix d'affichage de l'école).
+
 ## [2.322.0] — Des emplois du temps fiables en 15 et 30 minutes
 Étape 3 de l'audit de l'espace École. Migration 238.
 - **Les chevauchements se voient enfin** : deux cours qui se recouvrent dans une même classe sont refusés, même s'ils ne commencent pas à la même heure (08:00–09:00 et 08:30–09:00), à l'écran pendant la saisie comme en base (mig. 238). Deux **groupes** différents (G1, G2) peuvent avoir cours en même temps. Une fin avant le début est refusée.

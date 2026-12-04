@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.322 · mise à jour du 4 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.323 · mise à jour du 4 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -95,7 +95,7 @@ Tant qu'une rubrique a des **modifications non enregistrées**, une barre **« M
 - **Établissement**, en trois rubriques : **Identité et coordonnées** (nom, sigle, pays, devise, ville, adresse, téléphone, e-mail — utilisés sur factures, bulletins, certificats) ; **Ce que l'école couvre** (paliers et pédagogie, §2.4) ; **Apparence** (**logo**, **cachet** et une **couleur d'accent** propre à l'école, avec aperçu en direct).
 - **La charte de l'école s'applique partout.** Dans **Paramètres → Apparence**, la **couleur primaire** habille les barres, les menus et les boutons, la **couleur secondaire** les accents ; l'aperçu change en direct. Le personnel, les enseignants et les parents voient ces couleurs et le logo dès qu'ils sont connectés. Un parent voit la charte de l'école de l'enfant ouvert. Une couleur primaire trop claire est **foncée automatiquement**, en gardant sa teinte, pour que le texte des barres reste lisible. La page de connexion garde les couleurs de GesSchool : l'appli ne sait pas encore de quelle école il s'agit.
 - **Signataires** : liste des responsables habilités à signer (nom, fonction, signature), rattachés à leur compte pour la **validation des documents** (§9).
-- **Notation & bulletins** : **barème** (ex. /20), **moyenne de passage**, **mentions** personnalisées (seuils et libellés), et affichage du rang / des appréciations / de la décision. Ces réglages pilotent les bulletins (§7).
+- **Notation & bulletins** : **barème** (ex. /20), **moyenne de passage**, **mentions** personnalisées (seuils et libellés), **calcul de la moyenne annuelle** (chaque période compte pareil, la dernière compte double, ou personnalisé : « 1 - 1 - 2 »), **élève absent à une évaluation** (l'évaluation ne compte pas, ou compte 0 sauf absence justifiée ce jour-là), et affichage du rang / des appréciations / de la décision. Ces réglages pilotent les bulletins (§7).
 - **Champs personnalisés de l'élève** : ajoutez vos propres champs (texte, nombre, date, liste) qui apparaissent sur la fiche élève et à l'inscription (et sont **mappables à l'import**, §3).
 - **Matricule** : préfixe, séparateur, nombre de chiffres, et **Année** — laissez vide pour l'année civile automatique, **ou fixez-la** (ex. 2026) pour que toute une rentrée porte le même « 26 », quelle que soit la date de saisie. Aperçu ex. `CLB-26-0001`.
 - **Relances automatiques** (groupe Finances, module Recouvrement) : les paliers de rappel d'impayés (§ Recouvrement).
@@ -415,8 +415,13 @@ Cliquez l'évaluation : la liste des élèves de la classe apparaît.
 
 ### 7.1 Établir les bulletins
 1. Choisir **Classe** + **Période** → **Calculer les bulletins** (rang, moyenne, mention selon vos réglages de **Notation**, §2.2).
-2. Cliquer **Bulletin →** : saisir les **appréciations par matière**, l'**appréciation générale**, la **décision du conseil** → **💾 Enregistrer**.
+2. Cliquer **Bulletin →** : saisir les **appréciations par matière**, l'**appréciation générale**, la **distinction** et, à la dernière période, la **décision de fin d'année** → **💾 Enregistrer**.
 3. Ou **💾 Enregistrer les bulletins** (en-tête) pour toute la classe d'un coup.
+4. **🧑‍⚖️ Conseil de classe** : distinctions (et décisions en fin d'année) de toute la classe sur une seule page. **✨ Proposer selon les moyennes** remplit les cases vides — admis à partir de la moyenne de passage, Félicitations à 16, Tableau d'honneur à 14, Encouragements à 12 — et vous corrigez.
+
+> **Fin d'année** (version 2.323). À la **dernière période**, chaque bulletin imprime un **récapitulatif de l'année** : moyenne de chaque période, **moyenne annuelle**, rang annuel et mention. Le calcul suit vos réglages de Notation (§2.2). Les **décisions** prises au conseil de fin d'année sont reprises au **passage d'année** : les redoublants y sont déjà cochés.
+
+> **🔒 Clôturer une période.** Une fois les notes d'un trimestre arrêtées, la direction choisit **🔒 Clôturer la période** à côté du choix de la période. Plus personne ne peut ajouter, corriger ou supprimer une note ou une évaluation de ce trimestre ; la saisie des notes l'affiche. Les bulletins, eux, s'enregistrent, se valident et se publient normalement. **🔓 Rouvrir la période** permet une correction ; chaque clôture et réouverture est inscrite au journal.
 
 Les bulletins naissent en **brouillon** : **le parent ne les voit pas encore**.
 

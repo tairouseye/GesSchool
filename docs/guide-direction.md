@@ -51,8 +51,11 @@ Les cas courants en un clic : « Élémentaire », « Élémentaire et Collège 
 ### Établir
 
 1. **Classe** + **Période** → **Calculer les bulletins**.
-2. **Bulletin →** pour saisir les appréciations par matière, l'appréciation générale, la décision du conseil.
+2. **Bulletin →** pour saisir les appréciations par matière, l'appréciation générale, la distinction et, à la dernière période, la décision de fin d'année.
 3. **💾 Enregistrer**, ou **💾 Enregistrer les bulletins** pour toute la classe.
+4. **🧑‍⚖️ Conseil de classe** : toute la classe sur une page ; **✨ Proposer selon les moyennes** remplit les cases vides, vous corrigez.
+
+**🔒 Clôturer la période** (à côté du choix de la période) : plus aucune note ne s'y modifie, pour personne. **🔓 Rouvrir la période** pour une correction.
 
 Ils naissent en **brouillon** : le parent ne les voit pas.
 
@@ -169,7 +172,7 @@ Chaque responsable est **cloisonné à son domaine** et gère ensuite ses propre
 **Pilotage → Passage d'année**
 
 1. **Nouvelle année** : libellé et dates. Choisissez ce qui est **recopié** — structure, affectations, grille tarifaire, emplois du temps. Un récapitulatif confirme avant d'ouvrir.
-2. **Promotion** : **Calculer les propositions** → chaque élève est proposé au niveau supérieur — ou au **cran suivant de sa classe** s'il est dans une classe multi-niveaux. Ajustez : **Passe** / **Redouble** / **Sort de l'école**. **Réinscrire** applique le tout, et se relance sans créer de doublon.
+2. **Promotion** : **Calculer les propositions** → chaque élève est proposé au niveau supérieur — ou au **cran suivant de sa classe** s'il est dans une classe multi-niveaux. Les **décisions du conseil de fin d'année** sont reprises d'office (« Conseil : Redouble »). Ajustez : **Passe** / **Redouble** / **Sort de l'école** — un redoublant est proposé dans une classe de son niveau. **Réinscrire** applique le tout, et se relance sans créer de doublon.
 3. Une année ouverte par erreur et **vide** peut être supprimée : l'ancienne redevient courante.
 
 Ce qui **persiste** et n'est pas à refaire : niveaux, cycles, matières, coefficients, personnels, salles, membres et rôles.
