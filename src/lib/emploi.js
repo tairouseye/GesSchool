@@ -77,6 +77,13 @@ export async function supprimerCreneau(id) {
   if (error) throw error;
 }
 
+// Modifier un créneau sur place (étape 3) : avant, il fallait le supprimer
+// puis le recréer — six champs à ressaisir pour changer une salle.
+export async function modifierCreneau(id, champs) {
+  const { error } = await supabase.from("emplois_du_temps").update(champs).eq("id", id);
+  if (error) throw error;
+}
+
 // ===================================================================
 //  Génération automatique — configuration + application
 // ===================================================================
@@ -140,16 +147,20 @@ export async function getVolumes(ecoleId) {
   return data ?? [];
 }
 // Upsert (ou suppression si heures = 0) du volume d'une matière pour un niveau.
-export async function sauverVolume(ecoleId, niveauId, matiereId, heures) {
-  const h = Math.max(0, Number(heures) || 0);
-  if (h === 0) {
+//
+// ⚠️ EN MINUTES PAR SEMAINE depuis la mig. 238 (« 4 h 30 » = 270). Avant,
+// `heures` comptait des CRÉNEAUX : 5 « heures » = 2 h 30 avec des créneaux
+// de 30 min. `heures` reste écrit (arrondi) pour les anciennes versions.
+export async function sauverVolume(ecoleId, niveauId, matiereId, minutesSemaine) {
+  const m = Math.max(0, Math.round(Number(minutesSemaine) || 0));
+  if (m === 0) {
     const { error } = await supabase.from("volumes_horaires")
       .delete().eq("ecole_id", ecoleId).eq("niveau_id", niveauId).eq("matiere_id", matiereId);
     if (error) throw error;
     return;
   }
   const { error } = await supabase.from("volumes_horaires").upsert(
-    { ecole_id: ecoleId, niveau_id: niveauId, matiere_id: matiereId, heures: h },
+    { ecole_id: ecoleId, niveau_id: niveauId, matiere_id: matiereId, minutes_semaine: m, heures: Math.max(1, Math.round(m / 60)) },
     { onConflict: "ecole_id,niveau_id,matiere_id" }
   );
   if (error) throw error;
@@ -205,7 +216,9 @@ export async function getToutesIndispos(ecoleId) {
 export async function getTousEmplois(ecoleId) {
   const { data, error } = await supabase
     .from("emplois_du_temps")
-    .select("classe_id, jour, heure_debut, enseignant_id, salle")
+    //  `heure_fin` : les conflits se lisent en PLAGES (étape 3), et la charge
+    //  en minutes ; `id` pour ne pas se comparer à soi-même en modification.
+    .select("id, classe_id, jour, heure_debut, heure_fin, matiere_id, activite, enseignant_id, salle, matieres(libelle)")
     .eq("ecole_id", ecoleId);
   if (error) throw error;
   return data ?? [];

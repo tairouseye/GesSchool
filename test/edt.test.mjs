@@ -52,12 +52,14 @@ test("respecte les indisponibilités d'un enseignant", () => {
   assert.equal(viol, false, "aucun cours de p1 sur son créneau d'indisponibilité");
 });
 
-test("reporte en 'nonPlaces' les heures qui ne rentrent pas", () => {
-  // 6h pour une classe mais seulement 4 créneaux planifiables (hors pause) → 2 non placées.
+test("reporte en 'nonPlaces' ce qui ne rentre pas, en minutes", () => {
+  // 6 h pour une classe mais seulement 4 créneaux d'une heure (hors pause) → 2 h non placées.
+  // Depuis l'étape 3 : UNE ligne par matière, avec la durée manquante.
   const vol = { n1: [{ matiere_id: "m1", heures: 6 }] };
   const { creneaux, nonPlaces } = genererEDT({ classes: [classes[0]], grille, volumesParNiveau: vol, matiereLibelle, affectationMap: { "cA:m1": "p1" } });
   assert.equal(creneaux.length, 4, "4 créneaux disponibles seulement");
-  assert.equal(nonPlaces.length, 2, "les 2 heures en trop sont reportées");
+  assert.equal(nonPlaces.length, 1, "une ligne pour la matière incomplète");
+  assert.equal(nonPlaces[0].minutes, 120, "les 2 heures en trop sont reportées");
 });
 
 test("étalement : sur 2 jours, une matière n'est pas toute le même jour si évitable", () => {

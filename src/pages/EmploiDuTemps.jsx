@@ -4,6 +4,7 @@ import { EnTete } from "@/composants/Layout.jsx";
 import { Bouton, Champ, Carte, Alerte, Modale, Onglets, IconeBouton } from "@/composants/ui.jsx";
 import * as api from "@/lib/emploi.js";
 import { genererEDT } from "@/lib/generateurEDT.js";
+import { duree, formatDuree, lireDuree, minutesVolume, minutesPar, conflitsCreneau, copierEmploi } from "@/lib/edtMinutes.js";
 import { getAnneeCourante, getClasses, getMatieres, getNiveaux } from "@/lib/academique.js";
 import { getEnseignants } from "@/lib/enseignants.js";
 import { useToast, useConfirm } from "@/composants/Feedback.jsx";
@@ -80,24 +81,51 @@ function PanneauEmplois({ ecoleId, ecole, annee, classes, matieres, enseignants,
     if (classeId && classes.length && !classes.some((c) => c.id === classeId)) setClasseIdBrut("");
   }, [classeId, classes]);
   const [creneaux, setCreneaux] = useState([]);
+  //  Tous les créneaux de l'école : sans eux, impossible de voir qu'un
+  //  enseignant ou une salle est déjà pris dans une autre classe.
+  const [tous, setTous] = useState([]);
+  //  { jour } pour ajouter, { creneau } pour modifier.
   const [modale, setModale] = useState(null);
+  const [copier, setCopier] = useState(false);
   const [imprimer, setImprimer] = useState(false);
   // ⚠️ AFFICHER ET MODIFIER SONT DEUX MODES. L'affichage montre la semaine
   // comme l'école l'imprime ; la saisie garde ses cartes par jour, où l'on
-  // ajoute et supprime. Mélanger les deux encombrait la lecture.
+  // ajoute, modifie et supprime. Mélanger les deux encombrait la lecture.
   const [mode, setMode] = useState("affichage");
   const [erreur, setErreur] = useState("");
   const [importer, setImporter] = useState(false);
   const classeLibelle = classes.find((c) => c.id === classeId)?.libelle || "";
 
+  const noms = {
+    classes: Object.fromEntries(classes.map((c) => [c.id, c.libelle])),
+    enseignants: Object.fromEntries(enseignants.map((e) => [e.id, `${e.prenom} ${e.nom}`])),
+    intitule: (c) => api.intitule(c),
+  };
+
   const recharger = useCallback(async () => {
     if (!classeId) { setCreneaux([]); return; }
-    try { setCreneaux(await api.getCreneaux(ecoleId, classeId)); }
-    catch (e) { setErreur(e.message); }
+    try {
+      const [cr, tt] = await Promise.all([api.getCreneaux(ecoleId, classeId), api.getTousEmplois(ecoleId)]);
+      setCreneaux(cr); setTous(tt);
+    } catch (e) { setErreur(e.message); }
   }, [ecoleId, classeId]);
   useEffect(() => { recharger(); }, [recharger]);
 
-  const wrap = async (fn, msg) => { try { await fn(); await recharger(); if (msg) toast.succes(msg); } catch (e) { toast.erreur(e.message); } };
+  const wrap = async (fn, msg) => { try { await fn(); await recharger(); if (msg) toast.succes(msg); return true; } catch (e) { toast.erreur(e.message); return false; } };
+
+  async function enregistrer(data) {
+    const { sansCours, ...c } = data;
+    const champs = {
+      heure_debut: c.heure_debut, heure_fin: c.heure_fin, jour: Number(c.jour),
+      activite: c.activite.trim() || null, salle: c.salle.trim() || null,
+      matiere_id: sansCours ? null : c.matiere_id, enseignant_id: sansCours ? null : (c.enseignant_id || null),
+    };
+    const ok = await wrap(() => (modale?.creneau
+      ? api.modifierCreneau(modale.creneau.id, champs)
+      : api.creerCreneau(ecoleId, { ...champs, classe_id: classeId })),
+    modale?.creneau ? "Créneau modifié." : "Créneau ajouté.");
+    if (ok) setModale(null);
+  }
 
   return (
     <div className="space-y-5">
@@ -122,6 +150,9 @@ function PanneauEmplois({ ecoleId, ecole, annee, classes, matieres, enseignants,
                 </button>
               ))}
             </div>
+            {creneaux.length > 0 && mode === "modifier" && (
+              <Bouton variante="fantome" onClick={() => setCopier(true)}>📋 Copier vers une autre classe</Bouton>
+            )}
             {creneaux.length > 0 && (
               <Bouton variante="fantome" onClick={() => setImprimer(true)}>🖨️ Imprimer / PDF</Bouton>
             )}
@@ -141,31 +172,39 @@ function PanneauEmplois({ ecoleId, ecole, annee, classes, matieres, enseignants,
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {api.JOURS.map(([j, label]) => {
             const items = creneaux.filter((c) => c.jour === j);
+            const total = items.reduce((s, c) => s + (c.matiere_id ? duree(c) : 0), 0);
             return (
               <Carte key={j} className="flex flex-col p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-display font-semibold text-navy-900">{label}</h3>
-                  <button onClick={() => setModale(j)} className="text-xs text-navy-700 hover:text-or-500">+ Ajouter</button>
+                  <h3 className="font-display font-semibold text-navy-900">
+                    {label}
+                    {total > 0 && <span className="ml-2 text-xs font-normal text-navy-900/40">{formatDuree(total)} de cours</span>}
+                  </h3>
+                  <button onClick={() => setModale({ jour: j })} className="text-xs text-navy-700 hover:text-or-500">+ Ajouter</button>
                 </div>
                 {items.length === 0 ? (
                   <p className="text-sm text-navy-900/30">Libre</p>
                 ) : (
                   <ul className="space-y-2">
                     {items.map((c) => (
-                      <li key={c.id} className={`rounded-xl border border-navy-900/10 p-3 ${c.matiere_id ? "" : "bg-navy-900/5"}`}>
+                      <li key={c.id} className={`rounded-xl border border-navy-900/10 ${c.matiere_id ? "" : "bg-navy-900/5"}`}>
                         <div className="flex items-start justify-between">
-                          <div>
-                            <p className="font-mono text-xs text-or-600">{hhmm(c.heure_debut)} – {hhmm(c.heure_fin)}</p>
+                          {/*  Un clic ouvre le créneau pour le MODIFIER (étape 3) :
+                               avant, il fallait le supprimer puis le recréer. */}
+                          <button type="button" onClick={() => setModale({ creneau: c })}
+                            className="flex-1 rounded-xl p-3 text-left hover:bg-or-500/5" title="Modifier ce créneau">
+                            <p className="font-mono text-xs text-or-600">{hhmm(c.heure_debut)} – {hhmm(c.heure_fin)}
+                              <span className="ml-1.5 font-sans text-navy-900/40">{formatDuree(duree(c))}</span></p>
                             <p className="font-medium text-navy-900">{api.intitule(c) || "—"}</p>
                             <p className="text-xs text-navy-900/50">
                               {[c.matiere_id ? (c.activite && c.matieres?.libelle) : "Sans cours",
                                 c.enseignants && `${c.enseignants.prenom} ${c.enseignants.nom}`,
                                 c.salle].filter(Boolean).join(" · ")}
                             </p>
-                          </div>
+                          </button>
                           <IconeBouton aria-label="Supprimer le créneau" title="Supprimer"
-                            onClick={async () => { if (await confirmer("Supprimer ce créneau ?")) wrap(() => api.supprimerCreneau(c.id)); }}
-                            className="hover:text-rose-700">✕</IconeBouton>
+                            onClick={async () => { if (await confirmer("Supprimer ce créneau ?")) wrap(() => api.supprimerCreneau(c.id), "Créneau supprimé."); }}
+                            className="m-2 hover:text-rose-700">✕</IconeBouton>
                         </div>
                       </li>
                     ))}
@@ -178,16 +217,15 @@ function PanneauEmplois({ ecoleId, ecole, annee, classes, matieres, enseignants,
       )}
 
       <ModaleCreneau
-        jour={modale} onFermer={() => setModale(null)} matieres={matieres} enseignants={enseignants} salles={salles}
-        onCreer={(data) => wrap(async () => {
-          const { sansCours, ...c } = data;
-          await api.creerCreneau(ecoleId, {
-            ...c, activite: c.activite.trim() || null, classe_id: classeId, jour: modale, salle: c.salle || null,
-            matiere_id: sansCours ? null : c.matiere_id, enseignant_id: sansCours ? null : (c.enseignant_id || null),
-          });
-          setModale(null);
-        })}
+        ouvert={!!modale} jourDefaut={modale?.jour} creneau={modale?.creneau || null}
+        classeId={classeId} autres={tous} noms={noms}
+        onFermer={() => setModale(null)} matieres={matieres} enseignants={enseignants} salles={salles}
+        onEnregistrer={enregistrer}
       />
+
+      <ModaleCopier ouvert={copier} onFermer={() => setCopier(false)} ecoleId={ecoleId} annee={annee}
+        classes={classes} source={{ id: classeId, libelle: classeLibelle }} creneaux={creneaux} tous={tous}
+        onFini={async (cible) => { setCopier(false); await recharger(); toast.succes(`Emploi du temps copié vers ${cible}.`); }} />
 
       <ImportEdtPdf ouvert={importer} onFermer={() => setImporter(false)} ecoleId={ecoleId} annee={annee}
         classes={classes} matieres={matieres} classeId={classeId} onFini={recharger} />
@@ -223,25 +261,54 @@ function EmploiImprimable({ ecole, annee, titre, creneaux, parEnseignant = false
   );
 }
 
-function ModaleCreneau({ jour, onFermer, matieres, enseignants, salles, onCreer }) {
-  const [f, setF] = useState({ heure_debut: "08:00", heure_fin: "09:00", matiere_id: "", activite: "", enseignant_id: "", salle: "", sansCours: false });
-  const maj = (k, v) => setF((s) => ({ ...s, [k]: v }));
+const VIDE = { heure_debut: "08:00", heure_fin: "08:30", matiere_id: "", activite: "", enseignant_id: "", salle: "", sansCours: false, jour: 1 };
+
+// Ajouter OU modifier un créneau. Les conflits s'affichent PENDANT la saisie
+// (étape 3) : refus pour la classe (la base refuse aussi), avertissement à
+// confirmer pour un enseignant ou une salle déjà pris ailleurs.
+function ModaleCreneau({ ouvert, jourDefaut, creneau, classeId, autres, noms, onFermer, matieres, enseignants, salles, onEnregistrer }) {
+  const [f, setF] = useState(VIDE);
+  const [confirme, setConfirme] = useState(false);
+  useEffect(() => {
+    if (!ouvert) return;
+    setConfirme(false);
+    setF(creneau ? {
+      heure_debut: hhmm(creneau.heure_debut), heure_fin: hhmm(creneau.heure_fin),
+      matiere_id: creneau.matiere_id || "", activite: creneau.activite || "",
+      enseignant_id: creneau.enseignant_id || "", salle: creneau.salle || "",
+      sansCours: !creneau.matiere_id, jour: creneau.jour,
+    } : { ...VIDE, jour: jourDefaut || 1 });
+  }, [ouvert, creneau, jourDefaut]);
+  const maj = (k, v) => { setF((s) => ({ ...s, [k]: v })); setConfirme(false); };
+
   // Un moment sans cours (accueil, récréation, repas) n'a pas de matière : il
   // s'affiche en bandeau gris, sous son libellé, dans l'emploi du temps.
-  const valide = f.sansCours ? !!f.activite.trim() : !!f.matiere_id;
-  const label = (api.JOURS.find((x) => x[0] === jour) || [])[1];
+  const rempli = f.sansCours ? !!f.activite.trim() : !!f.matiere_id;
+  const { bloquants, avertissements } = conflitsCreneau({
+    id: creneau?.id, classe_id: classeId, jour: Number(f.jour), heure_debut: f.heure_debut, heure_fin: f.heure_fin,
+    enseignant_id: f.sansCours ? null : (f.enseignant_id || null), salle: f.salle.trim() || null,
+  }, autres, noms);
+  const valide = rempli && bloquants.length === 0 && (avertissements.length === 0 || confirme);
+  const d = duree(f);
+
   return (
-    <Modale ouvert={jour != null} onFermer={onFermer} titre={`Créneau — ${label || ""}`}>
-      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (!valide) return; onCreer(f); }}>
+    <Modale ouvert={ouvert} onFermer={onFermer} titre={creneau ? "Modifier le créneau" : "Ajouter un créneau"}>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (!valide) return; onEnregistrer(f); }}>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Jour</span>
+          <select value={f.jour} onChange={(e) => maj("jour", Number(e.target.value))}
+            className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500">
+            {api.JOURS.map(([j, l]) => <option key={j} value={j}>{l}</option>)}
+          </select>
+        </label>
         <div className="grid grid-cols-2 gap-4">
           {/* ⚠️ Pas de 15 minutes (step=900 s) : les horaires scolaires ne se
-              saisissent pas à la minute. Pourquoi 15 et non 30 : un pas de 15
-              permet d'écrire 08:00–08:30 COMME 08:00–08:15, donc les deux
-              granularités demandées ; un pas de 30 interdirait les créneaux
-              courts et invaliderait 140 créneaux déjà saisis (vérifié). */}
+              saisissent pas à la minute. Un pas de 15 permet 08:00–08:30 COMME
+              08:00–08:15, donc les deux granularités demandées. */}
           <Champ label="Début" type="time" step={900} value={f.heure_debut} onChange={(e) => maj("heure_debut", e.target.value)} />
           <Champ label="Fin" type="time" step={900} value={f.heure_fin} onChange={(e) => maj("heure_fin", e.target.value)} />
         </div>
+        {d > 0 && <p className="-mt-2 text-xs text-navy-900/50">Durée : {formatDuree(d)}</p>}
         <label className="flex items-center gap-2 text-sm text-navy-900/80">
           <input type="checkbox" checked={f.sansCours} onChange={(e) => maj("sansCours", e.target.checked)} className="h-4 w-4 accent-navy-900" />
           Moment sans cours (accueil, récréation, repas…)
@@ -276,12 +343,86 @@ function ModaleCreneau({ jour, onFermer, matieres, enseignants, salles, onCreer 
           <input list="salles-dispo" value={f.salle} onChange={(e) => maj("salle", e.target.value)} placeholder="Salle 3, G1…"
             className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500" />
           <datalist id="salles-dispo">{salles.map((s) => <option key={s.id} value={s.nom} />)}</datalist>
+          <span className="mt-1 block text-xs text-navy-900/40">« G1 », « G2 » : deux groupes de la classe peuvent avoir cours en même temps.</span>
         </label>
+
+        {bloquants.length > 0 && (
+          <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">
+            {bloquants.map((b, i) => <p key={i}>⛔ {b}</p>)}
+          </div>
+        )}
+        {bloquants.length === 0 && avertissements.length > 0 && (
+          <div className="rounded-xl border border-or-500/40 bg-or-500/10 p-3 text-sm text-navy-900">
+            {avertissements.map((a, i) => <p key={i}>⚠️ {a}</p>)}
+            <label className="mt-2 flex items-center gap-2 text-sm font-medium">
+              <input type="checkbox" checked={confirme} onChange={(e) => setConfirme(e.target.checked)} className="h-4 w-4 accent-navy-900" />
+              C'est voulu (cours regroupé) : enregistrer quand même
+            </label>
+          </div>
+        )}
+
         <div className="flex justify-end gap-2">
           <Bouton type="button" variante="fantome" onClick={onFermer}>Annuler</Bouton>
-          <Bouton type="submit" disabled={!valide}>Ajouter</Bouton>
+          <Bouton type="submit" disabled={!valide}>{creneau ? "Enregistrer" : "Ajouter"}</Bouton>
         </div>
       </form>
+    </Modale>
+  );
+}
+
+// Copier l'emploi du temps de cette classe vers une autre (CM1 A → CM1 B).
+// L'enseignant suit les affectations de la classe CIBLE ; les salles (hors
+// groupes G1/G2) ne sont pas reprises. Écrit en une transaction (mig. 222).
+function ModaleCopier({ ouvert, onFermer, ecoleId, annee, classes, source, creneaux, tous, onFini }) {
+  const confirmer = useConfirm();
+  const [cible, setCible] = useState("");
+  const [occupe, setOccupe] = useState(false);
+  const [erreur, setErreur] = useState("");
+  useEffect(() => { if (ouvert) { setCible(""); setErreur(""); } }, [ouvert]);
+
+  const existants = tous.filter((c) => c.classe_id === cible).length;
+  const libelleCible = classes.find((c) => c.id === cible)?.libelle || "";
+
+  async function copierVers() {
+    if (!cible) return;
+    if (existants > 0 && !(await confirmer({
+      titre: "Remplacer l'emploi du temps",
+      message: `${libelleCible} a déjà ${existants} créneau(x). Ils seront remplacés par ceux de ${source.libelle}.`,
+      confirmer: "Remplacer",
+    }))) return;
+    setOccupe(true); setErreur("");
+    try {
+      const affectations = await api.getAffectationsAnnee(ecoleId, annee?.id);
+      await api.remplacerEmploiClasse(cible, copierEmploi(creneaux, { classeCible: cible, affectations }));
+      onFini(libelleCible);
+    } catch (e) { setErreur(e.message); }
+    finally { setOccupe(false); }
+  }
+
+  return (
+    <Modale ouvert={ouvert} onFermer={onFermer} titre={`Copier l'emploi du temps de ${source.libelle}`}>
+      <div className="space-y-4">
+        <Alerte ton="erreur">{erreur}</Alerte>
+        <p className="text-sm text-navy-900/70">
+          Les {creneaux.length} créneaux (horaires, matières, activités) sont recopiés. L'<b>enseignant</b> est celui qui est
+          affecté à la matière dans la classe choisie ; les <b>salles</b> ne sont pas reprises, sauf les groupes G1, G2.
+        </p>
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Vers la classe</span>
+          <select value={cible} onChange={(e) => setCible(e.target.value)}
+            className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500">
+            <option value="">— Choisir —</option>
+            {classes.filter((c) => c.id !== source.id).map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
+          </select>
+        </label>
+        {cible && existants > 0 && (
+          <p className="text-sm text-or-600">⚠️ {libelleCible} a déjà {existants} créneau(x) : ils seront remplacés.</p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Bouton variante="fantome" onClick={onFermer}>Annuler</Bouton>
+          <Bouton onClick={copierVers} disabled={!cible || occupe}>{occupe ? "Copie…" : "Copier"}</Bouton>
+        </div>
+      </div>
     </Modale>
   );
 }
@@ -428,16 +569,19 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
   for (const c of grille.filter((g) => !g.pause)) (slotsParJour[c.jour] ||= []).push(hhmm(c.heure_debut));
   for (const j of Object.keys(slotsParJour)) slotsParJour[j].sort();
 
-  // Statistiques par enseignant.
+  // Statistiques par enseignant — EN MINUTES (étape 3) : un créneau de 30 min
+  // comptait pour une heure, ce qui doublait la charge affichée chez Tut'Tank.
   const stats = enseignants.map((e) => {
     const mine = emplois.filter((x) => x.enseignant_id === e.id);
     const parJour = {}; const byDay = {};
-    let matin = 0, aprem = 0, trous = 0;
+    let matin = 0, aprem = 0, trous = 0, total = 0;
     for (const c of mine) {
       const hd = hhmm(c.heure_debut);
+      const d = duree(c);
       (byDay[c.jour] ||= new Set()).add(hd);
-      parJour[c.jour] = (parJour[c.jour] || 0) + 1;
-      if (hd < "12:00") matin += 1; else aprem += 1;
+      parJour[c.jour] = (parJour[c.jour] || 0) + d;
+      if (hd < "12:00") matin += d; else aprem += d;
+      total += d;
     }
     for (const [j, set] of Object.entries(byDay)) {
       const slots = slotsParJour[j] || [];
@@ -447,19 +591,18 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
         for (let i = min; i <= max; i++) if (!set.has(slots[i])) trous += 1;
       }
     }
-    return { e, total: mine.length, parJour, matin, aprem, trous };
+    return { e, total, parJour, matin, aprem, trous };
   }).sort((a, b) => b.total - a.total);
 
   const actifs = stats.filter((s) => s.total > 0);
   const totalH = actifs.reduce((s, x) => s + x.total, 0);
   const totalTrous = actifs.reduce((s, x) => s + x.trous, 0);
-  const moyenne = actifs.length ? totalH / actifs.length : 0;
+  const moyenne = actifs.length ? totalH / actifs.length : 0;   // minutes
 
-  // Complétude par classe : heures placées vs volume attendu (par niveau).
+  // Complétude par classe : minutes de cours placées vs volume attendu (par niveau).
   const attenduNiveau = {};
-  for (const v of volumes) attenduNiveau[v.niveau_id] = (attenduNiveau[v.niveau_id] || 0) + (v.heures || 0);
-  const placeParClasse = {};
-  for (const c of emplois) placeParClasse[c.classe_id] = (placeParClasse[c.classe_id] || 0) + 1;
+  for (const v of volumes) attenduNiveau[v.niveau_id] = (attenduNiveau[v.niveau_id] || 0) + minutesVolume(v);
+  const placeParClasse = minutesPar(emplois, (c) => c.classe_id);
   const classesStats = classes.map((c) => ({
     c, place: placeParClasse[c.id] || 0, attendu: attenduNiveau[c.niveau_id] || 0,
   }));
@@ -472,10 +615,10 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
 
       {/* Synthèse */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Mini label="Heures placées" valeur={totalH} />
+        <Mini label="Cours placés" valeur={formatDuree(totalH)} />
         <Mini label="Enseignants en cours" valeur={actifs.length} />
-        <Mini label="Moyenne / prof" valeur={`${moyenne.toFixed(1)} h`} />
-        <Mini label="Heures creuses" valeur={totalTrous} ton={totalTrous > 0 ? "or" : "vert"} />
+        <Mini label="Moyenne / prof" valeur={formatDuree(moyenne)} />
+        <Mini label="Créneaux creux" valeur={totalTrous} ton={totalTrous > 0 ? "or" : "vert"} />
       </div>
 
       {/* Charge par enseignant */}
@@ -488,7 +631,7 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
             <thead className="bg-navy-900/[0.03] text-navy-900/50">
               <tr>
                 <th className="px-5 py-2 font-medium">Enseignant</th>
-                <th className="px-5 py-2 text-center font-medium">h/sem</th>
+                <th className="px-5 py-2 text-center font-medium">Par semaine</th>
                 <th className="px-5 py-2 text-center font-medium">Matin / A-m</th>
                 <th className="px-5 py-2 text-center font-medium">Trous</th>
                 {api.JOURS.map(([j, l]) => <th key={j} className="px-2 py-2 text-center font-medium" title={l}>{l.slice(0, 1)}</th>)}
@@ -498,11 +641,11 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
               {stats.map(({ e, total, parJour, matin, aprem, trous }) => (
                 <tr key={e.id} className="border-t border-navy-900/5">
                   <td className="px-5 py-2 font-medium text-navy-900">{e.prenom} {e.nom}</td>
-                  <td className={`px-5 py-2 text-center font-mono font-semibold ${total > 25 ? "text-rose-700" : total === 0 ? "text-navy-900/30" : "text-navy-900"}`}>{total}</td>
-                  <td className="px-5 py-2 text-center font-mono text-xs text-navy-900/60">{matin} / {aprem}</td>
+                  <td className={`px-5 py-2 text-center font-mono font-semibold ${total > 25 * 60 ? "text-rose-700" : total === 0 ? "text-navy-900/30" : "text-navy-900"}`}>{formatDuree(total)}</td>
+                  <td className="px-5 py-2 text-center font-mono text-xs text-navy-900/60">{formatDuree(matin)} / {formatDuree(aprem)}</td>
                   <td className={`px-5 py-2 text-center font-mono ${trous > 0 ? "text-or-600" : "text-navy-900/30"}`}>{trous}</td>
                   {api.JOURS.map(([j]) => (
-                    <td key={j} className="px-2 py-2 text-center font-mono text-xs text-navy-900/50">{parJour[j] || "·"}</td>
+                    <td key={j} className="px-2 py-2 text-center font-mono text-xs text-navy-900/50">{parJour[j] ? formatDuree(parJour[j]) : "·"}</td>
                   ))}
                 </tr>
               ))}
@@ -510,7 +653,7 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
           </table>
         </div>
         <p className="border-t border-navy-900/10 p-4 text-xs text-navy-900/40">
-          « Trous » = heures creuses entre deux cours d'une même journée. « Matin/A-m » : cours avant / après 12 h.
+          Durées réelles des cours, quelle que soit la longueur des créneaux (15, 30, 60 min…). « Trous » = créneaux libres de la grille entre deux cours d'une même journée. « Matin/A-m » : cours avant / après 12 h.
           Une charge &gt; 25 h/sem est signalée en rouge.
         </p>
       </Carte>
@@ -533,7 +676,7 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
                   </div>
                 </div>
                 <span className="w-24 shrink-0 text-right font-mono text-xs text-navy-900/55">
-                  {place}/{attendu || "?"} {attendu ? `(${pct}%)` : ""}
+                  {formatDuree(place)} / {attendu ? formatDuree(attendu) : "?"} {attendu ? `(${pct}%)` : ""}
                 </span>
               </li>
             );
@@ -541,7 +684,7 @@ function PanneauCharge({ ecoleId, enseignants, grille, classes, volumes }) {
           {classesStats.length === 0 && <li className="px-5 py-3 text-sm text-navy-900/40">Aucune classe.</li>}
         </ul>
         <p className="border-t border-navy-900/10 p-4 text-xs text-navy-900/40">
-          Heures placées dans l'emploi du temps vs volume attendu (somme des volumes du niveau). « ? » = aucun volume défini pour ce niveau.
+          Durée de cours placée dans l'emploi du temps vs volume attendu (somme des volumes du niveau). « ? » = aucun volume défini pour ce niveau.
         </p>
       </Carte>
     </div>
@@ -654,35 +797,46 @@ function PanneauGrille({ ecoleId, grille, onChange, onErreur }) {
 function PanneauVolumes({ ecoleId, niveaux, matieres, volumes, onChange, onErreur }) {
   const toast = useToast();
   const [niveauId, setNiveauId] = useState(niveaux[0]?.id || "");
-  const [vals, setVals] = useState({}); // matiereId -> heures (contrôlé)
+  //  ⚠️ EN MINUTES depuis l'étape 3 (mig. 238) : on tape « 4 h 30 », « 4,5 »
+  //  ou « 45 min ». Avant, la valeur comptait des CRÉNEAUX — 5 « heures »
+  //  faisaient 2 h 30 avec des créneaux de 30 min.
+  const [vals, setVals] = useState({}); // matiereId -> texte saisi
+  const [illisible, setIllisible] = useState({}); // matiereId -> true si la saisie ne se lit pas
 
   useEffect(() => { if (!niveauId && niveaux[0]) setNiveauId(niveaux[0].id); }, [niveaux, niveauId]);
+
+  const enregistre = (mid) => minutesVolume(volumes.find((v) => v.niveau_id === niveauId && v.matiere_id === mid));
 
   // Recharge les valeurs du niveau sélectionné (corrige l'affichage au changement de niveau).
   useEffect(() => {
     const m = {};
     for (const mat of matieres) {
-      m[mat.id] = String(volumes.find((v) => v.niveau_id === niveauId && v.matiere_id === mat.id)?.heures ?? 0);
+      const min = minutesVolume(volumes.find((v) => v.niveau_id === niveauId && v.matiere_id === mat.id));
+      m[mat.id] = min ? formatDuree(min) : "";
     }
-    setVals(m);
+    setVals(m); setIllisible({});
   }, [niveauId, volumes, matieres]);
 
-  const heureEnregistree = (mid) => volumes.find((v) => v.niveau_id === niveauId && v.matiere_id === mid)?.heures ?? 0;
-  const total = matieres.reduce((s, m) => s + (Number(vals[m.id]) || 0), 0);
+  const total = matieres.reduce((s, m) => s + (lireDuree(vals[m.id]) || 0), 0);
 
-  const enregistrer = async (mid) => {
-    const nv = Math.max(0, Number(vals[mid]) || 0);
-    if (nv === heureEnregistree(mid)) return;
-    try { await api.sauverVolume(ecoleId, niveauId, mid, nv); await onChange(); toast.succes("Volume mis à jour."); }
+  const sauver = async (mid, min, message) => {
+    setVals((s) => ({ ...s, [mid]: min ? formatDuree(min) : "" }));
+    setIllisible((s) => ({ ...s, [mid]: false }));
+    if (min === enregistre(mid)) return;
+    try { await api.sauverVolume(ecoleId, niveauId, mid, min); await onChange(); if (message) toast.succes(message); }
     catch (e) { onErreur(e.message); }
   };
 
-  const ajusterEtSauver = async (mid, delta) => {
-    const nv = Math.max(0, (Number(vals[mid]) || 0) + delta);
-    setVals((s) => ({ ...s, [mid]: String(nv) }));
-    if (nv === heureEnregistree(mid)) return;
-    try { await api.sauverVolume(ecoleId, niveauId, mid, nv); await onChange(); }
-    catch (e) { onErreur(e.message); }
+  const enregistrer = (mid) => {
+    const min = lireDuree(vals[mid]);
+    //  Une saisie illisible n'est ni effacée ni enregistrée : on la montre en rouge.
+    if (min == null) { setIllisible((s) => ({ ...s, [mid]: true })); return; }
+    sauver(mid, min, "Volume mis à jour.");
+  };
+
+  const ajusterEtSauver = (mid, delta) => {
+    const base = lireDuree(vals[mid]) ?? enregistre(mid);
+    sauver(mid, Math.max(0, base + delta));
   };
 
   if (niveaux.length === 0) return <Carte className="p-6 text-sm text-navy-900/50">Créez d'abord des niveaux dans « Niveaux & classes ».</Carte>;
@@ -690,8 +844,8 @@ function PanneauVolumes({ ecoleId, niveaux, matieres, volumes, onChange, onErreu
   return (
     <Carte className="max-w-2xl p-6">
       <p className="mb-4 text-sm text-navy-900/50">
-        Nombre de séances par semaine pour chaque matière, à ce niveau. Ces volumes s'appliquent à toutes les classes du niveau.
-        Modifiez la valeur (ou +/−) — l'enregistrement est automatique.
+        Durée de cours par semaine pour chaque matière, à ce niveau : « 4 h 30 », « 4,5 » ou « 45 min ».
+        Ces volumes s'appliquent à toutes les classes du niveau. Modifiez la valeur (ou −/+ par demi-heure) — l'enregistrement est automatique.
       </p>
       <label className="mb-4 block">
         <span className="mb-1.5 block text-xs font-medium text-navy-900/50">Niveau</span>
@@ -709,20 +863,23 @@ function PanneauVolumes({ ecoleId, niveaux, matieres, volumes, onChange, onErreu
             <li key={m.id} className="flex items-center justify-between py-2">
               <span className="text-sm font-medium text-navy-900">{m.libelle}</span>
               <div className="flex items-center gap-1">
-                <button type="button" onClick={() => ajusterEtSauver(m.id, -1)}
+                <button type="button" aria-label={`Retirer 30 minutes en ${m.libelle}`} onClick={() => ajusterEtSauver(m.id, -30)}
                   className="h-8 w-8 rounded-lg border border-navy-900/15 text-navy-900/60 hover:border-or-500">−</button>
-                <input type="number" min="0" max="30" value={vals[m.id] ?? ""}
+                <input value={vals[m.id] ?? ""} placeholder="0 h" aria-label={`Durée par semaine en ${m.libelle}`}
+                  aria-invalid={illisible[m.id] ? true : undefined}
+                  title={illisible[m.id] ? "Durée illisible : écrivez par exemple 4 h 30, 4,5 ou 45 min" : undefined}
                   onChange={(e) => setVals((s) => ({ ...s, [m.id]: e.target.value }))}
                   onBlur={() => enregistrer(m.id)}
-                  className="w-16 rounded-lg border border-navy-900/15 px-3 py-1.5 text-right text-sm outline-none focus:border-or-500" />
-                <button type="button" onClick={() => ajusterEtSauver(m.id, 1)}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                  className={`w-24 rounded-lg border px-3 py-1.5 text-right text-sm outline-none ${illisible[m.id] ? "border-rose-500 text-rose-700" : "border-navy-900/15 focus:border-or-500"}`} />
+                <button type="button" aria-label={`Ajouter 30 minutes en ${m.libelle}`} onClick={() => ajusterEtSauver(m.id, 30)}
                   className="h-8 w-8 rounded-lg border border-navy-900/15 text-navy-900/60 hover:border-or-500">+</button>
               </div>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-3 text-right text-sm text-navy-900/60">Total : <b className="text-navy-900">{total} h/semaine</b></p>
+      <p className="mt-3 text-right text-sm text-navy-900/60">Total : <b className="text-navy-900">{formatDuree(total)} par semaine</b></p>
     </Carte>
   );
 }
@@ -803,7 +960,7 @@ function PanneauGenerer({ ecoleId, annee, classes, niveaux, matieres, enseignant
         api.getToutesIndispos(ecoleId),
       ]);
       const volumesParNiveau = {};
-      for (const v of volumes) (volumesParNiveau[v.niveau_id] ||= []).push({ matiere_id: v.matiere_id, heures: v.heures });
+      for (const v of volumes) (volumesParNiveau[v.niveau_id] ||= []).push({ matiere_id: v.matiere_id, minutes: minutesVolume(v) });
       const res = genererEDT({
         classes: cibles, grille, volumesParNiveau, matiereLibelle, affectationMap, salles, emploisExistants, indisponibilites,
       });
@@ -830,8 +987,8 @@ function PanneauGenerer({ ecoleId, annee, classes, niveaux, matieres, enseignant
     finally { setOccupe(false); }
   }
 
-  // Compteur de séances par classe (placées vs attendues).
-  const attenduParClasse = (cl) => (volumes.filter((v) => v.niveau_id === cl.niveau_id).reduce((s, v) => s + (v.heures || 0), 0));
+  // Durée attendue par classe, en minutes (somme des volumes de son niveau).
+  const attenduParClasse = (cl) => volumes.filter((v) => v.niveau_id === cl.niveau_id).reduce((s, v) => s + minutesVolume(v), 0);
 
   const apercu = resultat && apercuClasse
     ? resultat.creneaux.filter((c) => c.classe_id === apercuClasse)
@@ -875,7 +1032,7 @@ function PanneauGenerer({ ecoleId, annee, classes, niveaux, matieres, enseignant
                   <input type="checkbox" checked={selection.has(c.id)} onChange={() => toggle(c.id)} />
                   <span className="truncate">
                     <span className="font-medium text-navy-900">{c.libelle}</span>
-                    <span className="ml-1 block text-[11px] text-navy-900/40">{att ? `${att} h/sem` : "aucun volume"}</span>
+                    <span className="ml-1 block text-[11px] text-navy-900/40">{att ? `${formatDuree(att)}/sem` : "aucun volume"}</span>
                   </span>
                 </label>
               );
@@ -896,15 +1053,15 @@ function PanneauGenerer({ ecoleId, annee, classes, niveaux, matieres, enseignant
           <Carte className={`p-6 ${resultat.nonPlaces.length ? "border-l-4 border-l-rose-400" : "border-l-4 border-l-emerald-400"}`}>
             <h3 className="font-display text-lg font-semibold text-navy-900">
               {resultat.creneaux.length} séance(s) placée(s)
-              {resultat.nonPlaces.length > 0 && <span className="ml-2 text-rose-700">· {resultat.nonPlaces.length} non placée(s)</span>}
+              {resultat.nonPlaces.length > 0 && <span className="ml-2 text-rose-700">· {resultat.nonPlaces.length} matière(s) incomplète(s)</span>}
             </h3>
             {resultat.nonPlaces.length > 0 && (
               <div className="mt-3 space-y-1 text-sm">
-                <p className="text-navy-900/60">Heures non placées — chaque ligne indique <b>pourquoi</b> et donc quoi corriger :</p>
+                <p className="text-navy-900/60">Ce qui n'a pas pu être placé — chaque ligne indique <b>combien</b> et <b>pourquoi</b>, donc quoi corriger :</p>
                 <ul className="mt-1 max-h-52 space-y-1 overflow-auto rounded-xl bg-rose-50 p-3 text-xs text-rose-800">
                   {resultat.nonPlaces.map((np, i) => (
                     <li key={i}>
-                      <span className="font-medium">{np.classe} — {np.matiere}</span>
+                      <span className="font-medium">{np.classe} — {np.matiere}</span>{np.minutes ? <span> ({formatDuree(np.minutes)} manquante{np.minutes > 1 ? "s" : ""})</span> : null}
                       <span className="text-rose-700/90"> : {np.raison}</span>
                     </li>
                   ))}
