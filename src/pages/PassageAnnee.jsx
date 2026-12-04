@@ -6,6 +6,7 @@ import { useToast, useConfirm } from "@/composants/Feedback.jsx";
 import { getAnnees, ouvrirAnnee, proposerPromotions, appliquerPromotions, resumeSource, supprimerAnnee, inscriptionsParAnnee } from "@/lib/annee.js";
 import { getClasses, getNiveaux } from "@/lib/academique.js";
 import { dateFr } from "@/lib/dates.js";
+import { LIBELLE_CODE } from "@/lib/conseil.js";
 
 const anneeSuivante = () => {
   const a = new Date().getFullYear();
@@ -225,7 +226,14 @@ function PanneauPromotion({ ecoleId, annees, courante, onErreur }) {
 
   const majLigne = (idx, patch) => setProps((s) => s.map((p, i) => (i === idx ? { ...p, ...patch } : p)));
   const decision = (p) => (!p.inclure ? "sort" : p.redoublant ? "redouble" : "passe");
-  const setDecision = (idx, val) => majLigne(idx, { inclure: val !== "sort", redoublant: val === "redouble" });
+  //  Passer ↔ redoubler change aussi la classe proposée (niveau suivant ou
+  //  même niveau) ; avant, le redoublant gardait la classe du niveau suivant.
+  const setDecision = (idx, val) => setProps((s) => s.map((p, i) => (i !== idx ? p : {
+    ...p, inclure: val !== "sort", redoublant: val === "redouble",
+    cible_classe_id: val === "redouble" ? (p.cible_redouble_id || p.cible_classe_id)
+      : val === "passe" ? (p.cible_passe_id || p.cible_classe_id) : p.cible_classe_id,
+  })));
+  const nbConseil = props ? props.filter((p) => p.conseil).length : 0;
 
   const aReinscrire = props ? props.filter((p) => p.inclure && p.cible_classe_id).length : 0;
 
@@ -264,6 +272,7 @@ function PanneauPromotion({ ecoleId, annees, courante, onErreur }) {
       <p className="mt-1 text-sm text-navy-900/55">
         Réinscrit les élèves de l'année source au niveau supérieur dans <b>{courante.libelle}</b> (année courante).
         Ajustez chaque cas : passe, redouble ou sort.
+        Les <b>décisions du conseil de fin d'année</b> (bulletin de la dernière période) sont reprises d'office.
       </p>
 
       {niveaux.length > 0 && (
@@ -303,6 +312,11 @@ function PanneauPromotion({ ecoleId, annees, courante, onErreur }) {
             <p className="mt-4 text-sm text-navy-900/40">Aucun élève inscrit dans l'année source.</p>
           ) : (
             <div className="mt-4 space-y-4">
+              <p className="rounded-lg bg-navy-900/[0.04] px-3 py-2 text-sm text-navy-900/70">
+                {nbConseil > 0
+                  ? <>✓ {nbConseil} décision{nbConseil > 1 ? "s" : ""} du conseil reprise{nbConseil > 1 ? "s" : ""} sur {props.length} élève{props.length > 1 ? "s" : ""}. Les autres élèves suivent la règle du niveau supérieur.</>
+                  : <>Aucune décision de fin d&apos;année trouvée sur les bulletins de l&apos;année source : tous les élèves sont proposés au niveau supérieur. Les décisions se saisissent dans Bulletins → « Conseil de fin d&apos;année ».</>}
+              </p>
               {Object.entries(groupes).map(([classe, idxs]) => (
                 <div key={classe}>
                   <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-navy-900/45">{classe}</p>
@@ -344,6 +358,11 @@ function PanneauPromotion({ ecoleId, annees, courante, onErreur }) {
                                   <option value="redouble">Redouble</option>
                                   <option value="sort">Sort de l'école</option>
                                 </select>
+                                {p.conseil && (
+                                  <span className="ml-2 whitespace-nowrap text-[11px] text-navy-900/50" title="Décision du conseil de fin d'année">
+                                    Conseil : {LIBELLE_CODE[p.conseil]}
+                                  </span>
+                                )}
                               </td>
                               <td className="px-3 py-2">
                                 <select value={p.cible_classe_id} disabled={!p.inclure}

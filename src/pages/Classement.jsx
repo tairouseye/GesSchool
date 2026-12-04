@@ -5,14 +5,13 @@ import { Bouton, Carte, Alerte, EtatVide } from "@/composants/ui.jsx";
 import Cachet from "@/composants/Cachet.jsx";
 import * as api from "@/lib/bulletins.js";
 import { getAnneeCourante, getClasses, getMatieres } from "@/lib/academique.js";
+import { proposerDistinction } from "@/lib/conseil.js";
 
-function distinction(m) {
-  if (m == null) return null;
-  if (m >= 16) return "Félicitations";
-  if (m >= 14) return "Tableau d'honneur";
-  if (m >= 12) return "Encouragements";
-  return null;
-}
+//  Même règle que la proposition du conseil de classe (conseil.js).
+const distinction = (m) => proposerDistinction(m) || null;
+
+//  « Année entière » : classement sur la moyenne annuelle (mig. 239).
+const ANNEE = "__annee__";
 const TON_DIST = { "Félicitations": "bg-emerald-500/15 text-emerald-700", "Tableau d'honneur": "bg-or-500/20 text-or-600", "Encouragements": "bg-navy-900/5 text-navy-900/60" };
 
 export default function Classement() {
@@ -42,13 +41,17 @@ export default function Classement() {
   async function calculer() {
     if (!classeId || !periodeId) return;
     setErreur(""); setChargement(true); setResultats(null);
-    try { setResultats(await api.calculerBulletins(ecoleId, classeId, annee.id, periodeId, matieres)); }
+    try {
+      setResultats(periodeId === ANNEE
+        ? await api.calculerAnnuel(classeId)
+        : await api.calculerBulletins(ecoleId, classeId, annee.id, periodeId, matieres));
+    }
     catch (e) { setErreur(e.message); }
     finally { setChargement(false); }
   }
 
   const classe = classes.find((c) => c.id === classeId);
-  const periode = periodes.find((p) => p.id === periodeId);
+  const periode = periodeId === ANNEE ? { id: ANNEE, libelle: "Année entière" } : periodes.find((p) => p.id === periodeId);
   const classes_ = resultats?.eleves || [];
   const honneur = classes_.filter((r) => distinction(r.moyenne));
 
@@ -60,7 +63,7 @@ export default function Classement() {
 
         <div className="no-print flex flex-wrap items-end gap-3">
           <Sel label="Classe" value={classeId} onChange={setClasseId} options={classes.map((c) => [c.id, c.libelle])} />
-          <Sel label="Période" value={periodeId} onChange={setPeriodeId} options={periodes.map((p) => [p.id, p.libelle])} />
+          <Sel label="Période" value={periodeId} onChange={setPeriodeId} options={[...periodes.map((p) => [p.id, p.libelle]), ...(periodes.length > 1 ? [[ANNEE, "Année entière"]] : [])]} />
           <Bouton onClick={calculer} disabled={!classeId || !periodeId || chargement}>{chargement ? "Calcul…" : "Calculer le classement"}</Bouton>
         </div>
 

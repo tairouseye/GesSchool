@@ -35,6 +35,7 @@ import { messageErreur } from "@/lib/erreurs.js";
 import { resumeRubriques, tonNote } from "@/lib/apercuEnfant.js";
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
+import RecapAnnuel from "@/composants/RecapAnnuel.jsx";
 
 const MODES_MOBILE = [["wave", "Wave"], ["orange_money", "Orange Money"], ["free_money", "Free Money"]];
 
@@ -848,9 +849,19 @@ function BulletinParent({ b, lignes }) {
         </div>
       )}
 
-      {(b.appreciation || b.decision) && (
+      {/* Récapitulatif de l'année : bulletin de la dernière période (mig. 239). */}
+      {b.moyenne_annuelle != null && (
+        <RecapAnnuel bareme={baremeDe(b)} afficherRang={b.rang_annuel != null} annuel={{
+          moyenne: b.moyenne_annuelle, rang: b.rang_annuel,
+          exAequo: !!b.recap_annuel?.ex_aequo, mention: b.recap_annuel?.mention,
+          recap: b.recap_annuel?.periodes || [],
+        }} />
+      )}
+
+      {(b.appreciation || b.decision || b.distinction) && (
         <div className="mt-6 space-y-2 rounded-xl border border-navy-900/10 bg-creme/40 p-4 text-sm">
           {b.appreciation && <p className="text-navy-900/80"><b className="text-navy-900/50">Appréciation générale :</b> {b.appreciation}</p>}
+          {b.distinction && <p className="text-navy-900/80"><b className="text-navy-900/50">Distinction :</b> {b.distinction}</p>}
           {b.decision && <p className="text-navy-900/80"><b className="text-navy-900/50">Décision du conseil :</b> {b.decision}</p>}
         </div>
       )}

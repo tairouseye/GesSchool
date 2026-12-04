@@ -1,4 +1,5 @@
 import { prochaineEtape } from "@/lib/promotion.js";
+import { codeDecision } from "@/lib/conseil.js";
 import { supabase } from "@/lib/supabase.js";
 
 // GesSchool — passage d'année scolaire : années, ouverture, promotion des élèves.
@@ -100,6 +101,12 @@ export async function proposerPromotions(ecoleId, sourceId, cibleId) {
     return choix?.id || "";
   };
 
+  //  🔴 LES DÉCISIONS DU CONSEIL ÉTAIENT IGNORÉES (audit, P1-5) : chaque
+  //  redoublant décidé en juin était à re-cocher ici, un par un. On lit la
+  //  décision portée sur le bulletin de la DERNIÈRE période de l'année
+  //  source, et l'on en part (l'école peut toujours corriger).
+  const conseil = await decisionsDuConseil(ecoleId, sourceId);
+
   const sousListe = sousNiveaux.data ?? [];
   const libSous = Object.fromEntries(sousListe.map((s) => [s.id, s.libelle]));
   const libNiv = Object.fromEntries(niv.map((n) => [n.id, n.libelle]));
@@ -116,6 +123,12 @@ export async function proposerPromotions(ecoleId, sourceId, cibleId) {
       sousNiveaux: sousListe,
     });
     const sortant = etape.sortant;
+    const avis = conseil[i.eleve_id] || null;            // "passe" | "redouble" | "sortant" | null
+    //  Classe du même niveau dans la nouvelle année : celle du redoublant.
+    const cibleRedouble = trouverCible(c?.niveau_id, section(c?.libelle), c?.serie_id);
+    const ciblePasse = sortant ? "" : trouverCible(etape.niveau_id, section(c?.libelle), c?.serie_id);
+    const redouble = avis === "redouble";
+    const sort = avis === "sortant" || (sortant && !redouble);
     props.push({
       eleve_id: i.eleve_id,
       nom: `${i.eleves?.prenom || ""} ${i.eleves?.nom || ""}`.trim() || "—",
@@ -126,20 +139,44 @@ export async function proposerPromotions(ecoleId, sourceId, cibleId) {
       sous_niveau_source: libSous[i.sous_niveau_id] || "",
       //  Conservé tel quel pour le redoublant : il reste où il est.
       sous_niveau_source_id: i.sous_niveau_id || null,
-      cible_classe_id: sortant ? "" : trouverCible(etape.niveau_id, section(c?.libelle), c?.serie_id),
+      cible_classe_id: redouble ? cibleRedouble : sort ? "" : ciblePasse,
+      //  Les deux classes possibles, pour basculer « passe » ↔ « redouble ».
+      cible_passe_id: ciblePasse,
+      cible_redouble_id: cibleRedouble,
+      //  Ce qu'a dit le conseil (affiché à côté du choix).
+      conseil: avis,
       niveau_cible: sortant ? "" : (libNiv[etape.niveau_id] || ""),
       //  ⚠️ REPORTÉ SUR LA NOUVELLE INSCRIPTION (voir appliquerPromotions) :
       //  sans lui, le niveau réel saisi l'an passé était effacé chaque année.
       sous_niveau_cible_id: etape.sous_niveau_id || null,
       sous_niveau_cible: libSous[etape.sous_niveau_id] || "",
       meme_niveau: etape.memeNiveau,
-      redoublant: false,
+      redoublant: redouble,
       sortant,
-      inclure: !sortant,
+      inclure: !sort,
     });
   }
   props.sort((a, b) => a.classe_source.localeCompare(b.classe_source) || a.nom.localeCompare(b.nom));
   return props;
+}
+
+/**
+ * Décisions de fin d'année d'une année scolaire : { eleve_id: code } lues
+ * sur les bulletins de sa dernière période. Code : "passe" | "redouble" |
+ * "sortant" (cf. conseil.js). Sans période ni bulletin : {}.
+ */
+export async function decisionsDuConseil(ecoleId, anneeId) {
+  const { data: per, error } = await supabase.from("periodes").select("id")
+    .eq("ecole_id", ecoleId).eq("annee_id", anneeId)
+    .order("ordre", { ascending: false }).order("libelle", { ascending: false }).limit(1);
+  if (error) throw error;
+  if (!per?.length) return {};
+  const { data, error: e2 } = await supabase.from("bulletins").select("eleve_id, decision")
+    .eq("periode_id", per[0].id).not("decision", "is", null);
+  if (e2) throw e2;
+  const out = {};
+  for (const b of data ?? []) { const c = codeDecision(b.decision); if (c) out[b.eleve_id] = c; }
+  return out;
 }
 
 // Applique les réinscriptions en UN SEUL upsert groupé (atomique, idempotent).

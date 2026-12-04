@@ -173,6 +173,7 @@ export function paquetUnBulletin(r, extra = {}) {
     eleve_id: r.eleve.id,
     appreciation_generale: (extra.appreciation_generale || "").trim() || null,
     decision: extra.decision || null,
+    distinction: extra.distinction || null,
     lignes: (r.lignes || []).map((l) => ({
       matiere_id: l.matiere_id,
       appreciation: (apps[l.matiere_id] || "").trim() || null,
@@ -194,11 +195,11 @@ async function enregistrer(classeId, periodeId, paquet) {
  * s'ouvrait vide : ré-enregistrer effaçait tout ce qui y était.
  */
 export async function getAppreciations(eleveId, periodeId) {
-  const vide = { appreciation_generale: "", decision: "", parMatiere: {}, statut: null };
+  const vide = { appreciation_generale: "", decision: "", distinction: "", parMatiere: {}, statut: null };
   if (!eleveId || !periodeId) return vide;
   const { data: b, error } = await supabase
     .from("bulletins")
-    .select("id, appreciation_generale, decision, statut")
+    .select("id, appreciation_generale, decision, distinction, statut")
     .eq("eleve_id", eleveId).eq("periode_id", periodeId)
     .maybeSingle();
   if (error) throw error;
@@ -210,7 +211,7 @@ export async function getAppreciations(eleveId, periodeId) {
   if (e2) throw e2;
   const parMatiere = {};
   for (const l of lignes ?? []) if (l.appreciation) parMatiere[l.matiere_id] = l.appreciation;
-  return { appreciation_generale: b.appreciation_generale || "", decision: b.decision || "", parMatiere, statut: b.statut || null };
+  return { appreciation_generale: b.appreciation_generale || "", decision: b.decision || "", distinction: b.distinction || "", parMatiere, statut: b.statut || null };
 }
 
 // Enregistre les bulletins calculés de la classe (ils naissent en brouillon,
@@ -261,6 +262,12 @@ export const DEFAUT_NOTATION = {
   afficher_rang: true,
   afficher_appreciations: true,
   afficher_decision: true,
+  //  Étape 4 (mig. 239). Poids de chaque période dans la moyenne annuelle
+  //  ([1, 1, 2] : la 3e compte double) ; vide = chaque période compte pareil.
+  poids_periodes: [],
+  //  Élève absent à une évaluation : « ignoree » (la note ne compte pas) ou
+  //  « zero » (compte 0, sauf absence justifiée ce jour-là).
+  absence_non_justifiee: "ignoree",
 };
 
 export async function getNotationConfig(ecoleId) {
@@ -309,12 +316,23 @@ export function depuisCalcul(calc, matieres = []) {
     effectif: Number(calc?.effectif) || 0,
     nbEvaluations: Number(calc?.nb_evaluations) || 0,
     sansCoefficient: (calc?.sans_coefficient ?? []).map((id) => libelle[id] || "Matière"),
+    //  Dernière période de l'année : chaque élève porte son année (mig. 239).
+    derniere: !!calc?.derniere_periode,
+    periodesAnnee: (calc?.periodes_annee ?? []).map((p) => ({
+      id: p.id, libelle: p.libelle, poids: Number(p.poids) || 0, notee: !!p.notee })),
     eleves: (calc?.eleves ?? []).map((e) => ({
       eleve: { id: e.eleve_id, prenom: e.prenom, nom: e.nom, matricule: e.matricule },
       moyenne: nombre(e.moyenne),
       rang: e.rang == null ? null : Number(e.rang),
       exAequo: !!e.ex_aequo,
       mention: e.mention ?? "—",
+      annuel: e.annuel ? {
+        moyenne: nombre(e.annuel.moyenne),
+        rang: e.annuel.rang == null ? null : Number(e.annuel.rang),
+        exAequo: !!e.annuel.ex_aequo,
+        mention: e.annuel.mention ?? "—",
+        recap: (e.annuel.recap ?? []).map((r) => ({ libelle: r.libelle, moyenne: nombre(r.moyenne) })),
+      } : null,
       lignes: (e.lignes ?? []).map((l) => ({
         matiere_id: l.matiere_id,
         matiere: libelle[l.matiere_id] || "Matière",
@@ -335,6 +353,65 @@ export async function calculerBulletins(ecoleId, classeId, anneeId, periodeId, m
   const { data, error } = await supabase.rpc("calculer_bulletins", { p_classe: classeId, p_periode: periodeId });
   if (error) throw error;
   return depuisCalcul(data, matieres);
+}
+
+// ===================================================================
+//  Fin d'année et conseil de classe (étape 4, mig. 239)
+// ===================================================================
+
+/** L'année entière d'une classe : moyennes de chaque période, annuelle, rang. */
+export async function calculerAnnuel(classeId) {
+  const { data, error } = await supabase.rpc("calculer_annuel", { p_classe: classeId });
+  if (error) throw error;
+  const nombre = (x) => (x == null || x === "" ? null : Number(x));
+  return {
+    periodes: (data?.periodes ?? []).map((p) => ({ id: p.id, libelle: p.libelle, poids: Number(p.poids) || 0, notee: !!p.notee })),
+    eleves: (data?.eleves ?? []).map((e) => ({
+      eleve: { id: e.eleve_id, prenom: e.prenom, nom: e.nom, matricule: e.matricule },
+      moyenne: nombre(e.moyenne),
+      rang: e.rang == null ? null : Number(e.rang),
+      exAequo: !!e.ex_aequo,
+      mention: e.mention ?? "—",
+      recap: (e.recap ?? []).map((r) => ({ periode_id: r.periode_id, libelle: r.libelle, moyenne: nombre(r.moyenne) })),
+    })),
+  };
+}
+
+/** Décisions et distinctions déjà enregistrées : { eleve_id: {decision, distinction, statut} }. */
+export async function getConseil(classeId, periodeId) {
+  if (!classeId || !periodeId) return {};
+  const { data, error } = await supabase
+    .from("bulletins")
+    .select("eleve_id, decision, distinction, statut")
+    .eq("classe_id", classeId).eq("periode_id", periodeId);
+  if (error) throw error;
+  return Object.fromEntries((data ?? []).map((b) => [b.eleve_id, {
+    decision: b.decision || "", distinction: b.distinction || "", statut: b.statut || null }]));
+}
+
+/** Paquet du conseil : décision et distinction seulement (appréciations gardées). */
+export function paquetConseil(lignes = []) {
+  return lignes.filter((l) => !l.fige).map((l) => ({
+    eleve_id: l.eleve_id,
+    decision: (l.decision || "").trim() || null,
+    distinction: (l.distinction || "").trim() || null,
+  }));
+}
+
+/** Enregistre le conseil (les bulletins validés ou publiés sont laissés de côté). */
+export async function enregistrerConseil(classeId, periodeId, lignes) {
+  const paquet = paquetConseil(lignes);
+  if (!paquet.length) return 0;
+  return enregistrer(classeId, periodeId, paquet);
+}
+
+/** Clôturer (true) ou rouvrir (false) une période — direction seulement. */
+export async function cloturerPeriode(periodeId, cloturer) {
+  const { data, error } = await supabase.from("periodes").update({ cloturee: !!cloturer }).eq("id", periodeId).select("id");
+  if (error) throw error;
+  //  La politique `periodes_upd` ne laisse passer que la direction : sinon
+  //  rien n'est modifié, sans erreur. On le dit.
+  if (!data?.length) throw new Error("Seule la direction peut clôturer ou rouvrir une période.");
 }
 
 /** « 1er », « 2e », « 2e ex aequo », ou « — ». */

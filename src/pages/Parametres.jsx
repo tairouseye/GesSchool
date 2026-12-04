@@ -10,6 +10,7 @@ import { MODULES, tousLesModules, moduleActif } from "@/lib/modules.js";
 import { estRoleComplet, peutVoirSection } from "@/lib/permissions.js";
 import { getMembres } from "@/lib/membres.js";
 import { getNotationConfig, setNotationConfig, DEFAUT_NOTATION } from "@/lib/bulletins.js";
+import { lirePoids, ecrirePoids, expliquerPoids } from "@/lib/conseil.js";
 import { useConfirm, useToast } from "@/composants/Feedback.jsx";
 import * as relancesApi from "@/lib/relances.js";
 import { pspEtat, setPspConfig, PRESTATAIRES } from "@/lib/paiementEnLigne.js";
@@ -655,12 +656,28 @@ function NotationConfig({ ecoleId, onErreur }) {
   const maj = (k, v) => setCfg((s) => ({ ...s, [k]: v }));
   const majMention = (i, k, v) => setCfg((s) => ({ ...s, mentions: s.mentions.map((m, j) => (j === i ? { ...m, [k]: v } : m)) }));
 
+  //  Moyenne annuelle (étape 4, mig. 239) : poids de chaque période.
+  const poids = Array.isArray(cfg.poids_periodes) ? cfg.poids_periodes : [];
+  const [poidsTexte, setPoidsTexte] = useState("");
+  useEffect(() => { setPoidsTexte(ecrirePoids(enregistree.poids_periodes || [])); }, [enregistree]);
+  const preset = poids.length === 0 || poids.every((p) => p === poids[0]) ? "egal"
+    : ecrirePoids(poids) === "1 - 1 - 2" ? "double" : "perso";
+  const [perso, setPerso] = useState(false);
+  const choixPreset = (v) => {
+    setPerso(v === "perso");
+    if (v === "egal") { maj("poids_periodes", []); setPoidsTexte(""); }
+    if (v === "double") { maj("poids_periodes", [1, 1, 2]); setPoidsTexte("1 - 1 - 2"); }
+  };
+  const poidsLu = lirePoids(poidsTexte);
+
   // Une erreur remonte au pied, qui l'affiche (toast) et garde la saisie.
   async function sauver() {
     const clean = {
       ...cfg,
       bareme: Number(cfg.bareme) || 20,
       moyenne_passage: Number(cfg.moyenne_passage) || 0,
+      poids_periodes: Array.isArray(cfg.poids_periodes) ? cfg.poids_periodes : [],
+      absence_non_justifiee: cfg.absence_non_justifiee === "zero" ? "zero" : "ignoree",
       mentions: (cfg.mentions || []).filter((m) => (m.libelle || "").trim())
         .map((m) => ({ min: Number(m.min) || 0, libelle: m.libelle.trim() }))
         .sort((a, b) => b.min - a.min),
@@ -696,14 +713,46 @@ function NotationConfig({ ecoleId, onErreur }) {
         <p className="text-xs text-navy-900/40">En dessous du plus petit seuil : « {cfg.insuffisant || "Insuffisant"} ».</p>
       </div>
 
-      <p className="mb-1 mt-4 text-sm font-medium text-navy-900/70">Affichage du bulletin</p>
+      <p className="mb-1 mt-5 text-sm font-medium text-navy-900/70">Moyenne annuelle</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <select value={perso ? "perso" : preset} onChange={(e) => choixPreset(e.target.value)}
+          className="rounded-xl border border-navy-900/15 bg-white px-3 py-2 text-sm outline-none focus:border-or-500">
+          <option value="egal">Moyenne des périodes (chacune compte pareil)</option>
+          <option value="double">La dernière période compte double (1 - 1 - 2)</option>
+          <option value="perso">Personnalisé…</option>
+        </select>
+        {(perso || preset === "perso") && (
+          <input value={poidsTexte} placeholder="ex. 1 - 2 - 2"
+            onChange={(e) => { setPoidsTexte(e.target.value); const p = lirePoids(e.target.value); if (p) maj("poids_periodes", p); }}
+            className={`w-36 rounded-xl border px-3 py-2 text-sm outline-none focus:border-or-500 ${poidsLu ? "border-navy-900/15" : "border-rose-500"}`} />
+        )}
+      </div>
+      <p className="mt-1 text-xs text-navy-900/50">
+        {poidsLu === null
+          ? "Tapez un poids par période, dans l'ordre, séparés par des tirets : 1 - 1 - 2."
+          : <>Calcul : {expliquerPoids(poids)}. Une période sans évaluation ne compte pas. Le récapitulatif de l&apos;année s&apos;imprime sur le bulletin de la dernière période.</>}
+      </p>
+
+      <p className="mb-1 mt-5 text-sm font-medium text-navy-900/70">Élève absent à une évaluation</p>
+      <div className="space-y-1.5 text-sm text-navy-900/80">
+        <label className="flex items-start gap-2">
+          <input type="radio" name="abs" className="mt-1" checked={cfg.absence_non_justifiee !== "zero"} onChange={() => maj("absence_non_justifiee", "ignoree")} />
+          <span>L&apos;évaluation ne compte pas dans sa moyenne <span className="text-navy-900/50">(comme avant)</span></span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="radio" name="abs" className="mt-1" checked={cfg.absence_non_justifiee === "zero"} onChange={() => maj("absence_non_justifiee", "zero")} />
+          <span>La note compte <b>0</b>, sauf si l&apos;absence de ce jour-là est <b>justifiée</b> en vie scolaire <span className="text-navy-900/50">(l&apos;évaluation doit être datée)</span></span>
+        </label>
+      </div>
+
+      <p className="mb-1 mt-5 text-sm font-medium text-navy-900/70">Affichage du bulletin</p>
       <div className="flex flex-wrap gap-4 text-sm text-navy-900/70">
         {[["afficher_rang", "Rang"], ["afficher_appreciations", "Appréciations"], ["afficher_decision", "Décision du conseil"]].map(([k, l]) => (
           <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={cfg[k] !== false} onChange={(e) => maj(k, e.target.checked)} /> {l}</label>
         ))}
       </div>
 
-      <PiedEnregistrer modifie={form.modifie} onAnnuler={form.annuler} onEnregistrer={sauver} />
+      <PiedEnregistrer modifie={form.modifie} onAnnuler={() => { form.annuler(); setPerso(false); setPoidsTexte(ecrirePoids(enregistree.poids_periodes || [])); }} onEnregistrer={sauver} />
     </Carte>
   );
 }

@@ -48,6 +48,8 @@ export default function Notes() {
   const [modale, setModale] = useState(false);
   //  Des notes tapées mais pas encore enregistrées (signalé par la grille).
   const [aPerdre, setAPerdre] = useState(false);
+  //  Règle de l'école pour un élève absent à une évaluation (mig. 239).
+  const [absZero, setAbsZero] = useState(false);
 
   //  Changer de classe, de période, de matière ou d'évaluation démonte la
   //  grille : on demande d'abord, au lieu de perdre la saisie en silence.
@@ -74,6 +76,7 @@ export default function Notes() {
           api.getPeriodes(ecoleId, an?.id),
           getMatieres(ecoleId),
         ]);
+        api.getNotationConfig(ecoleId).then((c) => setAbsZero(c.absence_non_justifiee === "zero")).catch(() => {});
         // L'enseignant ne saisit des notes que dans SES classes, et pour les
         // seules matières qu'il y enseigne.
         let cls;
@@ -172,6 +175,9 @@ export default function Notes() {
   }, [chargerEvals]);
 
   const pret = classeId && periodeId && matiereId;
+  //  🔒 Période clôturée par la direction (mig. 239) : tout est en lecture.
+  const perActive = periodes.find((p) => p.id === periodeId);
+  const fermee = !!perActive?.cloturee;
 
   return (
     <>
@@ -186,6 +192,13 @@ export default function Notes() {
           <Selecteur label="Période" value={periodeId} onChange={siRienAPerdre(setPeriodeId)} options={periodes.map((p) => [p.id, p.libelle])} />
           <Selecteur label="Matière" value={matiereId} onChange={siRienAPerdre(setMatiereId)} options={matieresVisibles.map((m) => [m.id, m.libelle])} />
         </div>
+
+        {fermee && (
+          <p className="rounded-xl border border-navy-900/10 bg-navy-900/[0.03] px-4 py-2.5 text-sm text-navy-900/70">
+            🔒 <b>{perActive.libelle}</b> est clôturée par la direction : les notes se consultent mais ne se modifient plus.
+            Pour une correction, demandez à la direction de rouvrir la période.
+          </p>
+        )}
 
         {!pret ? (
           <Carte className="p-8 text-sm text-navy-900/50">
@@ -206,7 +219,7 @@ export default function Notes() {
                     <input type="checkbox" checked={voirArchivees} onChange={(e) => setVoirArchivees(e.target.checked)} />
                     archivées
                   </label>
-                  <Bouton variante="fantome" className="px-3 py-1.5 text-xs" onClick={() => setModale(true)}>
+                  <Bouton variante="fantome" className="px-3 py-1.5 text-xs" onClick={() => setModale(true)} disabled={fermee}>
                     + Ajouter
                   </Bouton>
                 </div>
@@ -237,7 +250,7 @@ export default function Notes() {
                         {ev.libelle && <p className="text-xs text-navy-900/50">{ev.libelle}</p>}
                         {ev.date_eval && <p className="font-mono text-[11px] text-navy-900/40">{dateFr(ev.date_eval)}</p>}
                       </button>
-                      <div className="mt-1 flex justify-end gap-3 px-1">
+                      {!fermee && <div className="mt-1 flex justify-end gap-3 px-1">
                         {ev.actif === false ? (
                           <button onClick={() => basculerArchive(ev, true)} className="text-[11px] font-medium text-emerald-700 hover:underline">
                             réactiver
@@ -250,7 +263,7 @@ export default function Notes() {
                         <button onClick={() => retirer(ev)} className="text-[11px] text-rose-700 hover:underline">
                           supprimer
                         </button>
-                      </div>
+                      </div>}
                     </li>
                   ))}
                 </ul>
@@ -267,6 +280,8 @@ export default function Notes() {
                   evaluation={evalActive}
                   onErreur={setErreur}
                   onModifie={setAPerdre}
+                  fermee={fermee}
+                  absZero={absZero}
                 />
               ) : (
                 <Carte className="grid h-full place-items-center p-10 text-sm text-navy-900/40">
@@ -314,7 +329,7 @@ function Selecteur({ label, value, onChange, options }) {
   );
 }
 
-function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModifie }) {
+function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModifie, fermee = false, absZero = false }) {
   const [eleves, setEleves] = useState([]);
   const [valeurs, setValeurs] = useState({}); // eleve_id -> {valeur, absent}
   //  Ce qui est en base (lu ou enregistré) : la référence du « non enregistré ».
@@ -428,7 +443,7 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
           {modifie
             ? <span className="text-xs font-semibold text-or-600">● {nbNonEnregistrees} note{nbNonEnregistrees > 1 ? "s" : ""} non enregistrée{nbNonEnregistrees > 1 ? "s" : ""}</span>
             : enregistre && <span className="text-xs text-emerald-700">✓ Enregistré</span>}
-          <Bouton onClick={enregistrer} disabled={enCours || nbErreurs > 0}>{enCours ? "…" : "Enregistrer"}</Bouton>
+          <Bouton onClick={enregistrer} disabled={fermee || enCours || nbErreurs > 0}>{fermee ? "🔒 Clôturée" : enCours ? "…" : "Enregistrer"}</Bouton>
         </div>
       </div>
       {nbErreurs > 0 && (
@@ -443,6 +458,13 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
             Abandonner cette saisie
           </button>
         </div>
+      )}
+      {eleves.length > 0 && (
+        <p className="border-b border-navy-900/5 px-5 py-2 text-xs text-navy-900/50">
+          {absZero
+            ? "Élève absent : sa note compte 0, sauf si l'absence de ce jour est justifiée en vie scolaire (règle de l'école)."
+            : "Élève absent : cette évaluation ne compte pas dans sa moyenne (règle de l'école)."}
+        </p>
       )}
       {eleves.length === 0 ? (
         <EtatVide icone="✎" titre="Aucun élève inscrit">Inscrivez des élèves dans cette classe pour saisir les notes.</EtatVide>
@@ -466,13 +488,14 @@ function GrilleNotes({ ecoleId, classeId, anneeId, evaluation, onErreur, onModif
                     <input
                       type="checkbox"
                       checked={!!v.absent}
+                      disabled={fermee}
                       onChange={(ev) => maj(e.id, { absent: ev.target.checked })}
                     />
                   </td>
                   <td className="px-5 py-2 text-right">
                     <input
                       inputMode="decimal"
-                      disabled={v.absent}
+                      disabled={fermee || v.absent}
                       value={v.absent ? "" : v.valeur ?? ""}
                       onChange={(ev) => maj(e.id, { valeur: ev.target.value.replace(",", ".").replace(/[^0-9.]/g, "") })}
                       placeholder="—"

@@ -41,7 +41,8 @@ test("🔴 le calcul de la base arrive à l'écran sous la forme connue, ex aequ
 });
 
 test("réponse vide ou absente : rien à afficher, sans planter", () => {
-  assert.deepEqual(B.depuisCalcul(null), { effectif: 0, nbEvaluations: 0, sansCoefficient: [], eleves: [] });
+  //  `derniere` et `periodesAnnee` : année entière, étape 4 (mig. 239).
+  assert.deepEqual(B.depuisCalcul(null), { effectif: 0, nbEvaluations: 0, sansCoefficient: [], derniere: false, periodesAnnee: [], eleves: [] });
 });
 
 test("rang lisible : 1er, 2e, 2e ex aequo, —", () => {
