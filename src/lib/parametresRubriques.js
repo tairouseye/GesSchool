@@ -12,7 +12,7 @@
 // Le paiement en ligne et les modules restent À PART du profil (audit
 // d'ergonomie, P2) : ce sont des réglages sensibles, réservés au promoteur.
 
-export const GROUPES_PARAMETRES = ["Établissement", "Scolarité", "Finances", "Abonnement"];
+export const GROUPES_PARAMETRES = ["Établissement", "Scolarité", "Finances", "Communication", "Abonnement"];
 
 export const RUBRIQUES_PARAMETRES = [
   { id: "identite", groupe: "Établissement", titre: "Identité et coordonnées",
@@ -39,6 +39,9 @@ export const RUBRIQUES_PARAMETRES = [
     resume: "Rappels d'impayés aux parents", section: "relances", module: "recouvrement" },
   { id: "paiement-en-ligne", groupe: "Finances", titre: "Paiement en ligne",
     resume: "Prestataire et clés", promoteurSeul: true },
+  //  SMS aux parents (mig. 243) : un SMS coûte de l'argent, le promoteur décide.
+  { id: "sms", groupe: "Communication", titre: "SMS aux parents",
+    resume: "Absences, relances, bulletins", promoteurSeul: true },
   { id: "modules", groupe: "Abonnement", titre: "Modules actifs",
     resume: "Ce que l'établissement utilise", section: "modules", promoteurSeul: true },
 ];

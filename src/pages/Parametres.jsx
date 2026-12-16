@@ -11,6 +11,7 @@ import { estRoleComplet, peutVoirSection } from "@/lib/permissions.js";
 import { getMembres } from "@/lib/membres.js";
 import { getNotationConfig, setNotationConfig, DEFAUT_NOTATION } from "@/lib/bulletins.js";
 import { lirePoids, ecrirePoids, expliquerPoids } from "@/lib/conseil.js";
+import { getSmsConfig, setSmsConfig, getSmsRecents, EVENEMENTS_SMS, STATUTS_SMS, DEFAUT_SMS, nbSms } from "@/lib/sms.js";
 import { useConfirm, useToast } from "@/composants/Feedback.jsx";
 import * as relancesApi from "@/lib/relances.js";
 import { pspEtat, setPspConfig, PRESTATAIRES } from "@/lib/paiementEnLigne.js";
@@ -116,6 +117,7 @@ export default function Parametres() {
       onSave={async (v) => { await majConfigMatricule(ecoleId, v); await rafraichirProfil(); }} />,
     relances: () => <RelancesConfig ecoleId={ecoleId} estGestion={estComplet} />,
     "paiement-en-ligne": () => <PaiementEnLigne onErreur={setErreur} />,
+    sms: () => <SmsConfig {...props} />,
     modules: () => <ModulesActifs ecole={ecole} onSave={(mods) => majEtablissement({ modules_actifs: mods })} />,
   };
 
@@ -753,6 +755,86 @@ function NotationConfig({ ecoleId, onErreur }) {
       </div>
 
       <PiedEnregistrer modifie={form.modifie} onAnnuler={() => { form.annuler(); setPerso(false); setPoidsTexte(ecrirePoids(enregistree.poids_periodes || [])); }} onEnregistrer={sauver} />
+    </Carte>
+  );
+}
+
+// SMS aux parents (étape 7, mig. 243). Préparés sans fournisseur : la page
+// le dit en premier, pour qu'aucune école ne croie ses parents prévenus.
+function SmsConfig({ ecoleId, ecole, onErreur }) {
+  const [enregistree, setEnregistree] = useState(DEFAUT_SMS);
+  const form = useFormulaire(enregistree);
+  const { valeur: cfg, setValeur: setCfg } = form;
+  const [recents, setRecents] = useState(null);
+  const signatureDefaut = ecole?.sigle || ecole?.nom || "";
+  const charger = useCallback(() => {
+    getSmsConfig(ecoleId).then((c) => setEnregistree({ ...c, signature: c.signature || signatureDefaut })).catch((e) => onErreur?.(e.message));
+    getSmsRecents(ecoleId).then(setRecents).catch(() => setRecents({ liste: [], ceMois: 0 }));
+  }, [ecoleId, signatureDefaut]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { charger(); }, [charger]);
+  const maj = (k, v) => setCfg((s) => ({ ...s, [k]: v }));
+  const exemple = `${cfg.signature || signatureDefaut} : Awa est absente ce matin (04/12). Merci de justifier l'absence aupres de l'ecole.`;
+
+  async function sauver() {
+    const propre = { ...cfg, signature: (cfg.signature || "").trim().slice(0, 20) };
+    await setSmsConfig(ecoleId, propre);
+    form.valider(propre);
+    charger();
+  }
+
+  return (
+    <Carte className="p-6">
+      <p className="mb-4 rounded-xl border border-or-500/40 bg-or-500/10 px-4 py-3 text-sm text-navy-900">
+        <b>Aucun fournisseur SMS n'est encore branché.</b> Une fois activés, les SMS sont <b>préparés</b> et listés ci-dessous,
+        mais <b>aucun ne part</b>. Les parents continuent de recevoir les alertes dans l&apos;application.
+      </p>
+
+      <label className="flex items-center gap-2 text-sm font-medium text-navy-900">
+        <input type="checkbox" checked={!!cfg.actif} onChange={(e) => maj("actif", e.target.checked)} />
+        Préparer des SMS pour les parents
+      </label>
+      <p className="mt-1 text-xs text-navy-900/50">À tous les parents dont le numéro est renseigné, sauf ceux qui ont refusé les SMS dans leur espace.</p>
+
+      <p className="mb-1 mt-5 text-sm font-medium text-navy-900/70">Quand ?</p>
+      <div className="space-y-2">
+        {EVENEMENTS_SMS.map(([cle, titre, detail]) => (
+          <label key={cle} className="flex items-start gap-2 text-sm text-navy-900/80">
+            <input type="checkbox" className="mt-1" disabled={!cfg.actif} checked={cfg[cle] !== false} onChange={(e) => maj(cle, e.target.checked)} />
+            <span><b>{titre}</b> <span className="text-navy-900/50">— {detail}</span></span>
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-5 max-w-xs">
+        <Champ label="Signature au début du SMS" value={cfg.signature || ""} maxLength={20}
+          onChange={(e) => maj("signature", e.target.value)} placeholder={signatureDefaut} />
+      </div>
+      <p className="mt-2 rounded-lg bg-navy-900/[0.04] px-3 py-2 font-mono text-xs text-navy-900/70">
+        {exemple} <span className="font-sans text-navy-900/40">({exemple.length} caractères · {nbSms(exemple)} SMS)</span>
+      </p>
+
+      <PiedEnregistrer modifie={form.modifie} onAnnuler={form.annuler} onEnregistrer={sauver} />
+
+      <div className="mt-6 border-t border-navy-900/10 pt-4">
+        <p className="text-sm font-medium text-navy-900/70">
+          SMS préparés {recents ? <span className="text-navy-900/50">— {recents.ceMois} ce mois-ci</span> : null}
+        </p>
+        {!recents ? <SkeletonListe lignes={2} /> : recents.liste.length === 0 ? (
+          <p className="mt-2 text-sm text-navy-900/40">Aucun pour l&apos;instant.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-navy-900/5 text-sm">
+            {recents.liste.map((s) => (
+              <li key={s.id} className="py-2">
+                <div className="flex flex-wrap justify-between gap-2 text-xs text-navy-900/50">
+                  <span>{new Date(s.cree_le).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {s.telephone}</span>
+                  <span>{STATUTS_SMS[s.statut] || s.statut}</span>
+                </div>
+                <p className="text-navy-900/80">{s.message}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Carte>
   );
 }

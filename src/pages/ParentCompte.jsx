@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/contextes/AuthContext.jsx";
 import { Carte, ChampMotDePasse, Bouton, Alerte } from "@/composants/ui.jsx";
 import { useToast } from "@/composants/Feedback.jsx";
 import { GestionBiometrie } from "@/composants/Biometrie.jsx";
 import { telephoneDuCompte } from "@/lib/connexionTelephone.js";
+import { monChoixSms, choisirSms } from "@/lib/sms.js";
 
 // Espace parent — « Mon compte » : changer son mot de passe.
 // La session étant active, Supabase autorise la mise à jour directe
@@ -86,11 +87,40 @@ export default function ParentCompte() {
         </form>
       </Carte>
 
+      <ChoixSms />
+
       {/* Connexion par empreinte ou visage (maquette, écran ④). */}
       <Carte className="p-6">
         <h2 className="mb-3 font-display text-base font-semibold text-navy-900">👆 Connexion par empreinte ou visage</h2>
         <GestionBiometrie />
       </Carte>
     </div>
+  );
+}
+
+// Le parent choisit de recevoir, ou non, les SMS de l'école (mig. 243).
+// Par défaut il les reçoit — si l'école les a activés.
+function ChoixSms() {
+  const toast = useToast();
+  const [recevoir, setRecevoir] = useState(null);
+  useEffect(() => { monChoixSms().then(setRecevoir).catch(() => setRecevoir(null)); }, []);
+  if (recevoir === null) return null;
+  async function basculer(v) {
+    const avant = recevoir;
+    setRecevoir(v);
+    try { await choisirSms(v); toast.succes(v ? "Vous recevrez les SMS de l'école." : "Vous ne recevrez plus de SMS de l'école."); }
+    catch (e) { setRecevoir(avant); toast.erreur(e.message); }
+  }
+  return (
+    <Carte className="p-6">
+      <h2 className="font-display text-base font-semibold text-navy-900">📱 SMS de l&apos;école</h2>
+      <p className="mt-1 text-sm text-navy-900/50">
+        Absence de votre enfant, rappel de paiement, bulletin disponible : l&apos;école peut aussi vous prévenir par SMS.
+      </p>
+      <label className="mt-3 flex min-h-11 items-center gap-3 text-sm font-medium text-navy-900">
+        <input type="checkbox" className="h-5 w-5" checked={recevoir} onChange={(e) => basculer(e.target.checked)} />
+        Recevoir les SMS de l&apos;école
+      </label>
+    </Carte>
   );
 }
