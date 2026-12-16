@@ -5,6 +5,20 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.327.0] — Choix WhatsApp des parents et menu de la semaine
+Demandes de Tut'Tank du 16/12/2026 (maquette `docs/maquette-tuttank.html` validée). Migration 244.
+- **Questionnaire WhatsApp** (mig. 244) : sur l'accueil parent, le bouton **WhatsApp** ouvre **Mes choix WhatsApp** au lieu d'une conversation. Le parent coche ce qu'il veut recevoir de l'école sur WhatsApp : annonces, absences et retards, relevé de notes, paiements et rappels, menu de la cantine, changement d'emploi du temps, sorties et événements, ou autre chose. Tant qu'il n'a pas répondu, une carte l'y invite. Rien n'est envoyé automatiquement.
+- **Côté école** : **Annonces → 💬 Choix WhatsApp des parents** : nombre de réponses, nombre de parents par sujet, liste filtrable et **export Excel**. Réservé à la gestion et à la direction ; chaque école ne voit que ses parents.
+- **Menu de la cantine pour tous les parents** (mig. 244) : **🍽️ Aujourd'hui à la cantine** sur l'accueil, et le menu de la semaine, avec des flèches pour les autres semaines et le jour même surligné. Avant, seuls les abonnés voyaient la semaine en cours, dans l'onglet Cantine.
+- **Saisie du menu plus rapide** (Cantine → Menu) : flèches de semaine et **Copier la semaine précédente**. Corrigé : en changeant de semaine, les cases gardaient les plats de la première semaine affichée.
+
+## [2.326.0] — SMS aux parents (préparés)
+Étape 7 de l'audit de l'espace École, lot 7.2. Migration 243.
+- **SMS aux parents, préparés sans fournisseur** (mig. 243) : Paramètres → **SMS aux parents** (promoteur). Une fois activés, un SMS est préparé pour chaque parent dont le numéro est renseigné, à l'**absence à l'appel**, à la **relance d'impayé** (aux responsables du paiement) et à la **publication du bulletin**. **Aucun ne part** : aucun fournisseur n'est encore branché ; la rubrique liste ce qui serait envoyé et en compte le nombre du mois.
+- Éteints par défaut ; jamais deux fois le même SMS ; une absence corrigée ou une relance annulée annule son SMS ; les retards ne déclenchent rien.
+- Textes courts (160 caractères), sans la moyenne, sans caractères qui feraient passer le SMS en Unicode ; numéros remis au format +221.
+- **Le parent choisit** : « Recevoir les SMS de l'école » dans **Mon compte**.
+
 ## [2.325.0] — Plus solide
 Étape 6 de l'audit de l'espace École. Migration 242.
 - **Fonctions fermées aux visiteurs** (mig. 242) : les actions à droits élevés (abonnement, modules, comptabilité, création d'école…) et les déclencheurs ne sont plus appelables sans connexion, et une fonction nouvelle ne l'est plus d'office. Restent ouvertes ce qui sert avant la connexion : vérification d'un document par son QR, candidature en ligne, encarts de la page de connexion. Aucune fuite n'avait été constatée : chaque action vérifiait déjà qui l'appelle.
