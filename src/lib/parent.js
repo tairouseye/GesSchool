@@ -69,6 +69,13 @@ export async function enfantMenuCantine(eleveId) {
   if (error) throw error;
   return data ?? [];
 }
+//  Le menu d'une semaine (lundi « AAAA-MM-JJ », ou null = semaine en cours),
+//  pour tout parent de l'élève, abonné à la cantine ou non (mig. 244).
+export async function enfantMenuSemaine(eleveId, lundiIso = null) {
+  const { data, error } = await supabase.rpc("enfant_menu_semaine", { p_eleve: eleveId, p_lundi: lundiIso });
+  if (error) throw error;
+  return data ?? [];
+}
 export async function enfantTransport(eleveId) {
   const { data, error } = await supabase.rpc("enfant_transport", { p_eleve: eleveId });
   if (error) throw error;

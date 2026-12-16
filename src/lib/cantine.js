@@ -87,3 +87,17 @@ export async function setMenuJour(ecoleId, lundiISO, jour, plats) {
     .upsert({ ecole_id: ecoleId, semaine: lundiISO, jour, plats: plats || null }, { onConflict: "ecole_id,semaine,jour" });
   if (error) throw error;
 }
+
+//  Recopie le menu d'une semaine sur une autre (mig. 244, « Copier la semaine
+//  précédente ») : seuls les jours qui ont des plats sont recopiés, et
+//  remplacent ceux de la semaine visée. Renvoie le nombre de jours recopiés.
+export async function copierMenu(ecoleId, depuisLundi, versLundi) {
+  const source = await getMenu(ecoleId, depuisLundi);
+  const lignes = Object.entries(source)
+    .filter(([, plats]) => plats && plats.trim())
+    .map(([jour, plats]) => ({ ecole_id: ecoleId, semaine: versLundi, jour: Number(jour), plats }));
+  if (lignes.length === 0) return 0;
+  const { error } = await supabase.from("cantine_menus").upsert(lignes, { onConflict: "ecole_id,semaine,jour" });
+  if (error) throw error;
+  return lignes.length;
+}

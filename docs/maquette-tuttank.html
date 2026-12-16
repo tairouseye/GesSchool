@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace Tut'Tank — maquette</title>
+<style>
+  :root{
+    --tt-nuit:#252050; --tt-jaune:#f5e614; --tt-ciel:#1ba3e0; --tt-rose:#e6157e;
+    --navy:#0b1f3a; --or:#c9a227;
+    --bg:#eef0f4; --panel:#ffffff; --ink:#1b2433; --muted:#6b7688; --line:#e4e7ee; --doux:#f6f7fb;
+    --vert:#047857; --vert-bg:#ecfdf5;
+    --shadow:0 1px 2px rgba(16,28,54,.05), 0 10px 26px rgba(16,28,54,.08);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){ --bg:#0b1220; --panel:#111a2b; --ink:#e9edf4; --muted:#93a0b5; --line:#22304a; --doux:#162238; --vert-bg:#0f2a22; --vert:#6ee7b7;}
+  }
+  :root[data-theme="dark"]{ --bg:#0b1220; --panel:#111a2b; --ink:#e9edf4; --muted:#93a0b5; --line:#22304a; --doux:#162238; --vert-bg:#0f2a22; --vert:#6ee7b7;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 72px}
+  .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:700;color:var(--tt-rose)}
+  h1{font-size:clamp(22px,4vw,30px);margin:4px 0 6px;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:14.5px;max-width:72ch;margin:0}
+  .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px 24px;margin-top:28px;align-items:start}
+  .legende{margin-bottom:12px}
+  .legende h2{font-size:15px;margin:0 0 3px}
+  .legende p{color:var(--muted);font-size:12.5px;margin:0}
+  .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tt-nuit);color:#fff;font-size:12px;margin-right:6px}
+
+  /* téléphone */
+  .tel{background:var(--panel);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);overflow:hidden;max-width:360px;margin:0 auto;min-height:640px;display:flex;flex-direction:column}
+  .corps{padding:16px;display:grid;gap:12px;flex:1;align-content:start}
+  .carte{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel)}
+  .carte h3{margin:0;font-size:14.5px}
+  .sous{font-size:12px;color:var(--muted);margin-top:2px}
+  .tete{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+  .tete b{font-size:15px}
+  .tete img{height:30px}
+  .retour{padding:14px 16px;font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+  .btn{display:block;text-align:center;font-size:14px;font-weight:700;padding:12px;border-radius:12px;border:0;background:var(--tt-nuit);color:#fff;width:100%}
+  .btn.petit{display:inline-block;width:auto;padding:7px 12px;font-size:12.5px}
+  .lien{font-size:13px;color:var(--tt-ciel);text-align:center;font-weight:600}
+
+  /* ① connexion : toujours fond blanc, même en mode sombre (demande du client) */
+  .connexion{background:#fff;color:#1b2433}
+  .connexion .corps{padding:28px 22px 18px;justify-items:center;gap:6px}
+  .connexion .logo{height:150px;margin-bottom:6px}
+  .connexion .titre{font-size:22px;font-weight:800;color:var(--tt-nuit);margin:0}
+  .connexion .st{font-size:14px;color:var(--tt-ciel);font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0 0 14px}
+  .champ{width:100%;margin:6px 0}
+  .champ span{display:block;font-size:13px;font-weight:600;color:#3b4456;margin-bottom:4px}
+  .champ div{border:1.5px solid #d6dae3;border-radius:12px;padding:12px;font-size:15px;color:#9aa3b2;display:flex;justify-content:space-between}
+  .connexion .btn{margin-top:10px}
+  .connexion .lien{margin-top:8px}
+  .signature{border-top:1px solid #eceef3;padding:14px 16px;text-align:center;font-size:11.5px;color:#6b7688}
+  .signature .dev{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:#1b2433;font-weight:600}
+  .signature .dev img{height:24px;width:24px;border-radius:6px}
+  .signature p{margin:6px 0 0}
+
+  /* écran d'accueil du téléphone */
+  .ecran-accueil{margin:16px auto 0;max-width:360px;border-radius:22px;padding:18px;background:linear-gradient(160deg,#3a3f8f,#1b6fa8);display:grid;grid-template-columns:repeat(4,1fr);gap:14px;color:#fff;font-size:11px;text-align:center}
+  .app{display:grid;justify-items:center;gap:4px}
+  .app i{display:block;width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.25)}
+  .app .ttk{background:#fff;display:grid;place-items:center;overflow:hidden}
+  .app .ttk img{height:48px}
+
+  /* ② accueil */
+  .invite{background:linear-gradient(135deg,#e9f7ef,#e6f4fb);border:1px solid #cfe9dc;border-radius:16px;padding:14px;color:#1b2433}
+  .invite h3{margin:0 0 4px;font-size:14.5px}
+  .invite p{margin:0 0 10px;font-size:12.5px;color:#46505f}
+  .invite .btn{background:#128c4a}
+  .gestes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .geste{border-radius:16px;padding:12px;font-size:13px;font-weight:700}
+  .geste small{display:block;font-weight:400;font-size:11.5px;opacity:.75;margin-top:2px}
+  .g-msg{background:#e0f2fe;color:#075985}
+  .g-wa{background:#d1fae5;color:#065f46;outline:2px dashed #10b981;outline-offset:2px}
+  .repas{display:flex;gap:10px;align-items:flex-start}
+  .repas .ic{font-size:24px}
+  .repas b{display:block;font-size:14px}
+  .nouveau{display:inline-block;font-size:10px;font-weight:800;color:#fff;background:var(--tt-rose);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+
+  /* ③ questionnaire */
+  .q{font-size:13px;color:var(--muted);margin:0}
+  .coche{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:14px}
+  .coche .bx{width:20px;height:20px;border-radius:6px;border:2px solid #b8bfcc;flex:none}
+  .coche.on{border-color:#10b981;background:var(--vert-bg)}
+  .coche.on .bx{background:#10b981;border-color:#10b981;position:relative}
+  .coche.on .bx::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  .numero{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+  .numero span{display:block;font-size:11.5px;color:var(--muted)}
+
+  /* ④ menu */
+  .semaine{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+  .semaine span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--doux);font-size:18px}
+  .jour{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+  .jour b{color:var(--muted);font-size:12px;text-transform:uppercase;padding-top:2px}
+  .jour.auj{background:#fff8d6;border-radius:12px;border:0;padding:10px 8px;color:#1b2433}
+  .jour.auj b{color:#8a6d00}
+  .jour .pas{color:var(--muted);font-style:italic}
+
+  /* ⑤ côté école */
+  .bureau{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+  .bureau .barre{background:var(--navy);color:#fff;padding:12px 18px;font-weight:700;font-size:14px;display:flex;justify-content:space-between}
+  .bureau .contenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding:18px}
+  .ligne{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+  .ligne .b{height:12px;border-radius:6px;background:#10b981}
+  .ligne em{font-style:normal;font-weight:700;text-align:right}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase}
+  .pastille{display:inline-block;font-size:11px;background:var(--doux);border-radius:999px;padding:2px 7px;margin:1px}
+  .saisie{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+  .saisie div{border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+  .outils{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .outils span{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:10px;padding:7px 11px}
+  .outils span.plein{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+  .note{margin-top:36px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:13.5px;color:var(--muted)}
+  .note b{color:var(--ink)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Maquette · à valider</p>
+  <h1>Espace parents Tut'Tank</h1>
+  <p class="lead">Ce que verront les parents de Tut'Tank et l'école, d'après l'échange du 16 décembre. Les noms et les plats sont des exemples. Rien n'est encore développé.</p>
+
+  <div class="grille">
+
+    <!-- ① CONNEXION -->
+    <section>
+      <div class="legende">
+        <h2><span class="num">1</span>Page de connexion</h2>
+        <p>Adresse : tuttank.gesprosn.org. Fond blanc, logo de l'école, 2 cases, « Développé par GesSchool » en bas.</p>
+      </div>
+      <div class="tel connexion">
+        <div class="corps">
+          <img class="logo" src="../src/assets/references/tuttank.png" alt="Logo Tut'Tank">
+          <p class="titre">Tut'Tank</p>
+          <p class="st">Espace parents</p>
+          <label class="champ"><span>Mon numéro de téléphone</span><div>77 123 45 67</div></label>
+          <label class="champ"><span>Mot de passe</span><div>••••••••<span>👁</span></div></label>
+          <button class="btn">Se connecter</button>
+          <p class="lien">Première connexion ? J'ai un code</p>
+        </div>
+        <div class="signature">
+          <div class="dev">Développé par <img src="../public/gesschool-192.png" alt=""> GesSchool</div>
+          <p>Assistance : e-mail et WhatsApp GesPro Digital · v2.328.0</p>
+        </div>
+      </div>
+      <div class="ecran-accueil" aria-label="Écran d'accueil du téléphone">
+        <div class="app"><i></i>Photos</div>
+        <div class="app"><i class="ttk"><img src="../src/assets/references/tuttank.png" alt=""></i>Tut'Tank</div>
+        <div class="app"><i></i>WhatsApp</div>
+        <div class="app"><i></i>Orange</div>
+      </div>
+      <p class="sous" style="text-align:center;margin-top:8px">L'icône installée sur le téléphone : le logo de l'école.</p>
+    </section>
+
+    <!-- ② ACCUEIL -->
+    <section>
+      <div class="legende">
+        <h2><span class="num">2</span>Accueil du parent</h2>
+        <p>Le bouton WhatsApp n'ouvre plus une conversation : il ouvre le questionnaire. Le repas du jour s'affiche.</p>
+      </div>
+      <div class="tel">
+        <div class="tete"><b>Bonjour Mme Diop</b><img src="../src/assets/references/tuttank.png" alt=""></div>
+        <div class="corps">
+          <div class="invite">
+            <h3>💬 Que voulez-vous recevoir sur WhatsApp ?</h3>
+            <p>Cochez ce qui vous intéresse : l'école saura quoi vous envoyer.</p>
+            <button class="btn petit">Répondre (30 secondes)</button>
+          </div>
+          <div class="gestes">
+            <div class="geste g-msg">Écrire à l'école<small>Direction, enseignants</small></div>
+            <div class="geste g-wa">WhatsApp<small>Mes choix</small></div>
+          </div>
+          <div class="carte">
+            <div class="repas"><span class="ic">🍽️</span>
+              <div><span class="sous">Aujourd'hui à la cantine · mardi<span class="nouveau">NOUVEAU</span></span>
+                <b>Riz au poisson, salade, banane</b>
+                <span class="lien" style="display:inline-block;margin-top:6px">Voir le menu de la semaine ›</span></div>
+            </div>
+          </div>
+          <div class="carte">
+            <h3>Awa · CE1</h3>
+            <p class="sous">Prochain cours : Lecture, 10 h 15 · Paiements à jour</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ QUESTIONNAIRE -->
+    <section>
+      <div class="legende">
+        <h2><span class="num">3</span>Questionnaire WhatsApp</h2>
+        <p>Le parent coche, enregistre, et peut changer d'avis à tout moment. Rien n'est envoyé automatiquement.</p>
+      </div>
+      <div class="tel">
+        <div class="retour">‹ Mes choix WhatsApp</div>
+        <div class="corps">
+          <p class="q">Que voulez-vous recevoir de l'école sur WhatsApp ?</p>
+          <div class="numero"><span>Mon numéro WhatsApp</span>77 123 45 67</div>
+          <div class="coche on"><span class="bx"></span>Annonces de l'école</div>
+          <div class="coche on"><span class="bx"></span>Absences et retards</div>
+          <div class="coche"><span class="bx"></span>Relevé de notes disponible</div>
+          <div class="coche on"><span class="bx"></span>Paiements et rappels</div>
+          <div class="coche"><span class="bx"></span>Menu de la cantine</div>
+          <div class="coche"><span class="bx"></span>Changement d'emploi du temps</div>
+          <div class="coche"><span class="bx"></span>Sorties et événements</div>
+          <div class="numero"><span>Autre chose ? (facultatif)</span>&nbsp;</div>
+          <button class="btn" style="background:#128c4a">Enregistrer mes choix</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ MENU -->
+    <section>
+      <div class="legende">
+        <h2><span class="num">4</span>Menu de la semaine</h2>
+        <p>Tous les parents le voient, avec ou sans cantine. Les flèches changent de semaine ; le jour même est surligné.</p>
+      </div>
+      <div class="tel">
+        <div class="retour">‹ Menu de la cantine</div>
+        <div class="corps">
+          <div class="semaine"><span>‹</span>Semaine du 14 décembre<span>›</span></div>
+          <div class="carte" style="padding:6px 10px">
+            <div class="jour"><b>Lun</b><div>Thiéboudienne, fruit</div></div>
+            <div class="jour auj"><b>Mar</b><div><strong>Aujourd'hui</strong><br>Riz au poisson, salade, banane</div></div>
+            <div class="jour"><b>Mer</b><div>Yassa poulet, yaourt</div></div>
+            <div class="jour"><b>Jeu</b><div>Mafé, orange</div></div>
+            <div class="jour" style="border:0"><b>Ven</b><div class="pas">Pas encore publié</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ CÔTÉ ÉCOLE -->
+    <section class="bureau">
+      <div class="barre"><span>Côté école (ordinateur)</span><span>Tut'Tank</span></div>
+      <div class="contenu">
+        <div>
+          <h3 style="margin:0 0 4px;font-size:15px"><span class="num">5</span>Choix WhatsApp des parents</h3>
+          <p class="sous" style="margin-bottom:10px">84 parents ont répondu sur 212</p>
+          <div class="ligne"><span>Annonces</span><div class="b" style="width:85%"></div><em>71</em></div>
+          <div class="ligne"><span>Absences et retards</span><div class="b" style="width:79%"></div><em>66</em></div>
+          <div class="ligne"><span>Paiements et rappels</span><div class="b" style="width:48%"></div><em>40</em></div>
+          <div class="ligne"><span>Relevé de notes</span><div class="b" style="width:45%"></div><em>38</em></div>
+          <div class="ligne"><span>Sorties et événements</span><div class="b" style="width:30%"></div><em>25</em></div>
+          <div class="ligne"><span>Menu de la cantine</span><div class="b" style="width:17%"></div><em>14</em></div>
+          <div class="ligne"><span>Emploi du temps</span><div class="b" style="width:12%"></div><em>10</em></div>
+          <table style="margin-top:12px">
+            <thead><tr><th>Parent</th><th>WhatsApp</th><th>Souhaite</th></tr></thead>
+            <tbody>
+              <tr><td>Mme Diop</td><td>77 123 45 67</td><td><span class="pastille">Annonces</span><span class="pastille">Absences</span><span class="pastille">Paiements</span></td></tr>
+              <tr><td>M. Ndiaye</td><td>76 555 12 34</td><td><span class="pastille">Annonces</span><span class="pastille">Relevé</span></td></tr>
+            </tbody>
+          </table>
+          <div class="outils"><span>Filtrer par sujet</span><span class="plein">Télécharger en Excel</span></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 4px;font-size:15px">Saisie du menu (écran Cantine, déjà existant)</h3>
+          <p class="sous" style="margin-bottom:10px">Semaine du 14 décembre · nouveauté : copier la semaine précédente</p>
+          <div class="saisie"><b>Lundi</b><div>Thiéboudienne, fruit</div></div>
+          <div class="saisie"><b>Mardi</b><div>Riz au poisson, salade, banane</div></div>
+          <div class="saisie"><b>Mercredi</b><div>Yassa poulet, yaourt</div></div>
+          <div class="saisie"><b>Jeudi</b><div>Mafé, orange</div></div>
+          <div class="saisie"><b>Vendredi</b><div style="color:var(--muted)">…</div></div>
+          <div class="outils"><span>‹ Semaine précédente</span><span>Copier la semaine précédente</span><span class="plein">Enregistrer</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="note">
+    <b>Restent à recevoir du client :</b>
+    <ul>
+      <li>les programmes de l'année (zip ou Drive) pour les résumés par classe ;</li>
+      <li>sa version de l'affichage des emplois du temps (capture ou fichier) ;</li>
+      <li>le logo Tut'Tank en grand format, si possible carré (512 px ou plus), pour une icône nette.</li>
+    </ul>
+  </div>
+
+  <footer>GesSchool · une solution GesPro Digital</footer>
+</div>
+</body>
+</html>

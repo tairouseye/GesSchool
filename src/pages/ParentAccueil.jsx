@@ -1,11 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contextes/AuthContext.jsx";
-import { mesEnfants, lierParent, enfantEcheancier, enfantFactures, enfantDeclarations, enfantEmploi, enfantNotes } from "@/lib/parent.js";
+import { mesEnfants, lierParent, enfantEcheancier, enfantFactures, enfantDeclarations, enfantEmploi, enfantNotes, enfantMenuSemaine } from "@/lib/parent.js";
 import { annoncesEnfant } from "@/lib/annonces.js";
 import { pastillePaiement, aPayerAccueil, prochainCours, derniereAnnonce, couleurEnfant, TONS_PASTILLE } from "@/lib/accueilParent.js";
 import { coursDuJour, dernieresNotes } from "@/lib/apercuEnfant.js";
-import { lienWhatsApp } from "@/lib/recouvrement.js";
+import { monChoixWhatsApp } from "@/lib/choixWhatsapp.js";
+import { platsDuJour } from "@/lib/menuCantine.js";
 import { Alerte, Bouton, Carte, Champ, Modale, EtatVide, SkeletonListe } from "@/composants/ui.jsx";
 import { useToast } from "@/composants/Feedback.jsx";
 import Photo from "@/composants/Photo.jsx";
@@ -22,7 +23,6 @@ const ecrire = (v) => { try { localStorage.setItem(CLE_DERNIER_ENFANT, v); } cat
 const lire = () => { try { return localStorage.getItem(CLE_DERNIER_ENFANT); } catch { return null; } };
 const ICONE_MESSAGE = <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></>;
 const ICONE_WHATSAPP = <><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z" /><path d="M9 9.5c.3 2 1.8 3.8 4 4.5l1.2-1.2 2 .8-.4 1.8c-3.6.4-7.4-3.2-7-7l1.8-.4.8 2z" /></>;
-const ICONE_ALERTE = <><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></>;
 const dateAnnonce = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(Number(n) || 0));
 const LIEN_SECONDAIRE = "mt-3 flex min-h-12 items-center justify-center rounded-xl border border-navy-900/15 text-sm font-semibold text-navy-900";
@@ -40,6 +40,10 @@ export default function ParentAccueil() {
   //  L'enfant affiché : le dernier consulté, à défaut le premier.
   const [choisi, setChoisi] = useState(lire);
   const lecture = useRef(0);
+  //  Le questionnaire WhatsApp (mig. 244) : null tant qu'on ne sait pas ; une
+  //  panne ne fait pas apparaître l'invitation à tort.
+  const [choixWa, setChoixWa] = useState(null);
+  useEffect(() => { monChoixWhatsApp().then((c) => setChoixWa(c || {})).catch(() => {}); }, []);
 
   //  ⚠️ « Aucun enfant rattaché » N'EST AFFICHÉ QU'APRÈS UNE RÉPONSE RÉUSSIE.
   //  Un échec réseau l'affichait sous le message d'erreur : un parent pouvait
@@ -71,15 +75,10 @@ export default function ParentAccueil() {
 
   useEffect(() => { charger(); }, [charger]);
 
-  //  L'école n'est nommée sur la carte que si les enfants sont dans des
-  //  écoles différentes : sinon, c'est une ligne de plus à lire pour rien.
-  const plusieursEcoles = new Set(enfants.map((e) => e.ecole_id)).size > 1;
   const annonce = derniereAnnonce(enfants.map((e) => ({ annonces: details[e.eleve_id]?.annonces })));
-  //  WhatsApp ouvre la conversation avec l'école. Avec deux écoles, on ne
-  //  devine pas laquelle : les alertes prennent la place. (Les notifications
-  //  WhatsApp automatiques de la maquette demandent un service d'envoi payant.)
-  const whatsapp = !plusieursEcoles && enfants[0]?.telephone_ecole
-    ? lienWhatsApp(enfants[0].telephone_ecole, "Bonjour, je vous écris depuis l'espace parent.") : null;
+  //  WhatsApp ouvre le QUESTIONNAIRE, plus la conversation avec l'école
+  //  (demande de Tut'Tank du 16/12/2026) : le parent dit ce qu'il veut recevoir.
+  const aRepondu = Boolean(choixWa?.repondu_le);
   const enfantAnnonce = annonce && enfants.find((e) => (details[e.eleve_id]?.annonces || []).some((a) => a.id === annonce.id));
   const enfant = enfants.find((e) => e.eleve_id === choisi) || enfants[0];
   const detail = enfant ? details[enfant.eleve_id] : undefined;
@@ -132,6 +131,8 @@ export default function ParentAccueil() {
 
           <OngletsEnfant enfant={enfant} />
 
+          {choixWa && !aRepondu && <InvitationWhatsApp />}
+
           {/*  CE QUI DEMANDE UN GESTE, D'ABORD. Rien à faire : le bloc n'existe
                pas, l'accueil reste celui d'un parent tranquille. */}
           {priorites.length > 0 && (
@@ -146,14 +147,11 @@ export default function ParentAccueil() {
                portée (09/11/2026). */}
           <div className="grid grid-cols-2 gap-2.5">
             <Geste to="/parent/messages" fond="bg-sky-50" trait="stroke-sky-600" titre="Écrire à l'école" sous="Direction, enseignants, caisse" icone={ICONE_MESSAGE} />
-            {whatsapp ? (
-              <Geste href={whatsapp} fond="bg-emerald-50" trait="stroke-emerald-700" titre="WhatsApp" sous="Contacter l'école" icone={ICONE_WHATSAPP} />
-            ) : (
-              <Geste to="/parent/notifications" fond="bg-emerald-50" trait="stroke-emerald-700" titre="Alertes" sous="Ce que l'école vous signale" icone={ICONE_ALERTE} />
-            )}
+            <Geste to="/parent/whatsapp" fond="bg-emerald-50" trait="stroke-emerald-700" titre="WhatsApp" sous={aRepondu ? "Mes choix" : "Que voulez-vous recevoir ?"} icone={ICONE_WHATSAPP} />
           </div>
 
           <CarteAujourdhui enfant={enfant} emploi={detail?.emploi} />
+          <CarteCantine enfant={enfant} />
           <CarteNotes enfant={enfant} notes={detail?.notes} />
 
           {annonce && (
@@ -276,6 +274,42 @@ function CarteNotes({ enfant: e, notes }) {
         ))}
       </ul>
       <Link to={`/parent/enfant/${e.eleve_id}/notes`} onClick={() => ecrire(e.eleve_id)} className={LIEN_SECONDAIRE}>Voir ses résultats</Link>
+    </Carte>
+  );
+}
+
+//  L'invitation au questionnaire WhatsApp, tant que le parent n'a pas répondu.
+function InvitationWhatsApp() {
+  return (
+    <section aria-labelledby="titre-invitation-wa" className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-sky-50 p-4">
+      <h2 id="titre-invitation-wa" className="font-display font-bold text-navy-900">💬 Que voulez-vous recevoir sur WhatsApp ?</h2>
+      <p className="mt-1 text-sm text-navy-900/70">Cochez ce qui vous intéresse : l&apos;école saura quoi vous envoyer.</p>
+      <Link to="/parent/whatsapp" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white">
+        Répondre (30 secondes)
+      </Link>
+    </section>
+  );
+}
+
+//  Le repas du jour (mig. 244) : pour tous les parents, abonnés ou non. La
+//  carte n'existe que si l'école a publié un menu cette semaine ; un jour sans
+//  menu le dit, la semaine reste à un toucher.
+function CarteCantine({ enfant: e }) {
+  const [menu, setMenu] = useState(null);
+  useEffect(() => {
+    let vivant = true;
+    setMenu(null);
+    enfantMenuSemaine(e.eleve_id).then((m) => vivant && setMenu(m)).catch(() => {});
+    return () => { vivant = false; };
+  }, [e.eleve_id]);
+  if (!menu || menu.length === 0) return null;
+  const plats = platsDuJour(menu);
+  const jour = new Date().toLocaleDateString("fr-FR", { weekday: "long" });
+  return (
+    <Carte className="p-4">
+      <h2 className="font-display font-semibold text-navy-900">🍽️ Aujourd&apos;hui à la cantine · {jour}</h2>
+      <p className={`mt-1.5 text-sm ${plats ? "font-semibold text-navy-900" : "text-navy-900/60"}`}>{plats || "Pas de menu publié pour aujourd'hui."}</p>
+      <Link to={`/parent/menu/${e.eleve_id}`} className={LIEN_SECONDAIRE}>Voir le menu de la semaine</Link>
     </Carte>
   );
 }

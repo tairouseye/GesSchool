@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/contextes/AuthContext.jsx";
 import { EnTete } from "@/composants/Layout.jsx";
 import { Bouton, Champ, Carte, Alerte, Modale, SkeletonListe } from "@/composants/ui.jsx";
@@ -84,7 +85,16 @@ export default function Annonces() {
       <EnTete
         titre="Annonces"
         sousTitre="Communication vers les parents et le personnel"
-        action={<Bouton onClick={() => setModale(true)}>+ Nouvelle annonce</Bouton>}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            {/*  Le questionnaire des parents (mig. 244) : à côté des annonces,
+                 parce que c'est la même question, « quoi leur envoyer ». */}
+            <Link to="/choix-whatsapp" className="rounded-lg border border-navy-900/15 bg-white px-4 py-2.5 text-sm font-semibold text-navy-900 hover:border-navy-900/40">
+              💬 Choix WhatsApp des parents
+            </Link>
+            <Bouton onClick={() => setModale(true)}>+ Nouvelle annonce</Bouton>
+          </div>
+        }
       />
       <div className="space-y-4 p-8">
         <Alerte ton="erreur">{erreur}</Alerte>

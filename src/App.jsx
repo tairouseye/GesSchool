@@ -27,6 +27,9 @@ const ParentEnfant = lazy(() => import("@/pages/ParentEnfant.jsx"));
 const ParentNotifications = lazy(() => import("@/pages/ParentNotifications.jsx"));
 const ParentMessagerie = lazy(() => import("@/pages/ParentMessagerie.jsx"));
 const ParentCompte = lazy(() => import("@/pages/ParentCompte.jsx"));
+const ParentWhatsApp = lazy(() => import("@/pages/ParentWhatsApp.jsx"));
+const ParentMenu = lazy(() => import("@/pages/ParentMenu.jsx"));
+const ChoixWhatsApp = lazy(() => import("@/pages/ChoixWhatsApp.jsx"));
 const Messagerie = lazy(() => import("@/pages/Messagerie.jsx"));
 const TableauDeBord = lazy(() => import("@/pages/TableauDeBord.jsx"));
 const Filieres = lazy(() => import("@/pages/Filieres.jsx"));
@@ -209,6 +212,8 @@ export default function App() {
             <Route path="textes" element={<TextesReference />} />
             <Route path="messages" element={<ParentMessagerie />} />
             <Route path="compte" element={<ParentCompte />} />
+            <Route path="whatsapp" element={<ParentWhatsApp />} />
+            <Route path="menu/:id" element={<ParentMenu />} />
           </Route>
 
           {/* Espace étudiant (supérieur) */}
@@ -287,6 +292,7 @@ export default function App() {
             <Route path="/situation-paiements" element={<Garde cle="situation_paiements"><SituationPaiements /></Garde>} />
             <Route path="/emploi-du-temps" element={<Garde cle="emploi"><EmploiDuTemps /></Garde>} />
             <Route path="/annonces" element={<Garde cle="annonces"><Annonces /></Garde>} />
+            <Route path="/choix-whatsapp" element={<Garde cle="annonces"><ChoixWhatsApp /></Garde>} />
             <Route path="/messagerie" element={<Garde cle="messagerie"><Messagerie /></Garde>} />
             {/* Rubrique dans l'adresse : /parametres/notation (cf. parametresRubriques.js). */}
             <Route path="/parametres/:rubrique?" element={<Garde cle="parametres"><Parametres /></Garde>} />

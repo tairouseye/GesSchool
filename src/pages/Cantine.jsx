@@ -8,6 +8,7 @@ import SelecteurEleve from "@/composants/SelecteurEleve.jsx";
 import { getAnneeCourante } from "@/lib/academique.js";
 import { facturerAbonnements } from "@/lib/paiements.js";
 import * as api from "@/lib/cantine.js";
+import { lundiDe, decalerSemaine } from "@/lib/menuCantine.js";
 
 const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(Number(n) || 0));
 const auj = () => new Date().toISOString().slice(0, 10);
@@ -15,7 +16,6 @@ const moisCourant = () => new Date().toISOString().slice(0, 7);
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const moisLabel = (ym) => { const [a, m] = (ym || "").split("-"); return `${MOIS[Number(m) - 1] || ""} ${a}`.trim(); };
 const JOURS = [[1, "Lundi"], [2, "Mardi"], [3, "Mercredi"], [4, "Jeudi"], [5, "Vendredi"]];
-function lundiDe(d) { const x = new Date(d); const j = (x.getDay() + 6) % 7; x.setDate(x.getDate() - j); return x.toISOString().slice(0, 10); }
 
 export default function Cantine() {
   const { ecoleId, ecole } = useAuth();
@@ -212,31 +212,54 @@ function Pointage({ ecoleId, abonnes, classe, devise, toast }) {
 }
 
 function Menu({ ecoleId, toast }) {
+  const confirmer = useConfirm();
   const [semaine, setSemaine] = useState(lundiDe(auj()));
   const [plats, setPlats] = useState({});
-  const recharger = useCallback(async () => { try { setPlats(await api.getMenu(ecoleId, semaine)); } catch { /* */ } }, [ecoleId, semaine]);
+  //  `version` : les cases sont rechargées (clé) quand le menu change — sinon
+  //  elles gardaient le texte de la semaine affichée en premier.
+  const [version, setVersion] = useState(0);
+  const recharger = useCallback(async () => {
+    try { setPlats(await api.getMenu(ecoleId, semaine)); setVersion((v) => v + 1); } catch { /* */ }
+  }, [ecoleId, semaine]);
   useEffect(() => { recharger(); }, [recharger]);
 
   async function sauver(jour, valeur) {
-    try { await api.setMenuJour(ecoleId, semaine, jour, valeur); toast.succes("Menu enregistré."); }
+    if ((plats[jour] || "") === valeur) return;
+    try { await api.setMenuJour(ecoleId, semaine, jour, valeur); setPlats((p) => ({ ...p, [jour]: valeur })); toast.succes("Menu enregistré."); }
     catch (e) { toast.erreur(e.message); }
+  }
+
+  //  Gagner du temps : les menus se ressemblent d'une semaine à l'autre.
+  async function copierPrecedente() {
+    const dejaRempli = Object.values(plats).some((p) => p && p.trim());
+    if (dejaRempli && !(await confirmer({ titre: "Remplacer le menu ?", message: "Les jours remplis la semaine précédente remplaceront ceux de cette semaine.", confirmer: "Remplacer" }))) return;
+    try {
+      const n = await api.copierMenu(ecoleId, decalerSemaine(semaine, -1), semaine);
+      if (n === 0) toast.erreur("La semaine précédente n'a pas de menu.");
+      else { toast.succes(`${n} jour${n > 1 ? "s" : ""} recopié${n > 1 ? "s" : ""}.`); await recharger(); }
+    } catch (e) { toast.erreur(e.message); }
   }
 
   return (
     <Carte className="p-6">
-      <div className="mb-4 max-w-xs">
-        <Champ label="Semaine (lundi)" type="date" value={semaine} onChange={(e) => setSemaine(lundiDe(e.target.value))} />
+      <div className="mb-4 flex flex-wrap items-end gap-2">
+        <Bouton variante="fantome" onClick={() => setSemaine(decalerSemaine(semaine, -1))} aria-label="Semaine précédente">‹</Bouton>
+        <div className="max-w-xs">
+          <Champ label="Semaine (lundi)" type="date" value={semaine} onChange={(e) => e.target.value && setSemaine(lundiDe(e.target.value))} />
+        </div>
+        <Bouton variante="fantome" onClick={() => setSemaine(decalerSemaine(semaine, 1))} aria-label="Semaine suivante">›</Bouton>
+        <Bouton variante="fantome" onClick={copierPrecedente}>Copier la semaine précédente</Bouton>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {JOURS.map(([j, lib]) => (
           <div key={j} className="rounded-xl border border-navy-900/10">
             <div className="border-b border-navy-900/10 bg-creme px-3 py-2 text-sm font-semibold text-navy-900">{lib}</div>
-            <textarea defaultValue={plats[j] || ""} onBlur={(e) => sauver(j, e.target.value)} rows={3} placeholder="Plats…"
+            <textarea key={`${semaine}-${version}-${j}`} defaultValue={plats[j] || ""} onBlur={(e) => sauver(j, e.target.value)} rows={3} placeholder="Plats…"
               className="w-full resize-none rounded-b-xl border-0 bg-white p-3 text-sm outline-none focus:ring-1 focus:ring-or-500" />
           </div>
         ))}
       </div>
-      <p className="mt-3 text-xs text-navy-900/40">Le menu s'enregistre automatiquement en quittant une case.</p>
+      <p className="mt-3 text-xs text-navy-900/60">Le menu s&apos;enregistre en quittant une case. Tous les parents le voient dans leur espace (repas du jour sur l&apos;accueil, et la semaine).</p>
     </Carte>
   );
 }
