@@ -8,7 +8,7 @@ import {
   alertesEnfant, marquerAlertesLues, monAccesNotes, demanderAccesNotes,
   enfantFactureDetail, avanceOptions, declarerAvance, enfantEcheancier, enfantProgramme,
 } from "@/lib/parent.js";
-import { MOIS as MOIS_PROGRAMME, pointsDuResume } from "@/lib/programmationIEF.js";
+import { MOIS as MOIS_PROGRAMME, pointsDuResume, nomDomaine } from "@/lib/programmationIEF.js";
 import { BadgeStatut } from "@/composants/Echeancier.jsx";
 import { etat as etatPaiement, resumeEcheancier, objetFacture, lignesDetail, libelleLigne } from "@/lib/paiementStatut.js";
 import { grouperParMois, choixParDefaut, basculerMois, totalDesMois, resumeMois, avancesCouvertes, reglerRetard } from "@/lib/avance.js";
@@ -473,13 +473,13 @@ const TUILES = [
   { cle: "emploi",      label: "Emploi du temps" },
   { cle: "absences",    label: "Absences et retards" },
   { cle: "cahier",      label: "Cahier de textes" },
+  { cle: "programme",   label: "Programme du mois", icone: "programmation" },
   { cle: "annonces",    label: "Annonces" },
   //  Pas de tuile : on y va depuis les Notes. L'adresse reste valable, les
   //  alertes « bulletin publié » y mènent.
   { cle: "bulletins",   label: "Bulletins", horsGrille: true },
   { cle: "documents",   label: "Documents", autre: true },
   { cle: "fournitures", label: "Fournitures", autre: true },
-  { cle: "programme",   label: "Programme", icone: "programmation", autre: true },
   { cle: "cantine",     label: "Cantine", autre: true },
   { cle: "transport",   label: "Transport", autre: true },
 ];
@@ -1062,7 +1062,7 @@ function ProgrammeDuMois({ eleveId }) {
                 <>
                   {/*  Le résumé pour les parents (mig. 245), puis le détail
                        officiel de l'IEF, replié. */}
-                  <h4 className="text-sm font-semibold text-navy-900">{enPhrase(d.domaine)}</h4>
+                  <h4 className="text-sm font-semibold text-navy-900">{nomDomaine(d.domaine)}</h4>
                   <ul className="mt-1.5 space-y-1 text-sm leading-snug text-navy-900/80">
                     {pointsDuResume(d.resume).map((p, k) => (
                       <li key={k} className="flex gap-2">
@@ -1081,7 +1081,7 @@ function ProgrammeDuMois({ eleveId }) {
               ) : (
                 <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)}
                   className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy-900">
-                  {enPhrase(d.domaine)}<span className="no-print text-navy-900/40">{ouvert === i ? "▾" : "▸"}</span>
+                  {nomDomaine(d.domaine)}<span className="no-print text-navy-900/40">{ouvert === i ? "▾" : "▸"}</span>
                 </button>
               )}
               <div className={ouvert === i ? "" : "hidden print:block"}>

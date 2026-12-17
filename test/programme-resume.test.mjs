@@ -39,3 +39,15 @@ test("résumé en points : un par ligne, étiquette « Arts : » en gras, ancien
   //  Un deux-points loin dans la phrase n'en fait pas une étiquette.
   assert.equal(P.pointsDuResume("Se déplacer en suivant des indications : à gauche")[0].etiquette, null);
 });
+
+// v3.0.3 : les sigles en clair pour les parents, et la tuile Programme.
+test("noms des domaines en clair (ESVS, EPSA) et tuile Programme du mois", async () => {
+  const { chargerLib } = await import("./bundle.helper.mjs");
+  const P = await chargerLib("nomdomaine", ['export { nomDomaine } from "@/lib/programmationIEF.js";']);
+  assert.equal(P.nomDomaine("ESVS"), "Sciences et vie sociale (ESVS)");
+  assert.equal(P.nomDomaine(" epsa "), "Sport et arts (EPSA)");
+  assert.equal(P.nomDomaine("MATHEMATIQUES"), "Mathématiques");
+  assert.equal(P.nomDomaine("Langue et communication"), "Langue et communication");
+  assert.equal(P.nomDomaine("ÉVEIL"), "Éveil");
+  assert.match(ECRAN, /\{ cle: "programme",\s+label: "Programme du mois", icone: "programmation" \}/);
+});

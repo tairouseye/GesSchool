@@ -385,3 +385,19 @@ export function pointsDuResume(texte) {
       return m ? { etiquette: m[1], texte: m[2] } : { etiquette: null, texte: l };
     });
 }
+
+// Le nom d'un domaine tel qu'un parent le comprend (v3.0.3) : les sigles du
+// programme officiel (ESVS, EPSA) ne parlent pas aux familles. Le sigle reste
+// entre parenthèses, c'est celui des cahiers et des réunions.
+const NOMS_DOMAINES = {
+  ESVS: "Sciences et vie sociale (ESVS)",
+  EPSA: "Sport et arts (EPSA)",
+  MATHEMATIQUES: "Mathématiques",
+  "LANGUE ET COMMUNICATION": "Langue et communication",
+};
+export function nomDomaine(domaine) {
+  const t = String(domaine || "").trim();
+  const cle = t.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ");
+  if (NOMS_DOMAINES[cle]) return NOMS_DOMAINES[cle];
+  return t && t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t;
+}

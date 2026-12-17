@@ -5,6 +5,11 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.0.3] — Programme plus facile à trouver et à lire
+Retour du test côté parent (17/12/2026).
+- **Fiche de l'enfant** : « Programme du mois » devient une grande tuile, juste après le Cahier de textes (il était caché dans « Autres rubriques »).
+- **Noms des domaines en clair** : « Sciences et vie sociale (ESVS) », « Sport et arts (EPSA) », « Mathématiques » (avec l'accent), « Langue et communication ».
+
 ## [3.0.2] — Résumés du programme en points
 Demande de Mme Kane (Tut'Tank, 17/12/2026) : « plus facile quand c'est présenté sous forme de points ».
 - **Programme du mois, chez le parent** : le résumé de chaque domaine s'affiche en **points courts**, avec une puce, et l'étiquette en gras (« **Arts :** … », « **À l'oral :** … »). En base, un point par ligne ; un ancien résumé d'un seul paragraphe reste affiché tel quel.
