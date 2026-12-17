@@ -5,6 +5,10 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.0.1] — Nom seul et mises à jour plus rapides
+- **Page de connexion de l'école** : le nom seul sous le logo (« Tut'Tank »), sans « espace parents ». Même chose sur l'affiche QR.
+- **Mises à jour plus rapides** : vérification toutes les 5 minutes (au lieu de 30) et au retour du réseau ; sur la page de connexion, la nouvelle version s'installe d'elle-même, sauf pendant la saisie. Bandeau : « Une nouvelle version est disponible » (sans le nom GesSchool, affiché aussi chez les écoles).
+
 ## [3.0.0] — Un espace par école
 Version majeure : GesSchool devient une appli **à l'adresse de chaque école** (tuttank.gesprosn.org en premier, v2.329), en plus de gesschool.gesprosn.org.
 - **Titre et nom de l'appli** : simplement le nom de l'école (« Tut'Tank »), pour les parents comme pour le personnel.

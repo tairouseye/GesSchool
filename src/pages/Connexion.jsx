@@ -329,7 +329,7 @@ export default function Connexion() {
 }
 
 // Page de connexion de l'espace d'une école (demande de Tut'Tank, 16/12/2026) :
-// fond blanc, logo de l'école, « Tut'Tank espace parents », les deux cases,
+// fond blanc, logo de l'école, son nom seul (« Tut'Tank »), les deux cases,
 // et « GesSchool, un produit de GesPro Digitals » en bas (WhatsApp, puis e-mail). Pas d'inscription, pas de démo, pas
 // de photo. Le lien « J'ai un code » reste : c'est lui qui active un compte.
 function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telephone, setTelephone, code, setCode,
@@ -346,7 +346,6 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
             ? <img src={marque.logo_url} alt={`Logo ${marque.nom}`} className="h-32 w-auto max-w-[70%] object-contain" />
             : <div className="h-32" aria-hidden="true" />}
           <h1 className="mt-5 text-3xl font-bold leading-tight" style={{ color: couleur }}>{marque?.nom || "\u00a0"}</h1>
-          <p className="mt-1 text-lg text-slate-600">espace parents</p>
         </div>
 
         {/*  Deux façons de se connecter, bien visibles : les parents qui ont

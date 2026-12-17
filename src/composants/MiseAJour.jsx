@@ -22,7 +22,13 @@ import { registerSW } from "virtual:pwa-register";
 // la version en attente, on recharge au changement de contrôleur, et un
 // filet recharge de toute façon au bout de 6 secondes.
 
-const INTERVALLE = 30 * 60 * 1000;
+//  Plus vite depuis le 17/12/2026 (« la mise à jour prend du temps ») :
+//  vérification toutes les 5 minutes et au retour du réseau ; et sur la page
+//  de connexion, où il n'y a rien à perdre, elle s'installe d'elle-même.
+const INTERVALLE = 5 * 60 * 1000;
+//  …sauf si quelqu'un est en train d'y taper (le rechargement effacerait).
+const surConnexion = () => typeof window !== "undefined" && /^#\/connexion/.test(window.location.hash || "")
+  && !document.querySelector("input:focus");
 const FILET = 6000;
 let miseAJour = null;            // un seul enregistrement (StrictMode monte deux fois)
 let enregistrement = null;       // la ServiceWorkerRegistration, pour joindre la version en attente
@@ -32,7 +38,10 @@ function enregistrer() {
   if (miseAJour || typeof window === "undefined") return;
   miseAJour = registerSW({
     immediate: true,
-    onNeedRefresh() { abonnes.forEach((f) => f(true)); },
+    onNeedRefresh() {
+      if (surConnexion()) { installer(); return; }
+      abonnes.forEach((f) => f(true));
+    },
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       enregistrement = reg;
@@ -41,6 +50,7 @@ function enregistrer() {
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") verifier();
       });
+      window.addEventListener("online", verifier);
     },
   });
 }
@@ -75,7 +85,7 @@ export default function MiseAJour() {
       className="no-print fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-md flex-wrap items-center gap-3 rounded-2xl bg-navy-900 px-4 py-3 text-creme shadow-xl sm:inset-x-auto sm:right-6">
       <span className="text-xl" aria-hidden>🔄</span>
       <p className="min-w-0 flex-1 text-sm">
-        <b>Une nouvelle version de GesSchool est disponible.</b>
+        <b>Une nouvelle version est disponible.</b>
         <span className="block text-xs text-creme/70">{enCours ? "Installation… la page va se recharger." : "La mise à jour prend quelques secondes."}</span>
       </p>
       <div className="flex gap-2">

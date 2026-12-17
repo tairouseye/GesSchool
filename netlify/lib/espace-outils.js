@@ -20,7 +20,7 @@ export function modifierManifeste(man, m) {
     ...man,
     name: m.nom,
     short_name: m.nom,
-    description: `L'espace parents de ${m.nom}`,
+    description: m.nom,
     background_color: "#ffffff",
     icons: [
       { src: "/espace-icone.png", sizes: "512x512", type: "image/png", purpose: "any" },
