@@ -8,6 +8,9 @@ import { supabase } from "@/lib/supabase.js";
 export async function lierEtudiant(code) {
   const { data, error } = await supabase.rpc("lier_etudiant", { p_code: (code || "").trim() });
   if (error) throw error;
+  //  Mig. 247 : un code faux renvoie NULL (plus d\'exception, pour que
+  //  l\'essai raté soit compté par le frein). Même message qu\'avant.
+  if (!data) throw new Error("Code invalide.");
   return data;
 }
 

@@ -318,6 +318,9 @@ export async function parentEnvoyer(ecoleId, contenu) {
 export async function lierParent(code) {
   const { data, error } = await supabase.rpc("lier_parent", { p_code: code });
   if (error) throw error;
+  //  Mig. 247 : un code faux renvoie NULL (plus d\'exception, pour que
+  //  l\'essai raté soit compté par le frein). Même message qu\'avant.
+  if (!data) throw new Error("Code invalide.");
   return data;
 }
 

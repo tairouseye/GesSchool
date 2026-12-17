@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 3.1.0 · mise à jour du 17 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 3.1.1 · mise à jour du 17 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -936,6 +936,7 @@ Fiche élève → Responsables → **Code parent** (ou **Codes parents** pour to
 **Connexion par le numéro de téléphone.** Le parent n'a pas besoin d'e-mail : sur la page de connexion, **Mon numéro** → **« J'ai un code parent »** → son numéro (celui de sa fiche), le code, un mot de passe. Tous les enfants enregistrés sous ce numéro, au nom de cette même personne, apparaissent. Ensuite : numéro + mot de passe, ou empreinte.
 - Le **numéro seul ne donne accès à rien** : il faut le code la première fois, puis le mot de passe. Le code **ne sert qu'une fois**.
 - **Mot de passe oublié** : générez un **nouveau code** pour ce parent ; il refait « J'ai un code parent ».
+- **Trop d'essais** (v3.1.1, mig. 247) : au plus **5 codes faux par heure**, par numéro (et par compte pour « J'ai un code » une fois connecté). Au-delà, le parent lit « Trop de codes essayés… Réessayez dans une heure, ou demandez un nouveau code à l'école ». Un code juste remet le compteur à zéro.
 - **Numéros à vérifier** (encadré orange dans **Codes parents**) : un même numéro enregistré pour des personnes **différentes** est **bloqué** — sinon une famille verrait les enfants d'une autre. Corrigez le numéro ou le nom sur la fiche (Responsables). Un nom écrit « NOM Prénom » sur une fiche et « Prénom Nom » sur l'autre compte pour la même personne.
 - Un parent qui a déjà un compte **par e-mail** le garde.
 

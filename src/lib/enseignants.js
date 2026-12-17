@@ -50,6 +50,9 @@ export async function genererCodeEnseignant(enseignantId) {
 export async function lierEnseignant(code) {
   const { data, error } = await supabase.rpc("lier_enseignant", { p_code: code });
   if (error) throw error;
+  //  Mig. 247 : un code faux renvoie NULL (plus d\'exception, pour que
+  //  l\'essai raté soit compté par le frein). Même message qu\'avant.
+  if (!data) throw new Error("Code invalide.");
   return data;
 }
 

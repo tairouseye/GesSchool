@@ -20,10 +20,12 @@ test("bandeau des notifications d'une ligne chez les parents", () => {
 //  `text-xs` (12 px) interdit — 14 px pour ce qui se lit. Seuls la barre
 //  d'onglets du bas et ses compteurs gardent un 12 px explicite.
 test("espace parents : aucun texte trop petit", () => {
-  const fichiers = readdirSync("src/pages").filter((f) => /^Parent.*\.jsx$/.test(f));
+  const fichiers = readdirSync("src/pages").filter((f) => /^Parent.*\.jsx$/.test(f)).map((f) => `src/pages/${f}`);
   assert.ok(fichiers.length >= 7);
+  //  v3.1.1 : l'encart « Notifications sur le téléphone » de la page Alertes.
+  fichiers.push("src/composants/ActivationPush.jsx");
   for (const f of fichiers) {
-    const s = lire(`src/pages/${f}`);
+    const s = lire(f);
     assert.doesNotMatch(s, /\btext-xs\b/, `${f} : text-xs (12 px) — utiliser text-sm`);
     assert.doesNotMatch(s, /\btext-\[(?:[0-9]|1[01])(?:\.\d)?px\]/, `${f} : texte de moins de 12 px`);
   }

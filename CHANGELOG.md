@@ -5,6 +5,14 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.1.1] — Frein aux essais de code (lot C)
+Lot C de l'audit de l'espace parents (17/12/2026). Migration **247**.
+- **5 codes faux par heure au plus** : par numéro pour l'activation par téléphone, par compte pour « J'ai un code » (parents, enseignants, étudiants). Au-delà : « Trop de codes essayés… Réessayez dans une heure, ou demandez un nouveau code à l'école ». Un code juste remet le compteur à zéro ; les traces de plus d'un jour s'effacent.
+- Les fonctions `lier_parent`, `lier_enseignant`, `lier_etudiant` renvoient NULL sur un code faux (au lieu d'une erreur qui annulait la trace de l'essai) ; l'appli affiche toujours « Code invalide ».
+- Fonction Edge `parent-telephone` : message « trop d'essais » (à redéployer ; sans cela, le blocage fonctionne mais affiche « Activation impossible »).
+- **Page Alertes** : l'encart « Notifications sur le téléphone » passe lui aussi à 14 px.
+- Essai : `supabase/tests/essai_247.sql` (7 contrôles).
+
 ## [3.1.0] — Espace parents : plus simple, plus lisible, plus léger (lot B)
 Lot B de l'audit de l'espace parents, maquette validée le 17/12/2026 (`docs/maquette-lot-b-parents.html`).
 - **Accueil à un seul chemin vers l'enfant** : la rangée d'onglets (Accueil, Paiements, Notes, Emploi du temps) et la phrase « Les informations importantes… » sont retirées ; la carte de l'enfant porte un bouton **« Ouvrir la fiche d'Awa »**. Le nom de l'école n'y est rappelé que si les enfants sont dans des écoles différentes. « À faire en priorité » remonte d'un tiers d'écran.

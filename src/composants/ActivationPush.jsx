@@ -28,7 +28,7 @@ export default function ActivationPush({ onErreur = () => {} }) {
       return (
         <Carte className="p-4">
           <p className="text-sm font-medium text-navy-900">📲 Activez les alertes sur votre iPhone</p>
-          <p className="mt-1 text-xs text-navy-900/60">
+          <p className="mt-1 text-sm text-navy-900/60">
             Touchez <b>Partager</b> (en bas de Safari), puis <b>« Sur l&apos;écran d&apos;accueil »</b>. Rouvrez ensuite
             l&apos;app depuis son icône : le bouton pour activer les notifications apparaîtra ici.
           </p>
@@ -53,7 +53,7 @@ export default function ActivationPush({ onErreur = () => {} }) {
     <Carte className="flex items-center justify-between p-4">
       <div>
         <p className="text-sm font-medium text-navy-900">Notifications sur le téléphone</p>
-        <p className="text-xs text-navy-900/50">
+        <p className="text-sm text-navy-900/50">
           {etat === "actif" ? "Activées — vous serez alerté même application fermée."
             : etat === "refuse" ? "Bloquées dans les réglages du navigateur."
             : "Recevez les alertes directement sur votre appareil."}

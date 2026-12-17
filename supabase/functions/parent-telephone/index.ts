@@ -44,6 +44,8 @@ const MESSAGES: Record<string, string> = {
   code_invalide: "Ce code ne correspond pas à ce numéro. Vérifiez-les, ou demandez un nouveau code à l'école.",
   a_verifier: "L'école a enregistré ce numéro pour plusieurs familles. Pour protéger les informations des enfants, la connexion par ce numéro est suspendue jusqu'à ce que l'école corrige la fiche.",
   compte_email: "Vous avez déjà un compte avec votre adresse e-mail : connectez-vous avec elle.",
+  //  Mig. 247 : 5 codes faux par heure et par numéro.
+  trop_essais: "Trop de codes essayés pour ce numéro. Réessayez dans une heure, ou demandez un nouveau code à l'école.",
 };
 
 Deno.serve(async (req) => {
@@ -61,7 +63,7 @@ Deno.serve(async (req) => {
     // 1. Le code correspond-il à ce numéro, et à une seule personne ?
     const { data: v, error: e1 } = await admin.rpc("_verifier_activation_telephone", { p_tel: tel, p_code: code });
     if (e1) throw e1;
-    if (v?.statut !== "ok") return json({ statut: v?.statut, erreur: MESSAGES[v?.statut] || "Activation impossible." });
+    if (v?.statut !== "ok") return json({ statut: v?.statut, erreur: MESSAGES[v?.statut] || v?.message || "Activation impossible." });
 
     // 2. Le compte : créé la première fois, mot de passe remplacé ensuite.
     const email = `221${tel}@tel.gesprosn.org`;
