@@ -5,6 +5,9 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.329.1] — Connexion par e-mail visible dans l'espace de l'école
+- Page de connexion de l'école (tuttank.gesprosn.org) : deux onglets **Mon numéro | Mon e-mail** au-dessus des cases, à la place du petit lien du bas. Les parents qui se connectaient par e-mail retrouvent leur accès d'un geste.
+
 ## [2.329.0] — Un espace par école (Tut'Tank en premier)
 Demande de Tut'Tank du 16/12/2026. Migration 246.
 - **Adresse propre** (mig. 246) : tuttank.gesprosn.org ouvre l'espace de Tut'Tank. Une seule appli pour toutes les écoles : l'école est reconnue par l'adresse (nom, logo, icône, couleurs lus en base, sans rien de privé).

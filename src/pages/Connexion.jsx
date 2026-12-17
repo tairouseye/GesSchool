@@ -349,6 +349,19 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
           <p className="mt-1 text-lg text-slate-600">espace parents</p>
         </div>
 
+        {/*  Deux façons de se connecter, bien visibles : les parents qui ont
+            un compte par e-mail doivent le retrouver d'un geste. */}
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="tablist" aria-label="Se connecter avec">
+          {[["telephone", "Mon numéro"], ["email", "Mon e-mail"]].map(([v, l]) => (
+            <button key={v} type="button" role="tab" aria-selected={voie === v}
+              onClick={() => { setVoie(v); setErreur(""); }}
+              style={voie === v ? { backgroundColor: couleur } : undefined}
+              className={`rounded-lg py-2.5 text-sm font-semibold transition ${voie === v ? "text-white shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
+              {l}
+            </button>
+          ))}
+        </div>
+
         <form onSubmit={soumettre} className="space-y-4">
           {parTelephone ? (
             <ChampEspace label="Mon numéro de téléphone" type="tel" inputMode="tel" required autoComplete="tel"
@@ -387,12 +400,6 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
           ) : (
             <Link to="/mot-de-passe-oublie" className="font-medium hover:underline" style={{ color: couleur }}>Mot de passe oublié ?</Link>
           )}
-          <div>
-            <button type="button" onClick={() => { setVoie(parTelephone ? "email" : "telephone"); setErreur(""); }}
-              className="text-xs text-slate-600 hover:text-slate-600">
-              {parTelephone ? "Personnel de l'école : connexion par e-mail" : "Parents : connexion par numéro"}
-            </button>
-          </div>
         </div>
       </main>
 
