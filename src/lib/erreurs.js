@@ -53,6 +53,14 @@ const REGLES = [
 
   // --- Réseau -------------------------------------------------------------
   [/failed to fetch|networkerror|network ?error|network request|fetch failed|timeout/i, "Problème de connexion. Vérifiez votre réseau et réessayez."],
+
+  // --- Erreurs internes (lot A, audit parents 17/12/2026) ------------------
+  //  Elles passaient telles quelles, en anglais : « Cannot read properties of
+  //  undefined (reading 'list') » relevé sur Mon compte. Motifs propres au
+  //  moteur JavaScript et à PostgREST, impossibles dans une phrase française.
+  [/cannot read propert|cannot set propert|is not a function|is not defined|undefined is not|null is not an object|unexpected token|is not valid json/i, "Une erreur est survenue. Réessayez, ou rechargez la page."],
+  [/could not find the function|schema cache|function .* does not exist/i, "Cette fonction n'est pas encore disponible. Réessayez plus tard."],
+  [/internal server error|bad gateway|service unavailable|gateway timeout/i, "Le service est momentanément indisponible. Réessayez dans un instant."],
 ];
 
 //  Démonstration sans compte (mig. 216) : le refus des tables arrive avec son

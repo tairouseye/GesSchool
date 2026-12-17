@@ -1529,6 +1529,19 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
   const retard = resEch && aDesNumeros && !(declarations || []).some((d) => d?.statut === "en_attente")
     ? reglerRetard(resEch.dus, groupesAvance) : null;
   const prochaine = resEch?.aVenir[0];
+  //  Lot A (audit parents, 17/12/2026) : quand le mois dû a déjà sa facture,
+  //  `reglerRetard` ne propose rien et le seul « Payer » était en bas, sur la
+  //  ligne du mois. Le geste principal revient dans la première carte : la
+  //  plus ancienne facture due, payable et pas déjà déclarée.
+  const payerUneFacture = (f) => {
+    const reste = resteFacture(f);
+    if (enLigne.actif) payerEnLigne(f, reste);
+    else if (aDesNumeros) setPayer({ ...f, reste });
+  };
+  const factureDue = !retard && resEch && (enLigne.actif || aDesNumeros)
+    ? (resEch.dus || []).map((l) => ({ l, f: (factures || []).find((x) => x.id === l.facture_id) }))
+      .find(({ f }) => f && peutPayer(f) && !(declareSur[f.id] > 0)) || null
+    : null;
 
   return (
     <div className="space-y-4">
@@ -1550,6 +1563,12 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
                      au-dessus (une inscription due a son propre bouton). */}
                 Payer {retard.libelle.toLowerCase()}
                 {retard.total !== resEch.totalDu && <span className="whitespace-nowrap">&nbsp;· {fmt(retard.total)} {devise}</span>}
+              </Bouton>
+            )}
+            {factureDue && (
+              <Bouton className="w-full" disabled={encours === factureDue.f.id} onClick={() => payerUneFacture(factureDue.f)}>
+                {encours === factureDue.f.id ? "Patientez…" : `Payer ${libelleLigne(factureDue.l).toLowerCase()}`}
+                {resteFacture(factureDue.f) !== resEch.totalDu && <span className="whitespace-nowrap">&nbsp;· {fmt(resteFacture(factureDue.f))} {devise}</span>}
               </Bouton>
             )}
             {prochaine && (
@@ -1597,11 +1616,7 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
           onDocument={setFactureDoc}
           onPayerMois={setMoisDemande}
           moisPayables={aDesNumeros ? new Set(groupesAvance.map((g) => g.mois)) : new Set()}
-          onPayer={(f) => {
-            const reste = resteFacture(f);
-            if (enLigne.actif) payerEnLigne(f, reste);
-            else if (aDesNumeros) setPayer({ ...f, reste });
-          }}
+          onPayer={payerUneFacture}
           peutRegler={enLigne.actif || aDesNumeros} encours={encours} />
       )}
 

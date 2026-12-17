@@ -32,6 +32,11 @@ const { messageErreur } = await chargerLib("erreurs", ['export * from "@/lib/err
 //  Tous ceux-ci sont des messages que Postgres, PostgREST ou Supabase Auth
 //  renvoient vraiment — pas des exemples inventés.
 const TECHNIQUES = [
+  //  Lot A (audit parents) : erreurs internes, jamais montrées en anglais.
+  ["Cannot read properties of undefined (reading 'list')", /erreur est survenue/i],
+  ["t.map is not a function", /erreur est survenue/i],
+  ["Could not find the function public.enfant_programme(p_eleve, p_mois) in the schema cache", /pas encore disponible/i],
+  ["Service Unavailable", /momentanément indisponible/i],
   ['new row violates row-level security policy for table "factures"', /droits/i],
   ['permission denied for table bulletins', /droits/i],
   ['duplicate key value violates unique constraint "eleves_matricule_key"', /existe déjà/i],

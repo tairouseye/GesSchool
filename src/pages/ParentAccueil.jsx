@@ -131,8 +131,6 @@ export default function ParentAccueil() {
 
           <OngletsEnfant enfant={enfant} />
 
-          {choixWa && !aRepondu && <InvitationWhatsApp />}
-
           {/*  CE QUI DEMANDE UN GESTE, D'ABORD. Rien à faire : le bloc n'existe
                pas, l'accueil reste celui d'un parent tranquille. */}
           {priorites.length > 0 && (
@@ -147,7 +145,8 @@ export default function ParentAccueil() {
                portée (09/11/2026). */}
           <div className="grid grid-cols-2 gap-2.5">
             <Geste to="/parent/messages" fond="bg-sky-50" trait="stroke-sky-600" titre="Écrire à l'école" sous="Direction, enseignants, caisse" icone={ICONE_MESSAGE} />
-            <Geste to="/parent/whatsapp" fond="bg-emerald-50" trait="stroke-emerald-700" titre="WhatsApp" sous={aRepondu ? "Mes choix" : "Que voulez-vous recevoir ?"} icone={ICONE_WHATSAPP} />
+            <Geste to="/parent/whatsapp" fond="bg-emerald-50" trait="stroke-emerald-700" titre="WhatsApp" sous={aRepondu ? "Mes choix" : "Que voulez-vous recevoir ?"}
+              pastille={choixWa && !aRepondu ? "Nouveau" : null} icone={ICONE_WHATSAPP} />
           </div>
 
           <CarteAujourdhui enfant={enfant} emploi={detail?.emploi} />
@@ -278,19 +277,6 @@ function CarteNotes({ enfant: e, notes }) {
   );
 }
 
-//  L'invitation au questionnaire WhatsApp, tant que le parent n'a pas répondu.
-function InvitationWhatsApp() {
-  return (
-    <section aria-labelledby="titre-invitation-wa" className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-sky-50 p-4">
-      <h2 id="titre-invitation-wa" className="font-display font-bold text-navy-900">💬 Que voulez-vous recevoir sur WhatsApp ?</h2>
-      <p className="mt-1 text-sm text-navy-900/70">Cochez ce qui vous intéresse : l&apos;école saura quoi vous envoyer.</p>
-      <Link to="/parent/whatsapp" className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white">
-        Répondre (30 secondes)
-      </Link>
-    </section>
-  );
-}
-
 //  Le repas du jour (mig. 244) : pour tous les parents, abonnés ou non. La
 //  carte n'existe que si l'école a publié un menu cette semaine ; un jour sans
 //  menu le dit, la semaine reste à un toucher.
@@ -315,9 +301,12 @@ function CarteCantine({ enfant: e }) {
 }
 
 // Un geste de l'accueil : un lien dans l'appli, ou vers WhatsApp.
-function Geste({ to, href, fond, trait, titre, sous, icone }) {
+//  `pastille` : un mot court en haut à droite (« Nouveau ») — lot A, 17/12/2026 :
+//  la grande carte d'invitation WhatsApp faisait doublon avec ce geste.
+function Geste({ to, href, fond, trait, titre, sous, icone, pastille }) {
   const contenu = (
     <>
+      {pastille && <span className="absolute right-2.5 top-2.5 rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">{pastille}</span>}
       <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-white">
         <svg viewBox="0 0 24 24" className={`h-6 w-6 fill-none ${trait}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icone}</svg>
       </span>
@@ -327,7 +316,7 @@ function Geste({ to, href, fond, trait, titre, sous, icone }) {
       </span>
     </>
   );
-  const classe = `flex min-h-[7rem] flex-col gap-2.5 rounded-2xl p-3.5 text-navy-900 transition active:scale-[.98] ${fond}`;
+  const classe = `relative flex min-h-[7rem] flex-col gap-2.5 rounded-2xl p-3.5 text-navy-900 transition active:scale-[.98] ${fond}`;
   return href
     ? <a href={href} target="_blank" rel="noreferrer" className={classe}>{contenu}</a>
     : <Link to={to} className={classe}>{contenu}</Link>;

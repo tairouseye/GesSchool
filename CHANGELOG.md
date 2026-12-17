@@ -5,6 +5,14 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.0.4] — Espace parents : lot A de l'audit
+Audit de l'espace parents du 17/12/2026, premières corrections.
+- **Bandeau « Activez les notifications »** : sur l'accueil seulement. Il prenait le haut de chaque page (Paiements, Notes, Messages…).
+- **Paiements** : la carte « À régler maintenant » a toujours son bouton **Payer** (« Payer novembre »), même quand le mois dû a déjà sa facture. Avant, il fallait descendre jusqu'au mois.
+- **WhatsApp une seule fois sur l'accueil** : la grande carte d'invitation est retirée ; la tuile WhatsApp porte « Nouveau » tant que le parent n'a pas répondu.
+- **Connexion de l'école** : « Première connexion ou mot de passe oublié ? J'ai un code », et « Pas de code, ou mot de passe oublié ? Demandez un nouveau code au secrétariat ».
+- **Erreurs toujours en français** : les erreurs internes (« Cannot read properties… »), une fonction pas encore installée ou un service indisponible donnent un message clair au lieu du texte technique anglais.
+
 ## [3.0.3] — Programme plus facile à trouver et à lire
 Retour du test côté parent (17/12/2026).
 - **Fiche de l'enfant** : « Programme du mois » devient une grande tuile, juste après le Cahier de textes (il était caché dans « Autres rubriques »).

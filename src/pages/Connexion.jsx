@@ -392,9 +392,11 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
             <>
               <button type="button" onClick={() => { setAvecCode((a) => !a); setErreur(""); }}
                 className="font-medium underline-offset-2 hover:underline" style={{ color: couleur }}>
-                {avecCode ? "J'ai déjà mon mot de passe" : "Première connexion ? J'ai un code"}
+                {avecCode ? "J'ai déjà mon mot de passe" : "Première connexion ou mot de passe oublié ? J'ai un code"}
               </button>
-              {avecCode && <p className="text-xs text-slate-600">Pas de code ? Demandez-le au secrétariat de l&apos;école.</p>}
+              {/*  Lot A (audit parents) : le parent qui a oublié son mot de
+                  passe ne savait pas que le code de l'école sert aussi à ça. */}
+              {avecCode && <p className="text-xs text-slate-600">Pas de code, ou mot de passe oublié ? Demandez un nouveau code au secrétariat de l&apos;école.</p>}
             </>
           ) : (
             <Link to="/mot-de-passe-oublie" className="font-medium hover:underline" style={{ color: couleur }}>Mot de passe oublié ?</Link>

@@ -207,7 +207,10 @@ export default function ParentLayout() {
       <main className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
         {/* Bannière : mobile uniquement (sur desktop, la page « Alertes » suffit). */}
         <BandeauDemo compact />
-        <div className="empty:hidden lg:hidden"><InvitePush /></div>
+        {/*  Lot A (audit parents, 17/12/2026) : sur l'accueil seulement. Sur
+            toutes les pages, il prenait un cinquième de l'écran de Paiements,
+            Notes, Messages… tant que le parent n'avait pas choisi. */}
+        {location.pathname.replace(/\/+$/, "") === "/parent" && <div className="empty:hidden lg:hidden"><InvitePush /></div>}
         <div className="empty:hidden"><InviteBiometrie /></div>
         <Suspense fallback={<ChargementPage />}>
           {/* Les compteurs sont déjà chargés ici, à chaque navigation : on les
