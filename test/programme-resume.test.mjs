@@ -18,10 +18,24 @@ test("la base rend le résumé de chaque domaine, sans rien changer d'autre", ()
 });
 
 test("le parent lit le résumé d'abord, le détail officiel replié", () => {
-  assert.match(ECRAN, /\{d\.resume\}/);
+  assert.match(ECRAN, /pointsDuResume\(d\.resume\)/);
   assert.match(ECRAN, /Voir le détail officiel/);
   //  Avec des résumés, rien n'est déplié d'office.
   assert.match(ECRAN, /some\(\(x\) => x\.resume\) \? -1 : 0/);
   //  Un domaine avec résumé reste affiché même sans ligne cette semaine.
   assert.match(ECRAN, /d\.lignes\.length > 0 \|\| d\.resume/);
+});
+
+test("résumé en points : un par ligne, étiquette « Arts : » en gras, ancien paragraphe = un point", async () => {
+  const { chargerLib } = await import("./bundle.helper.mjs");
+  const P = await chargerLib("pointsresume", ['export { pointsDuResume } from "@/lib/programmationIEF.js";']);
+  assert.deepEqual(P.pointsDuResume("Sport : courir, sauter\n• Arts : les formes\n\nRéciter une comptine"), [
+    { etiquette: "Sport", texte: "courir, sauter" },
+    { etiquette: "Arts", texte: "les formes" },
+    { etiquette: null, texte: "Réciter une comptine" },
+  ]);
+  assert.deepEqual(P.pointsDuResume("Un seul paragraphe. Deux phrases."), [{ etiquette: null, texte: "Un seul paragraphe. Deux phrases." }]);
+  assert.deepEqual(P.pointsDuResume(null), []);
+  //  Un deux-points loin dans la phrase n'en fait pas une étiquette.
+  assert.equal(P.pointsDuResume("Se déplacer en suivant des indications : à gauche")[0].etiquette, null);
 });

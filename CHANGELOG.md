@@ -5,6 +5,11 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.0.2] — Résumés du programme en points
+Demande de Mme Kane (Tut'Tank, 17/12/2026) : « plus facile quand c'est présenté sous forme de points ».
+- **Programme du mois, chez le parent** : le résumé de chaque domaine s'affiche en **points courts**, avec une puce, et l'étiquette en gras (« **Arts :** … », « **À l'oral :** … »). En base, un point par ligne ; un ancien résumé d'un seul paragraphe reste affiché tel quel.
+- Résumés de Tut'Tank réécrits en 645 points (CI au CM2, octobre à juin).
+
 ## [3.0.1] — Nom seul et mises à jour plus rapides
 - **Page de connexion de l'école** : le nom seul sous le logo (« Tut'Tank »), sans « espace parents ». Même chose sur l'affiche QR.
 - **Mises à jour plus rapides** : vérification toutes les 5 minutes (au lieu de 30) et au retour du réseau ; sur la page de connexion, la nouvelle version s'installe d'elle-même, sauf pendant la saisie. Bandeau : « Une nouvelle version est disponible » (sans le nom GesSchool, affiché aussi chez les écoles).

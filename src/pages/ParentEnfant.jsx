@@ -8,7 +8,7 @@ import {
   alertesEnfant, marquerAlertesLues, monAccesNotes, demanderAccesNotes,
   enfantFactureDetail, avanceOptions, declarerAvance, enfantEcheancier, enfantProgramme,
 } from "@/lib/parent.js";
-import { MOIS as MOIS_PROGRAMME } from "@/lib/programmationIEF.js";
+import { MOIS as MOIS_PROGRAMME, pointsDuResume } from "@/lib/programmationIEF.js";
 import { BadgeStatut } from "@/composants/Echeancier.jsx";
 import { etat as etatPaiement, resumeEcheancier, objetFacture, lignesDetail, libelleLigne } from "@/lib/paiementStatut.js";
 import { grouperParMois, choixParDefaut, basculerMois, totalDesMois, resumeMois, avancesCouvertes, reglerRetard } from "@/lib/avance.js";
@@ -1063,7 +1063,14 @@ function ProgrammeDuMois({ eleveId }) {
                   {/*  Le résumé pour les parents (mig. 245), puis le détail
                        officiel de l'IEF, replié. */}
                   <h4 className="text-sm font-semibold text-navy-900">{enPhrase(d.domaine)}</h4>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-navy-900/80">{d.resume}</p>
+                  <ul className="mt-1.5 space-y-1 text-sm leading-snug text-navy-900/80">
+                    {pointsDuResume(d.resume).map((p, k) => (
+                      <li key={k} className="flex gap-2">
+                        <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-or-500" />
+                        <span>{p.etiquette && <b className="font-semibold text-navy-900">{p.etiquette} : </b>}{p.texte}</span>
+                      </li>
+                    ))}
+                  </ul>
                   {d.lignes.length > 0 && (
                     <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
                       className="no-print mt-1.5 min-h-10 text-xs font-semibold text-navy-700">

@@ -371,3 +371,17 @@ export function resumer(lignes = []) {
     rubriques: [...rubriques],
   };
 }
+
+// Résumé pour les parents en POINTS (demande de Mme Kane, 17/12/2026 :
+// « certaines personnes ont la paresse de lire »). En base, un point par
+// ligne ; « Arts : … » donne une étiquette en gras. Un ancien résumé d'un
+// seul paragraphe reste un seul point.
+export function pointsDuResume(texte) {
+  return String(texte || "").split(/\r?\n/)
+    .map((l) => l.replace(/^\s*[•\-–*]\s*/, "").trim())
+    .filter(Boolean)
+    .map((l) => {
+      const m = /^([^:]{2,24}?)\s:\s+(.+)$/.exec(l);
+      return m ? { etiquette: m[1], texte: m[2] } : { etiquette: null, texte: l };
+    });
+}
