@@ -5,6 +5,12 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.0.0] — Un espace par école
+Version majeure : GesSchool devient une appli **à l'adresse de chaque école** (tuttank.gesprosn.org en premier, v2.329), en plus de gesschool.gesprosn.org.
+- **Titre et nom de l'appli** : simplement le nom de l'école (« Tut'Tank »), pour les parents comme pour le personnel.
+- **Pied de la page de connexion de l'école** : « GesSchool, un produit de GesPro Digitals », puis le WhatsApp, puis l'e-mail d'assistance, et la version. Même pied sur l'affiche QR de l'école.
+- **Empreinte et visage** : toujours sur gesschool.gesprosn.org ; encore masqués sur l'adresse de l'école, en attendant le passage des passkeys au domaine commun gesprosn.org dans Supabase.
+
 ## [2.329.1] — Connexion par e-mail visible dans l'espace de l'école
 - Page de connexion de l'école (tuttank.gesprosn.org) : deux onglets **Mon numéro | Mon e-mail** au-dessus des cases, à la place du petit lien du bas. Les parents qui se connectaient par e-mail retrouvent leur accès d'un geste.
 

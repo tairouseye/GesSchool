@@ -18,7 +18,7 @@ export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 export function modifierManifeste(man, m) {
   return {
     ...man,
-    name: `${m.nom} — espace parents`,
+    name: m.nom,
     short_name: m.nom,
     description: `L'espace parents de ${m.nom}`,
     background_color: "#ffffff",
@@ -31,7 +31,7 @@ export function modifierManifeste(man, m) {
 
 export function modifierPage(html, m) {
   return html
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(m.nom)} — espace parents</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(m.nom)}</title>`)
     .replace(/(<link rel="icon"[^>]*href=")[^"]*/, "$1/espace-icone.png")
     .replace(/(<link rel="apple-touch-icon"[^>]*href=")[^"]*/, "$1/espace-icone.png")
     .replace("</head>", `<meta name="apple-mobile-web-app-title" content="${esc(m.nom)}" />\n<style>#gs-splash{display:none!important}</style>\n</head>`);

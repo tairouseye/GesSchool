@@ -330,7 +330,7 @@ export default function Connexion() {
 
 // Page de connexion de l'espace d'une école (demande de Tut'Tank, 16/12/2026) :
 // fond blanc, logo de l'école, « Tut'Tank espace parents », les deux cases,
-// et « Développé par GesSchool » en bas. Pas d'inscription, pas de démo, pas
+// et « GesSchool, un produit de GesPro Digitals » en bas (WhatsApp, puis e-mail). Pas d'inscription, pas de démo, pas
 // de photo. Le lien « J'ai un code » reste : c'est lui qui active un compte.
 function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telephone, setTelephone, code, setCode,
   email, setEmail, mdp, setMdp, erreur, setErreur, enCours, soumettre }) {
@@ -405,12 +405,11 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
 
       <footer className="mx-auto mt-10 flex w-full max-w-sm flex-col items-center gap-1 text-center text-xs text-slate-600">
         <div className="flex items-center gap-2">
-          <span>Développé par</span>
           <img src="./gesschool-192.png" alt="" className="h-6 w-6 rounded-md" />
-          <span className="font-semibold text-slate-700">GesSchool</span>
+          <span><span className="font-semibold text-slate-700">GesSchool</span>, un produit de GesPro Digitals</span>
         </div>
-        <p>GesPro Digital · {GESPRO.contacts.email}</p>
         <p className="whitespace-nowrap">WhatsApp {GESPRO.contacts.telephone}</p>
+        <p>{GESPRO.contacts.email}</p>
         <p className="font-mono text-[11px] text-slate-600">v{__APP_VERSION__}</p>
       </footer>
     </div>

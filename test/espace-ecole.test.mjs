@@ -49,7 +49,7 @@ test("?espace= pour essayer sans DNS : valeur, retrait, valeur refusée", () => 
 test("manifeste : nom et icône de l'école, le reste de GesSchool conservé", () => {
   const man = modifierManifeste({ name: "GesSchool", start_url: ".", display: "standalone", icons: [] }, { nom: "Tut'Tank" });
   assert.equal(man.short_name, "Tut'Tank");
-  assert.equal(man.name, "Tut'Tank — espace parents");
+  assert.equal(man.name, "Tut'Tank");
   assert.equal(man.start_url, ".");
   assert.equal(man.display, "standalone");
   assert.ok(man.icons.every((i) => i.src === "/espace-icone.png" && i.sizes === "512x512"));
@@ -59,7 +59,7 @@ test("page d'entrée : titre et icônes de l'école, sans écran GesSchool, nom 
   const html = '<head><link rel="icon" type="image/png" href="./gesschool-192.png" />'
     + '<link rel="apple-touch-icon" href="./gesschool-180.png" /><title>GesSchool — Gestion scolaire</title></head>';
   const out = modifierPage(html, { nom: 'A&B "<École>"' });
-  assert.ok(out.includes("<title>A&amp;B &quot;&lt;École&gt;&quot; — espace parents</title>"));
+  assert.ok(out.includes("<title>A&amp;B &quot;&lt;École&gt;&quot;</title>"));
   assert.ok(!out.includes("gesschool-192.png") && !out.includes("gesschool-180.png"));
   assert.ok(out.includes("#gs-splash{display:none!important}"));
   assert.ok(!out.includes("<École>"));

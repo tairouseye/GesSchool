@@ -17,12 +17,17 @@ import { sousDomaineDeHote } from "@/lib/espaceEcole.js";
 // ⚠️ LIÉE AU DOMAINE gesschool.gesprosn.org (Relying Party ID réglé dans le
 // tableau de bord Supabase). Changer de domaine rendrait inutilisables tous
 // les appareils activés.
+//
+// EN ATTENTE (v3.0.0, 17/12/2026) : pour l'adresse des écoles
+// (tuttank.gesprosn.org), passer le Relying Party ID à « gesprosn.org » et
+// ajouter l'origine de chaque école dans Supabase, PUIS retirer
+// `ESPACE_SANS_BIOMETRIE` ci-dessous. D'ici là, le bouton est masqué sur
+// l'adresse d'une école (il y renverrait une erreur).
+const ESPACE_SANS_BIOMETRIE = true;
+const surEspaceEcole = () => ESPACE_SANS_BIOMETRIE && typeof window !== "undefined"
+  && !!sousDomaineDeHote(window.location.hostname);
 
 const CLE_INVITE = "gs_bio_invite"; // « non » (refusée) | « fait » (activée ici)
-
-//  Sur l'adresse d'une école (tuttank.gesprosn.org), le domaine n'est pas
-//  celui des passkeys : on ne propose pas la biométrie (mig. 246).
-const surEspaceEcole = () => typeof window !== "undefined" && !!sousDomaineDeHote(window.location.hostname);
 
 /** Le navigateur sait-il faire du WebAuthn ? (bouton de connexion) */
 export function biometrieSupportee() {

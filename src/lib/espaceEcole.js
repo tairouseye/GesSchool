@@ -10,8 +10,8 @@ import { supabase } from "@/lib/supabase.js";
 // ajouter `?espace=tuttank` à l'adresse, avant le « # ». Le choix tient
 // pour l'onglet ; `?espace=` (vide) le retire.
 //
-// ⚠️ La biométrie (passkeys) est liée à gesschool.gesprosn.org
-// (biometrie.js) : elle n'est pas proposée dans l'espace d'une école.
+// ⚠️ La biométrie (passkeys) est liée à gesschool.gesprosn.org : masquée sur
+// l'adresse d'une école en attendant le domaine commun (biometrie.js).
 
 export const DOMAINE = "gesprosn.org";
 const RESERVES = new Set(["gesschool", "www", "app", "api", "demo", "admin", "mail", "site"]);
@@ -82,7 +82,7 @@ function lien(rel, href) {
 /** Titre, icônes de l'onglet et de l'iPhone aux couleurs de l'école. */
 export function appliquerMarqueDocument(m) {
   if (!m || typeof document === "undefined") return;
-  document.title = `${m.nom} — espace parents`;
+  document.title = m.nom;
   //  Même adresse que le site (fonction Netlify) : l'icône reste servie par
   //  l'école elle-même, et l'iPhone la reprend à l'ajout à l'écran d'accueil.
   const icone = sousDomaineDeHote(window.location.hostname) ? "/espace-icone.png" : (m.icone_url || m.logo_url);
