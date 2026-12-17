@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase.js";
 import { messageErreur } from "@/lib/erreurs.js";
+import { sousDomaineDeHote } from "@/lib/espaceEcole.js";
 
 // GesSchool — se connecter avec l'empreinte ou le visage (passkeys).
 //
@@ -19,13 +20,18 @@ import { messageErreur } from "@/lib/erreurs.js";
 
 const CLE_INVITE = "gs_bio_invite"; // « non » (refusée) | « fait » (activée ici)
 
+//  Sur l'adresse d'une école (tuttank.gesprosn.org), le domaine n'est pas
+//  celui des passkeys : on ne propose pas la biométrie (mig. 246).
+const surEspaceEcole = () => typeof window !== "undefined" && !!sousDomaineDeHote(window.location.hostname);
+
 /** Le navigateur sait-il faire du WebAuthn ? (bouton de connexion) */
 export function biometrieSupportee() {
-  return typeof window !== "undefined" && !!window.PublicKeyCredential;
+  return typeof window !== "undefined" && !!window.PublicKeyCredential && !surEspaceEcole();
 }
 
 /** Ce téléphone a-t-il un capteur (empreinte, visage, code) ? (invitation) */
 export async function capteurDisponible() {
+  if (surEspaceEcole()) return false;
   try {
     return !!(await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.());
   } catch { return false; }

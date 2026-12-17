@@ -10,6 +10,7 @@ import * as api from "@/lib/superadmin.js";
 import { MODULES } from "@/lib/modules.js";
 import { useToast, useConfirm } from "@/composants/Feedback.jsx";
 import * as encartsApi from "@/lib/encarts.js";
+import * as espaceApi from "@/lib/espaceEcole.js";
 
 const TONS = {
   actif: "bg-emerald-500/10 text-emerald-700",
@@ -139,7 +140,7 @@ export default function SuperAdmin() {
                   <td className="px-5 py-3 text-right whitespace-nowrap">
                     <button onClick={() => entrer(e.id)} className="text-xs font-medium text-emerald-700 hover:text-emerald-800">entrer</button>
                     <span className="mx-1.5 text-navy-900/20">·</span>
-                    <button onClick={() => setEdit(e)} className="text-xs font-medium text-navy-700 hover:text-or-500">gérer</button>
+                    <button onClick={() => setEdit(e)} className="rounded-lg bg-navy-900 px-3 py-1.5 text-xs font-semibold text-creme hover:bg-navy-700">Gérer</button>
                   </td>
                 </tr>
               ))}
@@ -720,6 +721,85 @@ function Kpi({ label, valeur, ton }) {
   );
 }
 
+// Espace propre à l'école (mig. 246) : son adresse <x>.gesprosn.org, le nom
+// sous l'icône, et l'icône carrée fabriquée à partir du logo.
+function EspaceEcole({ ecoleId }) {
+  const toast = useToast();
+  const [f, setF] = useState(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  useEffect(() => {
+    let vivant = true;
+    setF(null);
+    espaceApi.espaceDeLEcole(ecoleId).then((d) => vivant && setF({
+      sous_domaine: d.sous_domaine || "", nom_espace: d.nom_espace || "", icone_url: d.icone_url || "",
+      logo_url: d.logo_url || "", nom: d.nom, sigle: d.sigle,
+    })).catch((e) => vivant && toast.erreur(e.message));
+    return () => { vivant = false; };
+  }, [ecoleId, toast]);
+
+  if (!f) return null;
+  const maj = (k, v) => setF((x) => ({ ...x, [k]: v }));
+
+  async function icone(source) {
+    if (!source) return;
+    setEnvoi(true);
+    try {
+      const blob = await espaceApi.fabriquerIcone(source);
+      maj("icone_url", await espaceApi.televerserIcone(ecoleId, blob));
+    } catch (e) { toast.erreur(e.message || "Icône impossible."); }
+    finally { setEnvoi(false); }
+  }
+
+  async function enregistrer() {
+    try {
+      await espaceApi.definirEspace(ecoleId, f);
+      toast.succes(f.sous_domaine ? `Espace enregistré : ${f.sous_domaine}.${espaceApi.DOMAINE}` : "Espace retiré.");
+    } catch (e) { toast.erreur(e.message || "Enregistrement impossible."); }
+  }
+
+  return (
+    <div className="border-t border-navy-900/10 pt-4">
+      <p className="mb-2 text-sm font-medium text-navy-900/70">Espace de l&apos;école (adresse propre)</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="mb-1.5 block text-xs text-navy-900/50">Adresse</span>
+          <div className="flex items-center rounded-lg border border-navy-900/15 bg-white focus-within:border-or-500">
+            <input value={f.sous_domaine} onChange={(e) => maj("sous_domaine", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+              placeholder="tuttank" className="w-full min-w-0 rounded-l-lg bg-transparent px-3 py-2.5 text-sm outline-none" />
+            <span className="shrink-0 pr-3 text-sm text-navy-900/45">.{espaceApi.DOMAINE}</span>
+          </div>
+        </label>
+        <Champ label="Nom affiché (sous l'icône)" value={f.nom_espace} onChange={(e) => maj("nom_espace", e.target.value)}
+          placeholder={f.sigle || f.nom} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {f.icone_url
+          ? <img src={f.icone_url} alt="Icône de l'appli" className="h-16 w-16 rounded-2xl border border-navy-900/10 shadow-sm" />
+          : <span className="grid h-16 w-16 place-items-center rounded-2xl border border-dashed border-navy-900/20 text-[11px] text-navy-900/40">icône</span>}
+        <div className="flex flex-col items-start gap-1 text-sm">
+          {f.logo_url && (
+            <button type="button" disabled={envoi} onClick={() => icone(f.logo_url)} className="font-medium text-navy-700 hover:text-or-600 disabled:opacity-50">
+              {envoi ? "Fabrication…" : "Fabriquer l'icône à partir du logo de l'école"}
+            </button>
+          )}
+          <label className="cursor-pointer text-navy-900/60 hover:text-or-600">
+            Ou choisir une autre image (carrée, 512 px ou plus)
+            <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => icone(e.target.files?.[0])} />
+          </label>
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-navy-900/45">
+        Ensuite : ajouter l&apos;adresse au site Netlify (Domain management) et une entrée CNAME dans Cloudflare
+        (« DNS only »). Pour essayer avant : gesschool.{espaceApi.DOMAINE}/?espace={f.sous_domaine || "adresse"}
+      </p>
+      <div className="mt-2 flex justify-end">
+        <Bouton variante="fantome" onClick={enregistrer} disabled={envoi}>Enregistrer l&apos;espace</Bouton>
+      </div>
+    </div>
+  );
+}
+
 function ModaleEcole({ ecole, plans, onFermer, onAbonnement, onModules, onDemonstration }) {
   const [planId, setPlanId] = useState("");
   const [statut, setStatut] = useState("actif");
@@ -787,6 +867,8 @@ function ModaleEcole({ ecole, plans, onFermer, onAbonnement, onModules, onDemons
             <Bouton variante="fantome" onClick={() => onDemonstration(demo)}>Enregistrer la nature</Bouton>
           </div>
         </div>
+
+        <EspaceEcole ecoleId={ecole.ecole_id} />
 
         {/* Modules (override fin) */}
         <div className="border-t border-navy-900/10 pt-4">

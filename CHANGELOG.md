@@ -5,6 +5,14 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.329.0] — Un espace par école (Tut'Tank en premier)
+Demande de Tut'Tank du 16/12/2026. Migration 246.
+- **Adresse propre** (mig. 246) : tuttank.gesprosn.org ouvre l'espace de Tut'Tank. Une seule appli pour toutes les écoles : l'école est reconnue par l'adresse (nom, logo, icône, couleurs lus en base, sans rien de privé).
+- **Page de connexion de l'école** : fond blanc, logo de l'école, « Tut'Tank espace parents », numéro et mot de passe, « Première connexion ? J'ai un code », et « Développé par GesSchool » avec les contacts et la version. Pas d'inscription, de démo ni de photo du mois. Lien discret pour le personnel (connexion par e-mail).
+- **Icône du téléphone = logo de l'école** : un relais Netlify donne au téléphone le nom et l'icône de l'école (manifeste Android, icône iPhone, titre de l'onglet), sans l'écran d'ouverture GesSchool.
+- **Console super-admin** : bouton **Gérer** bien visible ; nouvelle partie **Espace de l'école** (adresse, nom sous l'icône, icône fabriquée à partir du logo).
+- Hébergement : `netlify.toml` et relais `netlify/edge-functions/espace.js` ; essai sans DNS avec `?espace=tuttank`.
+
 ## [2.328.0] — Résumés du programme pour les parents
 Demande de Tut'Tank du 16/12/2026. Migration 245.
 - **Résumé pour les parents** (mig. 245) : dans l'onglet **Programme** de l'enfant, chaque domaine commence par un résumé en langage courant ; le programme officiel de l'IEF se déplie avec **Voir le détail officiel**. Sans résumé, rien ne change.

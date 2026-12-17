@@ -2,6 +2,15 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
+import { sousDomaineCourant, marqueEnCache, chargerMarqueEspace, appliquerMarqueDocument } from "@/lib/espaceEcole.js";
+
+// Espace d'une école (tuttank.gesprosn.org, mig. 246) : pas d'écran
+// d'ouverture GesSchool, titre et icônes de l'école.
+if (sousDomaineCourant()) {
+  document.getElementById("gs-splash")?.remove();
+  appliquerMarqueDocument(marqueEnCache());
+  chargerMarqueEspace().then(appliquerMarqueDocument);
+}
 
 // Filet de sécurité « cache PWA périmé » : après un déploiement, une version
 // en cache peut référencer un fichier de page (chunk) qui n'existe plus sur le

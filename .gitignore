@@ -26,3 +26,7 @@ docs/Images/
 # Les requêtes générées avec ces données sont nommées donnees_*.sql.
 TutTank/
 supabase/tests/donnees_*.sql
+
+# Écrit à la compilation Netlify (scripts/config-netlify.mjs)
+netlify/lib/config.js
+.netlify/

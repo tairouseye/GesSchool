@@ -42,6 +42,11 @@ export default [
     rules: { "no-unused-vars": ["warn", { args: "none" }] },
   },
   {
+    //  Relais Netlify (lot 2, mig. 246) : fetch, Response, Headers, URL.
+    files: ["netlify/**/*.js"],
+    languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: { ...globals.serviceworker } },
+  },
+  {
     files: ["public/**/*.js"],
     languageOptions: { globals: { ...globals.serviceworker } },
   },

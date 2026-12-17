@@ -1,0 +1,31 @@
+# GesSchool — hébergement Netlify (lot 2, mig. 246) : une seule appli pour
+# gesschool.gesprosn.org ET les adresses des écoles (tuttank.gesprosn.org…).
+# Chaque adresse est ajoutée au site dans « Domain management », avec une
+# entrée CNAME dans Cloudflare en « DNS only ».
+[build]
+  # Les tests et ESLint avant la mise en ligne, comme sur GitHub.
+  command = "npm test && npm run lint && node scripts/config-netlify.mjs && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Noms hachés : cache long.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Le service worker doit toujours être relu : c'est lui qui annonce les mises à jour.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Anti-iframe : impossible dans la balise <meta> de vite.config.js.
+    Content-Security-Policy = "frame-ancestors 'none'"

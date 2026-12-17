@@ -13,6 +13,8 @@ import { messageErreur } from "@/lib/erreurs.js";
 import { biometrieSupportee, connecterBiometrie, messageBiometrie } from "@/lib/biometrie.js";
 import { entrerEnDemo } from "@/lib/demo.js";
 import { connexionTelephone, activerTelephone, connexionParentMemorisee } from "@/lib/connexionTelephone.js";
+import { sousDomaineCourant, marqueEnCache, chargerMarqueEspace } from "@/lib/espaceEcole.js";
+import { nuancesPrimaire } from "@/lib/theme.js";
 
 // Page Connexion / Inscription (onglets).
 export default function Connexion() {
@@ -25,7 +27,7 @@ export default function Connexion() {
   //  Parents : connexion par NUMÉRO (mig. 221). Proposée d'office sur
   //  téléphone — c'est là qu'arrive un parent qui a scanné le QR code — et
   //  sur un appareil où un parent s'est déjà connecté ainsi.
-  const [voie, setVoie] = useState(() => (connexionParentMemorisee()
+  const [voie, setVoie] = useState(() => (connexionParentMemorisee() || sousDomaineCourant()
     || (typeof window !== "undefined" && window.matchMedia?.("(max-width: 640px)").matches) ? "telephone" : "email"));
   const [telephone, setTelephone] = useState("");
   const [avecCode, setAvecCode] = useState(false); // première connexion ou mot de passe oublié
@@ -41,6 +43,17 @@ export default function Connexion() {
   //  `onLoad`, et resterait alors invisible.
   const photoRef = useRef(null);
   useEffect(() => { if (photoRef.current?.complete && photoRef.current.naturalWidth) setFondPret(true); }, []);
+
+  //  Espace d'une école (tuttank.gesprosn.org, mig. 246) : page blanche à
+  //  son logo. `undefined` = en chargement, `null` = adresse inconnue
+  //  (on retombe alors sur la page GesSchool).
+  const [espace] = useState(() => sousDomaineCourant());
+  const [marque, setMarque] = useState(() => (espace ? marqueEnCache(espace) ?? undefined : null));
+  useEffect(() => {
+    let vivant = true;
+    if (espace) chargerMarqueEspace().then((m) => { if (vivant) setMarque(m || null); });
+    return () => { vivant = false; };
+  }, [espace]);
 
   // Empreinte ou visage (passkey) : pas d'e-mail à taper, le téléphone
   // retrouve le compte. Une annulation n'est pas une erreur à afficher.
@@ -97,6 +110,15 @@ export default function Connexion() {
     } finally {
       setEnCours(false);
     }
+  }
+
+  if (espace && marque !== null) {
+    return (
+      <ConnexionEspace marque={marque} voie={voie} setVoie={setVoie} avecCode={avecCode} setAvecCode={setAvecCode}
+        telephone={telephone} setTelephone={setTelephone} code={code} setCode={setCode}
+        email={email} setEmail={setEmail} mdp={mdp} setMdp={setMdp}
+        erreur={erreur} setErreur={setErreur} enCours={enCours} soumettre={soumettre} />
+    );
   }
 
   return (
@@ -303,6 +325,115 @@ export default function Connexion() {
       </div>
       </div>
     </div>
+  );
+}
+
+// Page de connexion de l'espace d'une école (demande de Tut'Tank, 16/12/2026) :
+// fond blanc, logo de l'école, « Tut'Tank espace parents », les deux cases,
+// et « Développé par GesSchool » en bas. Pas d'inscription, pas de démo, pas
+// de photo. Le lien « J'ai un code » reste : c'est lui qui active un compte.
+function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telephone, setTelephone, code, setCode,
+  email, setEmail, mdp, setMdp, erreur, setErreur, enCours, soumettre }) {
+  //  La couleur de l'école, foncée si besoin pour que le texte blanc du
+  //  bouton reste lisible (même règle que la charte, theme.js).
+  const couleur = `rgb(${nuancesPrimaire(marque?.couleur_primaire)[900].join(" ")})`;
+  const parTelephone = voie === "telephone";
+  return (
+    <div className="flex min-h-dscreen flex-col bg-white px-5 py-8 text-slate-800">
+      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
+        <div className="mb-8 flex flex-col items-center text-center">
+          {marque?.logo_url
+            ? <img src={marque.logo_url} alt={`Logo ${marque.nom}`} className="h-32 w-auto max-w-[70%] object-contain" />
+            : <div className="h-32" aria-hidden="true" />}
+          <h1 className="mt-5 text-3xl font-bold leading-tight" style={{ color: couleur }}>{marque?.nom || "\u00a0"}</h1>
+          <p className="mt-1 text-lg text-slate-600">espace parents</p>
+        </div>
+
+        <form onSubmit={soumettre} className="space-y-4">
+          {parTelephone ? (
+            <ChampEspace label="Mon numéro de téléphone" type="tel" inputMode="tel" required autoComplete="tel"
+              value={telephone} onChange={(e) => setTelephone(e.target.value)} placeholder="77 123 45 67" />
+          ) : (
+            <ChampEspace label="E-mail" type="email" required autoComplete="email"
+              value={email} onChange={(e) => setEmail(e.target.value)} placeholder="vous@ecole.sn" />
+          )}
+          {parTelephone && avecCode && (
+            <ChampEspace label="Code remis par l'école" required autoComplete="one-time-code"
+              value={code} onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="A1B2C3D4" style={{ letterSpacing: "0.2em" }} />
+          )}
+          <ChampEspace motDePasse label={parTelephone && avecCode ? "Choisissez un mot de passe (8 caractères ou plus)" : "Mot de passe"}
+            required minLength={parTelephone && avecCode ? 8 : 6}
+            autoComplete={parTelephone && avecCode ? "new-password" : "current-password"}
+            value={mdp} onChange={(e) => setMdp(e.target.value)} placeholder="••••••••" />
+
+          <Alerte ton="erreur">{erreur}</Alerte>
+
+          <button type="submit" disabled={enCours} style={{ backgroundColor: couleur }}
+            className="w-full rounded-xl py-3.5 text-base font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 disabled:opacity-60">
+            {enCours ? "Patientez…" : parTelephone && avecCode ? "Ouvrir mon espace" : "Se connecter"}
+          </button>
+        </form>
+
+        <div className="mt-5 space-y-3 text-center text-sm">
+          {parTelephone ? (
+            <>
+              <button type="button" onClick={() => { setAvecCode((a) => !a); setErreur(""); }}
+                className="font-medium underline-offset-2 hover:underline" style={{ color: couleur }}>
+                {avecCode ? "J'ai déjà mon mot de passe" : "Première connexion ? J'ai un code"}
+              </button>
+              {avecCode && <p className="text-xs text-slate-600">Pas de code ? Demandez-le au secrétariat de l&apos;école.</p>}
+            </>
+          ) : (
+            <Link to="/mot-de-passe-oublie" className="font-medium hover:underline" style={{ color: couleur }}>Mot de passe oublié ?</Link>
+          )}
+          <div>
+            <button type="button" onClick={() => { setVoie(parTelephone ? "email" : "telephone"); setErreur(""); }}
+              className="text-xs text-slate-600 hover:text-slate-600">
+              {parTelephone ? "Personnel de l'école : connexion par e-mail" : "Parents : connexion par numéro"}
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <footer className="mx-auto mt-10 flex w-full max-w-sm flex-col items-center gap-1 text-center text-xs text-slate-600">
+        <div className="flex items-center gap-2">
+          <span>Développé par</span>
+          <img src="./gesschool-192.png" alt="" className="h-6 w-6 rounded-md" />
+          <span className="font-semibold text-slate-700">GesSchool</span>
+        </div>
+        <p>GesPro Digital · {GESPRO.contacts.email}</p>
+        <p className="whitespace-nowrap">WhatsApp {GESPRO.contacts.telephone}</p>
+        <p className="font-mono text-[11px] text-slate-600">v{__APP_VERSION__}</p>
+      </footer>
+    </div>
+  );
+}
+
+function ChampEspace({ label, motDePasse = false, type, ...props }) {
+  const [voir, setVoir] = useState(false);
+  return (
+    <label className="block">
+      <span className="mb-1 block text-sm font-medium text-slate-600">{label}</span>
+      <div className="relative">
+        <input type={motDePasse ? (voir ? "text" : "password") : type}
+          className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 outline-none transition placeholder:text-navy-900/40 focus:border-slate-500 focus:ring-2 focus:ring-slate-200 ${motDePasse ? "pr-12" : ""}`}
+          {...props} />
+        {motDePasse && (
+          <button type="button" onClick={() => setVoir((v) => !v)}
+            aria-label={voir ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+            className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-slate-600 hover:text-slate-800">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              {voir ? (
+                <><path d="M3 3l18 18" /><path d="M10.6 10.6a3 3 0 004.2 4.2" /><path d="M9.9 5.1A9.5 9.5 0 0112 5c6.5 0 10 7 10 7a17.2 17.2 0 01-3.3 4.1M6.6 6.6A17.3 17.3 0 002 12s3.5 7 10 7a9.6 9.6 0 004.1-.9" /></>
+              ) : (
+                <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></>
+              )}
+            </svg>
+          </button>
+        )}
+      </div>
+    </label>
   );
 }
 
