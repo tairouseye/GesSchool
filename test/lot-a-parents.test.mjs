@@ -8,7 +8,7 @@ const lire = (f) => readFileSync(f, "utf8");
 
 test("bandeau des notifications : sur l'accueil seulement", () => {
   const L = lire("src/pages/ParentLayout.jsx");
-  assert.match(L, /=== "\/parent" && <div className="empty:hidden lg:hidden"><InvitePush \/><\/div>/);
+  assert.match(L, /=== "\/parent" && <div className="empty:hidden lg:hidden"><InvitePush compact \/><\/div>/);
 });
 
 test("WhatsApp une seule fois sur l'accueil (plus de grande carte d'invitation)", () => {

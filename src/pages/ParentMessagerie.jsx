@@ -149,7 +149,7 @@ export default function ParentMessagerie() {
                     m.expediteur === "parent" ? "bg-navy-900 text-creme" : "bg-creme text-navy-900"
                   }`}>
                     <p className="whitespace-pre-wrap">{m.contenu}</p>
-                    <p className={`mt-1 text-[10px] ${m.expediteur === "parent" ? "text-creme/50" : "text-navy-900/40"}`}>{fmt(m.created_at)}</p>
+                    <p className={`mt-1 text-[13px] ${m.expediteur === "parent" ? "text-creme/50" : "text-navy-900/40"}`}>{fmt(m.created_at)}</p>
                   </div>
                 </div>
               ))

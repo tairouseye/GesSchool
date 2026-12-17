@@ -16,7 +16,10 @@ function snoozeActif() {
   } catch { return false; }
 }
 
-export default function InvitePush() {
+//  `compact` (espace parents, lot B du 17/12/2026) : une seule ligne, avec
+//  une croix au lieu de « Plus tard » — l'ancien bandeau prenait un cinquième
+//  de l'écran d'accueil.
+export default function InvitePush({ compact = false }) {
   const [etat, setEtat] = useState(null);
   const [cache, setCache] = useState(snoozeActif());
   const [occupe, setOccupe] = useState(false);
@@ -48,6 +51,29 @@ export default function InvitePush() {
   const besoinInstalliOS = iOS && !installee && !supporte;
 
   if (!supporte && !besoinInstalliOS) return null; // appareil sans push, sans solution → silence
+
+  if (compact) {
+    return (
+      <div className="flex items-center gap-2.5 rounded-2xl border border-or-500/30 bg-or-500/10 py-2 pl-3.5 pr-1.5">
+        <span aria-hidden="true" className="text-lg leading-none">{besoinInstalliOS ? "📲" : "🔔"}</span>
+        <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-navy-900">
+          {besoinInstalliOS
+            ? <>Pour les alertes : <b>Partager</b> puis « Sur l&apos;écran d&apos;accueil »</>
+            : "Être prévenu des notes et paiements"}
+        </p>
+        {!besoinInstalliOS && (
+          <button onClick={activer} disabled={occupe}
+            className="min-h-10 shrink-0 rounded-lg bg-navy-900 px-3.5 text-sm font-semibold text-creme disabled:opacity-60">
+            {occupe ? "…" : "Activer"}
+          </button>
+        )}
+        <button onClick={plusTard} aria-label="Plus tard" title="Plus tard"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl leading-none text-navy-900/60 hover:text-navy-900">
+          ×
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-start gap-3 rounded-2xl border border-or-500/30 bg-or-500/10 px-4 py-3">

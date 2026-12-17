@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot B parents — maquette</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --or:#c9a227; --or-doux:#fbf6e6;
+    --bg:#eef0f4; --panel:#ffffff; --ink:#1b2433; --muted:#5d6879; --line:#e4e7ee; --doux:#f6f7fb;
+    --rouge:#be123c; --rouge-bg:#ffe4e6; --vert:#047857; --vert-bg:#d1fae5; --ciel:#e0f2fe; --ciel-ink:#075985;
+    --barre:#ef4444; --ok:#16a34a;
+    --shadow:0 1px 2px rgba(16,28,54,.05), 0 10px 26px rgba(16,28,54,.08);
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){ --bg:#0b1220; --panel:#111a2b; --ink:#e9edf4; --muted:#9aa6ba; --line:#22304a; --doux:#162238; --or-doux:#2a2412; --ciel:#0c2a3d; --ciel-ink:#bae6fd; --vert-bg:#0f2a22; --vert:#6ee7b7; --rouge-bg:#3b1220; --rouge:#fda4af; --navy:#e9edf4;}
+  }
+  :root[data-theme="dark"]{ --bg:#0b1220; --panel:#111a2b; --ink:#e9edf4; --muted:#9aa6ba; --line:#22304a; --doux:#162238; --or-doux:#2a2412; --ciel:#0c2a3d; --ciel-ink:#bae6fd; --vert-bg:#0f2a22; --vert:#6ee7b7; --rouge-bg:#3b1220; --rouge:#fda4af; --navy:#e9edf4;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 72px}
+  .eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:700;color:var(--or)}
+  h1{font-size:clamp(22px,4vw,30px);margin:4px 0 6px;letter-spacing:-.02em}
+  .lead{color:var(--muted);font-size:15px;max-width:72ch;margin:0}
+  section.etape{margin-top:40px}
+  section.etape > h2{font-size:19px;margin:0 0 4px}
+  section.etape > p{color:var(--muted);font-size:14px;margin:0;max-width:80ch}
+  .paire{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 24px;margin-top:18px;align-items:start}
+  .etiquette{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .avant .etiquette{background:var(--rouge-bg);color:var(--rouge)}
+  .apres .etiquette{background:var(--vert-bg);color:var(--vert)}
+  ul.notes{margin:12px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+  ul.notes li{margin:3px 0}
+  ul.notes b{color:var(--ink)}
+
+  .tel{background:var(--panel);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);overflow:hidden;max-width:360px;margin:0 auto;display:flex;flex-direction:column}
+  .tete{padding:13px 16px;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+  .plume{width:26px;height:26px;border-radius:8px;background:var(--or-doux);display:grid;place-items:center;color:var(--or);font-size:15px}
+  .corps{padding:14px;display:grid;gap:11px;align-content:start}
+  .carte{border:1px solid var(--line);border-radius:16px;padding:13px;background:var(--panel)}
+  .barre-bas{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);font-size:11px;text-align:center;color:var(--muted);padding:8px 0 10px}
+  .barre-bas .actif{color:var(--ink);font-weight:700}
+  .barre-bas i{display:block;font-style:normal;font-size:17px;line-height:1.2}
+
+  /* marques du « avant » : ce qui part */
+  .part{position:relative;outline:2px dashed var(--barre);outline-offset:2px;border-radius:14px;opacity:.75}
+  .part::after{content:attr(data-motif);position:absolute;right:6px;top:-11px;background:var(--barre);color:#fff;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .neuf{outline:2px solid var(--ok);outline-offset:2px;border-radius:14px}
+
+  /* éléments */
+  .bandeau{background:#fbf3dc;border:1px solid #ecd9a0;border-radius:14px;padding:11px;font-size:12.5px;color:#3b3220}
+  .bandeau .bt{display:inline-block;background:#0b1f3a;color:#fff;border-radius:8px;padding:4px 9px;font-weight:700;margin-top:6px;font-size:12px}
+  .bandeau-ligne{display:flex;align-items:center;gap:8px;background:#fbf3dc;border:1px solid #ecd9a0;border-radius:14px;padding:9px 11px;font-size:14px;color:#3b3220}
+  .bandeau-ligne b{flex:1}
+  .bandeau-ligne .bt{background:#0b1f3a;color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;font-size:13px}
+  .bandeau-ligne .x{color:#7a6a3d;font-size:16px;padding:0 2px}
+  .bonjour{font-size:21px;font-weight:800;margin:2px 0 0}
+  .soustitre{font-size:12.5px;color:var(--muted);margin:0}
+  .puces{display:flex;gap:8px}
+  .puce{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+  .puce.on{background:#0b1f3a;color:#fff;border-color:#0b1f3a}
+  .enfant{display:flex;gap:11px;align-items:center}
+  .avatar{width:44px;height:44px;border-radius:12px;background:#0369a1;color:#fff;display:grid;place-items:center;font-weight:800}
+  .enfant .nom{font-weight:800;font-size:16px}
+  .enfant .cl{font-size:13px;color:var(--muted)}
+  .pastille{display:inline-block;background:var(--rouge-bg);color:var(--rouge);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-top:3px}
+  .enfant .fl{margin-left:auto;color:var(--muted);font-size:20px}
+  .voir{display:block;margin-top:10px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:700;font-size:15px}
+  .onglets{display:flex;gap:6px;border:1px solid var(--line);border-radius:14px;padding:5px;font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap}
+  .onglets span{padding:7px 10px;border-radius:10px}
+  .onglets .on{background:#0b1f3a;color:#fff}
+  .titre-bloc{font-weight:800;font-size:16px;margin:4px 0 -2px}
+  .prio{border:1px solid var(--line);border-left:4px solid var(--or);border-radius:14px;padding:11px 12px;display:flex;justify-content:space-between;align-items:center}
+  .prio .m{font-size:20px;font-weight:800}
+  .prio small{display:block;color:var(--muted);font-size:12px}
+  .prio .bt{background:#0b1f3a;color:#fff;border-radius:11px;padding:10px 15px;font-weight:700;font-size:14px}
+  .gestes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .geste{border-radius:15px;padding:12px;font-size:14px;font-weight:700;position:relative}
+  .geste small{display:block;font-weight:500;font-size:12px;opacity:.8;margin-top:2px}
+  .g-msg{background:var(--ciel);color:var(--ciel-ink)}
+  .g-wa{background:var(--vert-bg);color:var(--vert)}
+  .nouveau{position:absolute;right:8px;top:8px;background:#047857;color:#fff;font-size:11px;padding:1px 7px;border-radius:999px}
+  .ligne-note{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .ligne-note:last-child{border:0}
+
+  /* fiche enfant */
+  .ban-enfant{background:#0369a1;color:#fff;border-radius:16px;padding:14px;display:flex;gap:11px;align-items:center}
+  .ban-enfant .avatar{background:rgba(255,255,255,.2)}
+  .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tuile{border:1px solid var(--line);border-radius:15px;padding:11px;position:relative}
+  .tuile .ic{font-size:18px}
+  .tuile .lib{display:block;font-weight:800;margin-top:4px}
+  .tuile .etat{display:block;margin-top:2px}
+  .petit .lib{font-size:13.5px}
+  .petit .etat{font-size:11.5px}
+  .petit .nb{font-size:10.5px}
+  .grand .lib{font-size:16px}
+  .grand .etat{font-size:14px}
+  .grand .nb{font-size:13px}
+  .nb{position:absolute;right:8px;top:8px;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 7px;font-weight:700}
+  .rouge{color:var(--rouge)} .orange{color:#b45309} .gris{color:var(--muted)}
+  .autres{display:flex;flex-wrap:wrap;gap:7px}
+  .autres span{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:600}
+  .petit-autres span{font-size:13px} .grand-autres span{font-size:15px}
+  .mesure{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .mesure div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted)}
+  .mesure b{display:block;color:var(--ink);font-size:18px}
+
+  .data{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+  .data .carte h3{margin:0 0 6px;font-size:15px}
+  .barre-data{height:14px;border-radius:7px;background:var(--doux);overflow:hidden;display:flex;margin:8px 0 4px}
+  .barre-data span{display:block;height:100%}
+  .d-parent{background:#0369a1} .d-ecole{background:#f59e0b}
+  .petitnote{font-size:13px;color:var(--muted)}
+  .resume{margin-top:44px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .resume h2{margin:0 0 8px;font-size:18px}
+  .resume ol{margin:0;padding-left:20px;font-size:14.5px}
+  .resume li{margin:5px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">GesSchool · espace parents · lot B</div>
+  <h1>Maquette du lot B : plus simple, plus lisible, plus léger</h1>
+  <p class="lead">Suite de l'audit du 17/12/2026. Trois changements, montrés « avant / après » sur un téléphone.
+    En rouge pointillé : ce qui part. En vert : ce qui arrive. Rien n'est encore développé.</p>
+
+  <!-- ===================== 1. ACCUEIL ===================== -->
+  <section class="etape">
+    <h2>1. Un accueil plus simple : un seul chemin vers l'enfant</h2>
+    <p>Aujourd'hui, 4 façons d'aller vers l'enfant : les boutons Awa / Moussa, la carte de l'enfant, la rangée
+      d'onglets (Accueil, Paiements, Notes, Emploi du temps…) et « Mon enfant » en bas. Après : on choisit l'enfant
+      avec ses boutons, on ouvre sa fiche avec la carte. La barre du bas ne change pas.</p>
+    <div class="paire">
+      <div class="avant">
+        <span class="etiquette">Avant (v3.0.4)</span>
+        <div class="tel">
+          <div class="tete"><span class="plume">✒</span>École de démonstration</div>
+          <div class="corps">
+            <div class="bandeau part" data-motif="trop haut"><b>🔔 Activez les notifications</b> pour ne rien manquer (rappels de paiement, notes, annonces).<br><span class="bt">Activer</span> &nbsp; Plus tard</div>
+            <div><p class="bonjour">Bonjour, Aminata</p><p class="soustitre part" data-motif="inutile">Les informations importantes, en un coup d'œil.</p></div>
+            <div class="puces"><span class="puce on">Awa</span><span class="puce">Moussa</span></div>
+            <div class="carte enfant"><span class="avatar">AD</span><div><div class="nom">Awa DIOP</div><div class="cl">CM1 A · École de démonstration</div><span class="pastille">1 mois à payer</span></div><span class="fl">›</span></div>
+            <div class="part" data-motif="en double"><div class="onglets"><span class="on">Accueil</span><span>Paiements</span><span>Notes</span><span>Emploi du te…</span></div></div>
+            <div class="titre-bloc">À faire en priorité</div>
+            <div class="prio"><div><small>Awa</small><span class="m">35 000</span> <small>1 mois à payer</small></div><span class="bt">Payer</span></div>
+            <div class="gestes"><div class="geste g-msg">Écrire à l'école<small>Direction, enseignants</small></div><div class="geste g-wa"><span class="nouveau">Nouveau</span>WhatsApp<small>Que voulez-vous recevoir ?</small></div></div>
+            <div class="carte"><b>Aujourd'hui · jeudi</b><div class="petitnote">Les cours sont terminés pour aujourd'hui.</div></div>
+          </div>
+          <div class="barre-bas"><span class="actif"><i>⌂</i>Accueil</span><span><i>☺</i>Mon enfant</span><span><i>✉</i>Messages</span><span><i>🔔</i>Alertes</span><span><i>≡</i>Plus</span></div>
+        </div>
+      </div>
+      <div class="apres">
+        <span class="etiquette">Après (lot B)</span>
+        <div class="tel">
+          <div class="tete"><span class="plume">✒</span>École de démonstration</div>
+          <div class="corps">
+            <div class="bandeau-ligne neuf">🔔 <b>Être prévenu des notes et paiements</b><span class="bt">Activer</span><span class="x">✕</span></div>
+            <p class="bonjour">Bonjour, Aminata</p>
+            <div class="puces"><span class="puce on">Awa</span><span class="puce">Moussa</span></div>
+            <div class="carte neuf"><div class="enfant"><span class="avatar">AD</span><div><div class="nom">Awa DIOP</div><div class="cl">CM1 A</div><span class="pastille">1 mois à payer</span></div></div><span class="voir">Ouvrir la fiche d'Awa ›</span></div>
+            <div class="titre-bloc">À faire en priorité</div>
+            <div class="prio"><div><small>Awa</small><span class="m">35 000</span> <small>1 mois à payer</small></div><span class="bt">Payer</span></div>
+            <div class="gestes"><div class="geste g-msg">Écrire à l'école<small>Direction, enseignants</small></div><div class="geste g-wa"><span class="nouveau">Nouveau</span>WhatsApp<small>Que voulez-vous recevoir ?</small></div></div>
+            <div class="carte"><b>Aujourd'hui · jeudi</b><div class="petitnote">Les cours sont terminés pour aujourd'hui.</div></div>
+          </div>
+          <div class="barre-bas"><span class="actif"><i>⌂</i>Accueil</span><span><i>☺</i>Mon enfant</span><span><i>✉</i>Messages</span><span><i>🔔</i>Alertes</span><span><i>≡</i>Plus</span></div>
+        </div>
+      </div>
+    </div>
+    <ul class="notes">
+      <li><b>Bandeau des notifications sur une ligne</b>, avec ✕ pour le fermer : 3 fois moins haut.</li>
+      <li><b>Phrase « Les informations importantes… » retirée</b> : elle ne dit rien au parent.</li>
+      <li><b>Rangée d'onglets retirée</b> : elle répétait les tuiles de la fiche. La carte de l'enfant devient un vrai bouton : « Ouvrir la fiche d'Awa ».</li>
+      <li>Le nom de l'école ne se répète plus sous la classe : il est déjà en haut.</li>
+      <li>Résultat : « À faire en priorité » remonte d'environ un tiers d'écran, sans défiler.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== 2. TEXTES ===================== -->
+  <section class="etape">
+    <h2>2. Des textes plus grands sur la fiche de l'enfant</h2>
+    <p>Aujourd'hui, 79 textes de la fiche sont en 12 px, quelques-uns en 10 et 11 px (pastilles, dates). C'est difficile à
+      lire pour beaucoup de parents. Après : <b>14 px minimum</b> pour tout ce qui se lit, 16 px pour les titres des tuiles.</p>
+    <div class="paire">
+      <div class="avant">
+        <span class="etiquette">Avant</span>
+        <div class="tel">
+          <div class="corps">
+            <div class="ban-enfant"><span class="avatar">AD</span><div><b style="font-size:17px">Awa DIOP</b><div style="font-size:13px">CM1 A</div></div></div>
+            <div class="tuiles petit">
+              <div class="tuile"><span class="ic">💳</span><span class="lib">Paiements</span><span class="etat rouge">1 mois à payer</span></div>
+              <div class="tuile"><span class="nb">2</span><span class="ic">📄</span><span class="lib">Notes et bulletins</span><span class="etat orange">1 nouvelle note</span></div>
+              <div class="tuile"><span class="ic">📅</span><span class="lib">Emploi du temps</span><span class="etat gris">Aujourd'hui : 8 h – 16 h 30</span></div>
+              <div class="tuile"><span class="nb">1</span><span class="ic">✔</span><span class="lib">Absences et retards</span><span class="etat orange">1 à justifier</span></div>
+              <div class="tuile"><span class="ic">📒</span><span class="lib">Cahier de textes</span><span class="etat orange">2 devoirs pour demain</span></div>
+              <div class="tuile"><span class="ic">📘</span><span class="lib">Programme du mois</span></div>
+            </div>
+            <div class="autres petit-autres"><span>Documents</span><span>Fournitures</span><span>Mot de passe</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="apres">
+        <span class="etiquette">Après</span>
+        <div class="tel">
+          <div class="corps">
+            <div class="ban-enfant"><span class="avatar">AD</span><div><b style="font-size:18px">Awa DIOP</b><div style="font-size:15px">CM1 A</div></div></div>
+            <div class="tuiles grand">
+              <div class="tuile"><span class="ic">💳</span><span class="lib">Paiements</span><span class="etat rouge">1 mois à payer</span></div>
+              <div class="tuile"><span class="nb">2</span><span class="ic">📄</span><span class="lib">Notes et bulletins</span><span class="etat orange">1 nouvelle note</span></div>
+              <div class="tuile"><span class="ic">📅</span><span class="lib">Emploi du temps</span><span class="etat gris">Aujourd'hui : 8 h – 16 h 30</span></div>
+              <div class="tuile"><span class="nb">1</span><span class="ic">✔</span><span class="lib">Absences et retards</span><span class="etat orange">1 à justifier</span></div>
+              <div class="tuile"><span class="ic">📒</span><span class="lib">Cahier de textes</span><span class="etat orange">2 devoirs pour demain</span></div>
+              <div class="tuile"><span class="ic">📘</span><span class="lib">Programme du mois</span></div>
+            </div>
+            <div class="autres grand-autres"><span>Documents</span><span>Fournitures</span><span>Mot de passe</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mesure">
+      <div>Titres des tuiles<b>13,5 → 16 px</b></div>
+      <div>Ligne d'état<b>12 → 14 px</b></div>
+      <div>Pastilles, dates<b>10-11 → 13 px</b></div>
+      <div>Paiements, Notes, Programme…<b>12 → 14 px</b></div>
+    </div>
+    <ul class="notes">
+      <li>Même règle dans toutes les rubriques de l'enfant (Paiements, Notes, Absences, Cahier, Programme) et sur l'accueil.</li>
+      <li>Une épreuve automatique refusera ensuite tout texte de moins de 14 px dans l'espace parents, comme celle qui garde déjà les contrastes.</li>
+      <li>La fiche devient un peu plus longue : les tuiles restent deux par ligne, sans retour à la ligne coupé.</li>
+    </ul>
+  </section>
+
+  <!-- ===================== 3. DATA ===================== -->
+  <section class="etape">
+    <h2>3. Moins de data à l'installation</h2>
+    <p>Invisible à l'écran, mais compte sur un forfait mobile. Aujourd'hui, chaque parent télécharge toute l'appli, y compris
+      les écrans réservés à l'école.</p>
+    <div class="data">
+      <div class="carte">
+        <h3>Avant : 3 Mo</h3>
+        <div class="barre-data"><span class="d-parent" style="width:73%"></span><span class="d-ecole" style="width:27%"></span></div>
+        <div class="petitnote">Dont ~0,8 Mo qui ne servent qu'à l'école : Excel (488 Ko), RH (125 Ko), mode d'emploi (174 Ko).</div>
+      </div>
+      <div class="carte">
+        <h3>Après : ~2,2 Mo</h3>
+        <div class="barre-data"><span class="d-parent" style="width:73%"></span></div>
+        <div class="petitnote">Les écrans de l'école se téléchargent seulement quand le personnel les ouvre. Rien ne change pour lui.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="resume">
+    <h2>Ce que la v3.1.0 contiendra</h2>
+    <ol>
+      <li>Accueil : bandeau d'une ligne, phrase d'introduction et rangée d'onglets retirées, carte de l'enfant avec « Ouvrir la fiche ».</li>
+      <li>Textes à 14 px minimum dans tout l'espace parents, 16 px pour les titres de tuiles, avec une épreuve de garde.</li>
+      <li>Environ 0,8 Mo de moins au premier téléchargement.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

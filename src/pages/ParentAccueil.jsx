@@ -110,10 +110,7 @@ export default function ParentAccueil() {
         </EtatVide>
       ) : (
         <>
-          <div>
-            <h1 className="font-display text-2xl font-bold text-navy-900">Bonjour{profil?.prenom ? `, ${profil.prenom}` : ""}</h1>
-            <p className="mt-0.5 text-sm text-navy-900/60">Les informations importantes, en un coup d&apos;œil.</p>
-          </div>
+          <h1 className="font-display text-2xl font-bold text-navy-900">Bonjour{profil?.prenom ? `, ${profil.prenom}` : ""}</h1>
 
           <section aria-label={enfants.length > 1 ? "Mes enfants" : "Mon enfant"} className="space-y-2.5" data-tour="enfants">
             {enfants.length > 1 && (
@@ -126,10 +123,11 @@ export default function ParentAccueil() {
                 ))}
               </div>
             )}
-            <CarteEnfant enfant={enfant} detail={detail} />
+            <CarteEnfant enfant={enfant} detail={detail} avecEcole={new Set(enfants.map((x) => x.ecole)).size > 1} />
           </section>
 
-          <OngletsEnfant enfant={enfant} />
+          {/*  Lot B (17/12/2026) : plus de rangée d'onglets ici — elle répétait les
+               tuiles de la fiche. Un seul chemin : la carte de l'enfant. */}
 
           {/*  CE QUI DEMANDE UN GESTE, D'ABORD. Rien à faire : le bloc n'existe
                pas, l'accueil reste celui d'un parent tranquille. */}
@@ -159,10 +157,10 @@ export default function ParentAccueil() {
               <Link to={`/parent/enfant/${enfantAnnonce?.eleve_id || enfants[0].eleve_id}/annonces`}
                 onClick={() => enfantAnnonce && ecrire(enfantAnnonce.eleve_id)}
                 className="block rounded-2xl bg-amber-50 p-4 text-navy-900 transition active:scale-[.98]">
-                <span className="block text-xs font-semibold text-amber-800">{dateAnnonce(annonce.publie_le)}</span>
+                <span className="block text-sm font-semibold text-amber-800">{dateAnnonce(annonce.publie_le)}</span>
                 <span className="mt-0.5 block font-semibold">{annonce.titre}</span>
                 {annonce.contenu && <span className="mt-1 line-clamp-3 block text-sm text-navy-900/75">{annonce.contenu}</span>}
-                <span className="mt-2 block text-xs font-semibold text-navy-700">Toutes les annonces →</span>
+                <span className="mt-2 block text-sm font-semibold text-navy-700">Toutes les annonces →</span>
               </Link>
             </section>
           )}
@@ -200,8 +198,8 @@ function CartePriorite({ enfant: e, montant, texte, declaree, compact }) {
       <Carte className="flex items-center gap-3 border-l-4 border-l-or-500 p-3">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-navy-900/70">{e.prenom}</span>
-          <span className="block font-display text-xl font-bold text-navy-900">{fmt(montant)} <span className="text-xs font-semibold">{e.devise || "XOF"}</span></span>
-          <span className="block text-xs text-navy-900/70">{declaree ? attente : texte}</span>
+          <span className="block font-display text-xl font-bold text-navy-900">{fmt(montant)} <span className="text-sm font-semibold">{e.devise || "XOF"}</span></span>
+          <span className="block text-sm text-navy-900/70">{declaree ? attente : texte}</span>
         </span>
         <Link {...lien} className={`flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-semibold ${tonLien}`}>
           {declaree ? "Voir" : "Payer"}
@@ -219,21 +217,6 @@ function CartePriorite({ enfant: e, montant, texte, declaree, compact }) {
         {declaree ? "Voir les paiements" : "Voir les options de paiement"}
       </Link>
     </Carte>
-  );
-}
-
-//  Les rubriques les plus ouvertes, à un toucher. Les autres sont sur la fiche
-//  de l'enfant.
-const ONGLETS = [["Paiements", "paiements"], ["Notes", "notes"], ["Emploi du temps", "emploi"]];
-function OngletsEnfant({ enfant: e }) {
-  const classe = "flex min-h-11 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold";
-  return (
-    <nav aria-label={`Rubriques de ${e.prenom}`} className="flex gap-1 overflow-x-auto rounded-2xl border border-navy-900/10 bg-white p-1">
-      <span aria-current="page" className={`${classe} bg-navy-900 text-creme`}>Accueil</span>
-      {ONGLETS.map(([label, cle]) => (
-        <Link key={cle} to={`/parent/enfant/${e.eleve_id}/${cle}`} onClick={() => ecrire(e.eleve_id)} className={`${classe} text-navy-900/80`}>{label}</Link>
-      ))}
-    </nav>
   );
 }
 
@@ -306,13 +289,13 @@ function CarteCantine({ enfant: e }) {
 function Geste({ to, href, fond, trait, titre, sous, icone, pastille }) {
   const contenu = (
     <>
-      {pastille && <span className="absolute right-2.5 top-2.5 rounded-full bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">{pastille}</span>}
+      {pastille && <span className="absolute right-2.5 top-2.5 rounded-full bg-emerald-700 px-2 py-0.5 text-sm font-bold text-white">{pastille}</span>}
       <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-white">
         <svg viewBox="0 0 24 24" className={`h-6 w-6 fill-none ${trait}`} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icone}</svg>
       </span>
       <span>
-        <span className="block text-sm font-bold">{titre}</span>
-        <span className="block text-xs text-navy-900/60">{sous}</span>
+        <span className="block text-base font-bold">{titre}</span>
+        <span className="block text-sm text-navy-900/60">{sous}</span>
       </span>
     </>
   );
@@ -323,29 +306,37 @@ function Geste({ to, href, fond, trait, titre, sous, icone, pastille }) {
 }
 
 //  L'enfant affiché : qui il est, sa classe, et si les paiements sont à jour.
-//  Toute la carte se touche et ouvre sa fiche, avec toutes ses rubriques.
-function CarteEnfant({ enfant: e, detail }) {
+//  Toute la carte se touche et ouvre sa fiche, avec toutes ses rubriques ;
+//  depuis le lot B (17/12/2026), elle le DIT par un bouton « Ouvrir la fiche »
+//  — c'est le seul chemin de l'accueil vers l'enfant. Le nom de l'école n'est
+//  rappelé que si les enfants sont dans des écoles différentes.
+function CarteEnfant({ enfant: e, detail, avecEcole }) {
   const { fonce } = couleurEnfant(e.eleve_id);
   const pastille = detail ? pastillePaiement(detail.echeancier, detail.factures) : null;
   const initiales = `${(e.prenom?.[0] || "").toUpperCase()}${(e.nom?.[0] || "").toUpperCase()}`;
   return (
     <Link to={`/parent/enfant/${e.eleve_id}`} onClick={() => ecrire(e.eleve_id)}
-      className="flex min-h-[4.5rem] items-center gap-3 rounded-2xl border border-navy-900/10 bg-white p-3 text-navy-900 transition active:scale-[.98]">
-      {/*  La photo de SON enfant — et d'aucun autre : la policy de la
-          migration 169 repose sur `_parent_possede`. Sans photo, les
-          initiales colorées. */}
-      <Photo bucket="eleves" valeur={e.photo} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover"
-        fallback={
-          <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display font-bold text-white ${fonce}`}>
-            {initiales}
-          </span>
-        } />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-display font-bold">{e.prenom} {e.nom}</span>
-        <span className="block truncate text-sm text-navy-900/60">{[e.classe, e.ecole].filter(Boolean).join(" · ")}</span>
-        {pastille && <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONS_PASTILLE[pastille.ton]}`}>{pastille.texte}</span>}
+      className="block rounded-2xl border border-navy-900/10 bg-white p-3.5 text-navy-900 transition active:scale-[.98]">
+      <span className="flex items-center gap-3">
+        {/*  La photo de SON enfant — et d'aucun autre : la policy de la
+            migration 169 repose sur `_parent_possede`. Sans photo, les
+            initiales colorées. */}
+        <Photo bucket="eleves" valeur={e.photo} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover"
+          fallback={
+            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display font-bold text-white ${fonce}`}>
+              {initiales}
+            </span>
+          } />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display text-lg font-bold">{e.prenom} {e.nom}</span>
+          <span className="block truncate text-sm text-navy-900/70">{[e.classe, avecEcole ? e.ecole : null].filter(Boolean).join(" · ")}</span>
+          {pastille && <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TONS_PASTILLE[pastille.ton]}`}>{pastille.texte}</span>}
+        </span>
       </span>
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-navy-900/40" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      <span className="mt-3 flex min-h-12 items-center justify-center gap-1 rounded-xl border border-navy-900/15 text-base font-semibold">
+        Ouvrir la fiche {/^[aeiouyhâàéèêîôû]/i.test(e.prenom || "") ? "d'" : "de "}{e.prenom}
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </span>
     </Link>
   );
 }

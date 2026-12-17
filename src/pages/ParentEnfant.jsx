@@ -299,7 +299,7 @@ export default function ParentEnfant() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-or-500/40 bg-or-500/10 px-4 py-3 text-sm text-or-700" role="status">
           <span>Certaines informations n&apos;ont pas pu être chargées ({messageErreur(erreurInitiale)}).</span>
           <button type="button" onClick={relancerInitial}
-            className="min-h-10 rounded-lg border border-or-500/50 bg-white px-3 text-xs font-semibold text-navy-900 hover:border-or-600">
+            className="min-h-10 rounded-lg border border-or-500/50 bg-white px-3 text-sm font-semibold text-navy-900 hover:border-or-600">
             Réessayer
           </button>
         </div>
@@ -430,9 +430,9 @@ function TuilesEnfant({ eleveId, tuiles, badges, lienRubrique, pastille, accent,
         return (
           <Link key={t.cle} to={lienRubrique(t.cle)} className={classe}>
             <span style={couleur} className={accent ? "" : "text-sky-700"}><Icone name={t.icone || t.cle} className="h-7 w-7" /></span>
-            <span className="text-sm font-bold leading-tight">{t.label}</span>
-            {ligne && <span className={`line-clamp-2 text-xs leading-snug ${TONS_LIGNE[ligne.ton] || "text-navy-900/65"}`}>{ligne.texte}</span>}
-            {n > 0 && <span className="absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800">{n}</span>}
+            <span className="text-base font-bold leading-tight">{t.label}</span>
+            {ligne && <span className={`line-clamp-2 text-sm leading-snug ${TONS_LIGNE[ligne.ton] || "text-navy-900/65"}`}>{ligne.texte}</span>}
+            {n > 0 && <span className="absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 text-[13px] font-bold text-amber-800">{n}</span>}
           </Link>
         );
       })}
@@ -444,10 +444,10 @@ function TuilesEnfant({ eleveId, tuiles, badges, lienRubrique, pastille, accent,
             const n = nombres[t.cle] || 0;
             return (
               <Link key={t.cle} to={t.to || lienRubrique(t.cle)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-navy-900/15 bg-white px-3.5 text-sm font-semibold text-navy-900 transition active:scale-[.98]">
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-navy-900/15 bg-white px-3.5 text-base font-semibold text-navy-900 transition active:scale-[.98]">
                 <span style={couleur} className={accent ? "" : "text-sky-700"}><Icone name={t.icone || t.cle} className="h-5 w-5" /></span>
                 {t.label}
-                {n > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800">{n}</span>}
+                {n > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-amber-100 px-1.5 text-[13px] font-bold text-amber-800">{n}</span>}
               </Link>
             );
           })}
@@ -584,7 +584,7 @@ function Notes({ notes, lienBulletins }) {
           <Carte key={periode} className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-navy-900/10 px-4 py-3 sm:px-6">
               <h3 className="font-display font-semibold text-navy-900">{periode}</h3>
-              <Link to={lienBulletins} className="inline-flex min-h-11 items-center text-xs font-medium text-navy-700 underline-offset-2 hover:text-or-600 hover:underline">
+              <Link to={lienBulletins} className="inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline-offset-2 hover:text-or-600 hover:underline">
                 Moyenne générale : voir le bulletin
               </Link>
             </div>
@@ -601,7 +601,7 @@ function Notes({ notes, lienBulletins }) {
                     <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-sm font-bold ${m.sC ? TONS_NOTE[tonNote(m.sN / m.sC)] : "text-navy-900"}`}>{moyenneFr(m)}/20</span>
                   </div>
                   {m.notes.length > 1 && (
-                    <p className="mt-1 font-mono text-xs text-navy-900/70">
+                    <p className="mt-1 font-mono text-sm text-navy-900/70">
                       Notes : {m.notes.map((x) => `${nombreFr(x.valeur)}/${nombreFr(x.bareme)}`).join(" · ")}
                     </p>
                   )}
@@ -622,7 +622,7 @@ function Notes({ notes, lienBulletins }) {
                   {matieres.map(([matiere, m]) => (
                     <tr key={matiere} className="border-t border-navy-900/5 align-top">
                       <th scope="row" className="px-4 py-2 font-medium text-navy-900 sm:px-6">{matiere}</th>
-                      <td className="px-4 py-2 font-mono text-xs text-navy-900/70 sm:px-6">
+                      <td className="px-4 py-2 font-mono text-sm text-navy-900/70 sm:px-6">
                         {m.notes.map((x) => `${x.valeur}/${x.bareme}`).join(" · ")}
                       </td>
                       <td className="px-4 py-2 text-right font-mono sm:px-6">{moyenneFr(m)}</td>
@@ -634,7 +634,7 @@ function Notes({ notes, lienBulletins }) {
           </Carte>
         );
       })}
-      <p className="text-xs text-navy-900/50">
+      <p className="text-sm text-navy-900/50">
         Moyennes par matière <b>provisoires</b>, sur 20 : elles évoluent avec les nouvelles notes.
         La moyenne générale officielle, pondérée par les coefficients des matières, figure sur le bulletin publié par l&apos;école.
       </p>
@@ -705,7 +705,7 @@ function Emploi({ creneaux, enfant }) {
               {c.pause ? <span className="italic text-navy-900/55">{c.titre === "—" ? "Pause" : c.titre}</span> : (
                 <span className="border-l-4 pl-2.5 font-semibold text-navy-900" style={{ borderColor: teinte(c) }}>
                   {c.titre}
-                  {m === "encours" && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">En cours</span>}
+                  {m === "encours" && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[13px] font-bold text-amber-800">En cours</span>}
                 </span>
               )}
             </div>
@@ -747,7 +747,7 @@ function Bulletins({ bulletins }) {
         <Carte key={b.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
             <p className="font-display font-semibold text-navy-900">{b.periode}</p>
-            <p className="text-xs text-navy-900/60">
+            <p className="text-sm text-navy-900/60">
               Moyenne {b.moyenne != null ? Number(b.moyenne).toFixed(2) : "—"}/{baremeDe(b)}
               {b.rang ? ` · Rang ${b.rang}${b.effectif ? "/" + b.effectif : ""}` : ""} · {b.mention || "—"}
             </p>
@@ -788,7 +788,7 @@ function BulletinParent({ b, lignes }) {
         <div className="text-right">
           <p className="font-display text-lg font-semibold text-navy-900">{b.eleve_prenom} {b.eleve_nom}</p>
           <p className="text-sm text-navy-900/50">Classe {b.classe}</p>
-          <p className="font-mono text-xs text-navy-900/40">{b.matricule}</p>
+          <p className="font-mono text-sm text-navy-900/40">{b.matricule}</p>
         </div>
       </div>
 
@@ -804,7 +804,7 @@ function BulletinParent({ b, lignes }) {
               <td className="py-2 text-center font-mono">{l.moyenne != null ? Number(l.moyenne).toFixed(2) : "—"}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.coefficient}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.moyenne != null ? (Number(l.moyenne) * Number(l.coefficient)).toFixed(2) : "—"}</td>
-              <td className="py-2 text-xs text-navy-900/70">{l.appreciation || ""}</td>
+              <td className="py-2 text-sm text-navy-900/70">{l.appreciation || ""}</td>
             </tr>
           ))}
           {lignes.length === 0 && <tr><td colSpan={5} className="py-3 text-navy-900/40">—</td></tr>}
@@ -814,15 +814,15 @@ function BulletinParent({ b, lignes }) {
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl bg-navy-900 p-4 text-creme">
-          <p className="text-xs text-creme/60">Moyenne générale</p>
+          <p className="text-sm text-creme/60">Moyenne générale</p>
           <p className="font-display text-2xl font-bold">{b.moyenne != null ? Number(b.moyenne).toFixed(2) : "—"}<span className="text-sm font-normal">/{baremeDe(b)}</span></p>
         </div>
         <div className="rounded-xl bg-or-500 p-4 text-navy-900">
-          <p className="text-xs text-navy-900/60">Rang</p>
+          <p className="text-sm text-navy-900/60">Rang</p>
           <p className="font-display text-2xl font-bold">{b.rang ?? "—"}{b.effectif ? <span className="text-sm font-normal">/{b.effectif}</span> : ""}</p>
         </div>
         <div className="rounded-xl border border-navy-900/15 p-4">
-          <p className="text-xs text-navy-900/50">Mention</p>
+          <p className="text-sm text-navy-900/50">Mention</p>
           <p className="font-display text-xl font-bold text-navy-900">{b.mention || "—"}</p>
         </div>
       </div>
@@ -866,7 +866,7 @@ function BulletinParent({ b, lignes }) {
         </div>
       )}
 
-      <div className="mt-6 flex items-end justify-between text-xs text-navy-900/40">
+      <div className="mt-6 flex items-end justify-between text-sm text-navy-900/40">
         <span>Total coefficients : <span className="font-mono">{totalCoef}</span></span>
         <span>{b.ecole} · {b.sigle}</span>
       </div>
@@ -957,10 +957,10 @@ function Documents({ eleveId, demandes, onChange }) {
             {demandes.map((d) => (
               <li key={d.id} className="py-2 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-navy-900">{typeLib[d.type] || d.type} <span className="text-xs text-navy-900/40">· {d.eleve} · {fmtD(d.created_at)}</span></span>
-                  <span className={`text-xs font-medium ${ton[d.statut] || ""}`}>{lib[d.statut] || d.statut}</span>
+                  <span className="text-navy-900">{typeLib[d.type] || d.type} <span className="text-sm text-navy-900/40">· {d.eleve} · {fmtD(d.created_at)}</span></span>
+                  <span className={`text-sm font-medium ${ton[d.statut] || ""}`}>{lib[d.statut] || d.statut}</span>
                 </div>
-                {d.reponse && <p className="mt-0.5 text-xs text-navy-900/50">Réponse : {d.reponse}</p>}
+                {d.reponse && <p className="mt-0.5 text-sm text-navy-900/50">Réponse : {d.reponse}</p>}
               </li>
             ))}
           </ul>
@@ -1019,7 +1019,7 @@ function ProgrammeDuMois({ eleveId }) {
   return (
     <Carte className="zone-impression p-5">
       <h3 className="font-display font-semibold text-navy-900">📘 Programme du mois · {donnees.niveau}</h3>
-      <p className="mt-0.5 text-xs text-navy-900/50">Programmation officielle de l'IEF, pour le niveau de votre enfant.</p>
+      <p className="mt-0.5 text-sm text-navy-900/50">Programmation officielle de l'IEF, pour le niveau de votre enfant.</p>
 
       <div className="no-print mt-3 flex gap-1.5 overflow-x-auto pb-1">
         {moisAnnee.map((m) => (
@@ -1035,7 +1035,7 @@ function ProgrammeDuMois({ eleveId }) {
       </p>
 
       {semaineCourante && donnees.domaines.length > 0 && (
-        <div className="no-print mt-2 inline-flex rounded-lg bg-creme p-0.5 text-xs font-medium">
+        <div className="no-print mt-2 inline-flex rounded-lg bg-creme p-0.5 text-sm font-medium">
           {[[false, `Cette semaine (sem. ${semaineCourante})`], [true, "Tout le mois"]].map(([v, lib]) => (
             <button key={lib} type="button" onClick={() => { setToutLeMois(v); setOuvert(donnees.domaines.some((x) => x.resume) ? -1 : 0); }}
               className={`min-h-10 rounded-md px-3 ${toutLeMois === v ? "bg-white text-navy-900 shadow-sm" : "text-navy-900/55"}`}>
@@ -1073,7 +1073,7 @@ function ProgrammeDuMois({ eleveId }) {
                   </ul>
                   {d.lignes.length > 0 && (
                     <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
-                      className="no-print mt-1.5 min-h-10 text-xs font-semibold text-navy-700">
+                      className="no-print mt-1.5 min-h-10 text-sm font-semibold text-navy-700">
                       {ouvert === i ? "▾ Masquer le détail officiel" : "▸ Voir le détail officiel"}
                     </button>
                   )}
@@ -1123,19 +1123,19 @@ function LignesProgramme({ lignes, semaineCourante }) {
             <div className="mt-2 text-sm font-bold text-or-700">{enPhrase(g.tete.sous_domaine)}</div>
           )}
           {(g.tete.activite || g.tete.rubrique) && (
-            <div className="mt-1 text-xs font-semibold text-navy-900/80">{g.tete.activite || g.tete.rubrique}</div>
+            <div className="mt-1 text-sm font-semibold text-navy-900/80">{g.tete.activite || g.tete.rubrique}</div>
           )}
           {g.tete.palier && (
-            <div className="mt-1 rounded-lg bg-emerald-50 px-2 py-1 text-xs text-emerald-800">Objectif : {g.tete.palier}</div>
+            <div className="mt-1 rounded-lg bg-emerald-50 px-2 py-1 text-sm text-emerald-800">Objectif : {g.tete.palier}</div>
           )}
           <ul className="mt-1">
             {g.lignes.map((l, k) => (
               <li key={k} className={`grid grid-cols-[4.5rem_1fr] gap-2 border-b border-dashed border-navy-900/10 py-1 text-sm text-navy-900/80 ${
                 semaineCourante && l.semaine === semaineCourante ? "rounded bg-or-500/10" : ""}`}>
-                <span className="text-xs font-medium text-navy-900/45">{l.semaine ? `Sem. ${l.semaine}` : "Tout le mois"}</span>
+                <span className="text-sm font-medium text-navy-900/45">{l.semaine ? `Sem. ${l.semaine}` : "Tout le mois"}</span>
                 <span className="whitespace-pre-wrap">
                   {l.contenu}
-                  {semaineCourante && l.semaine === semaineCourante && <em className="ml-1 text-xs text-or-600">· cette semaine</em>}
+                  {semaineCourante && l.semaine === semaineCourante && <em className="ml-1 text-sm text-or-600">· cette semaine</em>}
                 </span>
               </li>
             ))}
@@ -1154,14 +1154,14 @@ function Cahier({ entrees }) {
       {entrees.map((e, i) => (
         <Carte key={i} className="p-4">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs text-or-600">{fmtD(e.date_seance)}</span>
-            {e.matiere && <span className="rounded-full bg-navy-900/5 px-2.5 py-0.5 text-xs font-medium text-navy-900/70">{e.matiere}</span>}
+            <span className="font-mono text-sm text-or-600">{fmtD(e.date_seance)}</span>
+            {e.matiere && <span className="rounded-full bg-navy-900/5 px-2.5 py-0.5 text-sm font-medium text-navy-900/70">{e.matiere}</span>}
           </div>
           {e.contenu && <p className="mt-2 whitespace-pre-wrap text-sm text-navy-900/80">{e.contenu}</p>}
           {e.devoirs && (
             <p className="mt-1.5 whitespace-pre-wrap text-sm text-navy-900/80">
               <b className="text-or-600">📘 Devoirs :</b> {e.devoirs}
-              {e.date_pour && <span className="ml-1 text-xs text-navy-900/50">(pour le {fmtD(e.date_pour)})</span>}
+              {e.date_pour && <span className="ml-1 text-sm text-navy-900/50">(pour le {fmtD(e.date_pour)})</span>}
             </p>
           )}
         </Carte>
@@ -1194,12 +1194,12 @@ function PiecesJointes({ fichiers }) {
   }
   return (
     <>
-    {echec && <p className="mt-2 text-xs text-rose-700" role="alert">{echec}</p>}
+    {echec && <p className="mt-2 text-sm text-rose-700" role="alert">{echec}</p>}
     <ul className="mt-2 flex flex-wrap gap-2">
       {liste.map((f) => (
         <li key={f.id}>
           <button type="button" onClick={() => ouvrir(f)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-900/10 bg-white px-2.5 py-1 text-xs text-navy-900/75 active:border-or-500">
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-900/10 bg-white px-2.5 py-1 text-sm text-navy-900/75 active:border-or-500">
             📎 <span className="max-w-44 truncate">{f.nom_fichier}</span>
             <span className="text-navy-900/35">{poids(f.taille)}</span>
           </button>
@@ -1221,7 +1221,7 @@ function AnnoncesEnfant({ items, enfant }) {
   return (
     <div className="space-y-3">
       {enfant?.ecole && (
-        <p className="text-xs text-navy-900/45">
+        <p className="text-sm text-navy-900/45">
           Annonces de <b className="text-navy-900/70">{enfant.ecole}</b>
           {enfant.classe ? ` concernant ${enfant.prenom} (${enfant.classe})` : ""}.
         </p>
@@ -1234,14 +1234,14 @@ function AnnoncesEnfant({ items, enfant }) {
                 générale relue dans la page de chaque enfant passe pour un
                 doublon alors qu'elle n'a été publiée qu'une fois. */}
             {a.portee_libelle ? (
-              <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs text-sky-700">{a.portee_libelle}</span>
+              <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-sm text-sky-700">{a.portee_libelle}</span>
             ) : (
-              <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-xs text-navy-900/50">Toute l&apos;école</span>
+              <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-sm text-navy-900/50">Toute l&apos;école</span>
             )}
           </div>
           {a.contenu && <p className="mt-1 whitespace-pre-wrap text-sm text-navy-900/70">{a.contenu}</p>}
           <PiecesJointes fichiers={a.fichiers} />
-          <p className="mt-2 text-xs text-navy-900/40">{fmtDate(a.publie_le)}</p>
+          <p className="mt-2 text-sm text-navy-900/40">{fmtDate(a.publie_le)}</p>
         </Carte>
       ))}
     </div>
@@ -1291,7 +1291,7 @@ function Fournitures({ items, enfant }) {
     } catch { /* presse-papiers indisponible : le bouton WhatsApp reste */ }
   }
 
-  const etiquette = "shrink-0 self-start whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold";
+  const etiquette = "shrink-0 self-start whitespace-nowrap rounded-full px-2 py-0.5 text-[13px] font-bold";
   return (
     <div className="space-y-3">
       <Carte className="p-4">
@@ -1316,8 +1316,8 @@ function Fournitures({ items, enfant }) {
                   <span className={fait ? "text-navy-900/40 line-through" : "text-navy-900"}>
                     {f.quantite > 1 && <span className="tabular-nums">{f.quantite} × </span>}{f.libelle}
                   </span>
-                  {!f.obligatoire && <span className="ml-1.5 text-xs text-navy-900/45">(facultatif)</span>}
-                  {f.note && <span className="block text-xs text-navy-900/55">{f.note}</span>}
+                  {!f.obligatoire && <span className="ml-1.5 text-sm text-navy-900/45">(facultatif)</span>}
+                  {f.note && <span className="block text-sm text-navy-900/55">{f.note}</span>}
                 </span>
               );
               return (
@@ -1397,31 +1397,31 @@ function MoisParMois({ donnees, factures, declarations, devise, onDocument, onPa
       <li key={l.cle} className="flex items-start justify-between gap-3 py-3">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-navy-900">{l.libelle}</p>
-          <p className="text-xs text-navy-900/60">
+          <p className="text-sm text-navy-900/60">
             <span className="tabular-nums">{fmt(l.montant)} {devise}</span>
             {precision && <span className="block">{precision}</span>}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${ton}`}>{txt}</span>
+          <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-sm font-semibold ${ton}`}>{txt}</span>
           {(l.factureId || l.paiementId || payerFacture || payerMois) && (
             <div className="flex flex-wrap justify-end gap-1.5">
               {(payerFacture || payerMois) && (
                 <button type="button" disabled={f && encours === f.id}
                   onClick={() => (payerFacture ? onPayer(f) : onPayerMois(l.mois))}
-                  className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-xs font-semibold text-creme disabled:opacity-60">
+                  className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-semibold text-creme disabled:opacity-60">
                   {f && encours === f.id ? "…" : "Payer"}
                 </button>
               )}
               {l.factureId && (
                 <button type="button" onClick={() => onDocument({ id: l.factureId, type: "facture" })}
-                  className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-xs font-medium text-navy-900/75 hover:border-or-500">
+                  className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/75 hover:border-or-500">
                   Facture
                 </button>
               )}
               {l.paiementId && (
                 <button type="button" onClick={() => onDocument({ id: l.factureId, type: "recu", paiementId: l.paiementId })}
-                  className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-xs font-medium text-emerald-700 hover:border-emerald-600">
+                  className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
                   Reçu
                 </button>
               )}
@@ -1447,7 +1447,7 @@ function MoisParMois({ donnees, factures, declarations, devise, onDocument, onPa
           <ul className="divide-y divide-navy-900/5">{l.map(ligne)}</ul>
         </Carte>
       ))}
-      <p className="text-xs text-navy-900/55">Le reçu apparaît dès que l'école a enregistré le paiement.</p>
+      <p className="text-sm text-navy-900/55">Le reçu apparaît dès que l'école a enregistré le paiement.</p>
     </>
   );
 }
@@ -1588,16 +1588,16 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <p className="text-sm text-navy-900/60">Total facturé</p>
-              <p className="mt-1 font-display text-xl font-bold text-navy-900">{fmt(synthese.facture)} <span className="text-xs font-normal">{devise}</span></p>
+              <p className="mt-1 font-display text-xl font-bold text-navy-900">{fmt(synthese.facture)} <span className="text-sm font-normal">{devise}</span></p>
             </div>
             <div>
               <p className="text-sm text-navy-900/60">Total payé</p>
-              <p className="mt-1 font-display text-xl font-bold text-emerald-700">{fmt(synthese.paye)} <span className="text-xs font-normal">{devise}</span></p>
+              <p className="mt-1 font-display text-xl font-bold text-emerald-700">{fmt(synthese.paye)} <span className="text-sm font-normal">{devise}</span></p>
             </div>
             <div>
               <p className="text-sm text-navy-900/60">Reste à payer</p>
               <p className={`mt-1 font-display text-2xl font-bold ${synthese.reste > 0 ? "text-rose-700" : "text-emerald-700"}`}>
-                {fmt(synthese.reste)} <span className="text-xs font-normal">{devise}</span>
+                {fmt(synthese.reste)} <span className="text-sm font-normal">{devise}</span>
               </p>
             </div>
           </div>
@@ -1645,28 +1645,28 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-mono text-sm font-medium text-navy-900">{f.numero}</p>
-                    <p className="text-xs text-navy-900/60">Échéance : {f.date_echeance ? fmtDate(f.date_echeance) : "—"}</p>
+                    <p className="text-sm text-navy-900/60">Échéance : {f.date_echeance ? fmtDate(f.date_echeance) : "—"}</p>
                   </div>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${e.ton}`}>{e.label}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${e.ton}`}>{e.label}</span>
                 </div>
 
                 <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <dt className="text-xs text-navy-900/60">Montant</dt>
+                    <dt className="text-sm text-navy-900/60">Montant</dt>
                     <dd className={`font-mono ${estAnnulee(f) ? "text-navy-900/60 line-through" : "text-navy-900"}`}>{fmt(f.montant_total)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-navy-900/60">Déjà payé</dt>
+                    <dt className="text-sm text-navy-900/60">Déjà payé</dt>
                     <dd className="font-mono text-emerald-700">{fmt(f.montant_paye)}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-navy-900/60">Solde</dt>
+                    <dt className="text-sm text-navy-900/60">Solde</dt>
                     <dd className={`font-mono font-semibold ${reste > 0 ? "text-rose-700" : "text-navy-900/70"}`}>{fmt(reste)}</dd>
                   </div>
                 </dl>
 
                 {declareSur[f.id] > 0 && (
-                  <p className="mt-2 text-xs text-or-700">
+                  <p className="mt-2 text-sm text-or-700">
                     ⏳ Paiement de {fmt(declareSur[f.id])} {devise} déclaré, en attente de validation par l&apos;école.
                   </p>
                 )}
@@ -1675,24 +1675,24 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {payable && enLigne.actif && (
                     <button onClick={() => payerEnLigne(f, reste)} disabled={encours === f.id}
-                      className="min-h-10 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-medium text-white disabled:opacity-60">
+                      className="min-h-10 rounded-lg bg-emerald-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-60">
                       {encours === f.id ? "…" : "💳 En ligne"}
                     </button>
                   )}
                   {payable && aDesNumeros && (
-                    <button onClick={() => setPayer({ ...f, reste })} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-xs font-medium text-creme">
+                    <button onClick={() => setPayer({ ...f, reste })} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">
                       Déclarer un paiement
                     </button>
                   )}
                   {/* Le parent réclamait systématiquement sa facture au
                       secrétariat : il peut l'éditer lui-même, payée ou non. */}
                   <button onClick={() => setFactureDoc({ id: f.id, type: "facture" })}
-                    className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-xs font-medium text-navy-900/70 hover:border-or-500">
+                    className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/70 hover:border-or-500">
                     🧾 Facture
                   </button>
                   {aDesRecus(f) && (
                     <button onClick={() => setFactureDoc({ id: f.id, type: "recu", paiementId: f.dernier_paiement_id })}
-                      className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-xs font-medium text-emerald-700 hover:border-emerald-600">
+                      className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
                       ✅ {nbRecus > 1 ? `Reçus (${nbRecus})` : "Reçu"}
                     </button>
                   )}
@@ -1704,18 +1704,18 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
       )}
 
       {enLigne.actif && (
-        <p className="text-xs text-navy-900/50">
+        <p className="text-sm text-navy-900/50">
           💳 <b>Paiement en ligne</b> ({enLigne.prestataire === "paydunya" ? "PayDunya" : "CinetPay"}) : réglez par Wave, Orange Money ou carte — la facture se met à jour automatiquement.
           {enLigne.commission_a_charge === "parent" && ` Des frais de ${Math.round((enLigne.commission_taux || 0) * 100)} % sont ajoutés.`}
         </p>
       )}
       {!aDesNumeros && !enLigne.actif && (
         pspEchec ? (
-          <p className="text-xs text-navy-900/60">
+          <p className="text-sm text-navy-900/60">
             Le paiement en ligne n&apos;a pas pu être vérifié (connexion ?). Rouvrez cette rubrique pour réessayer.
           </p>
         ) : (
-          <p className="text-xs text-navy-900/50">Le paiement n&apos;est pas encore configuré par l&apos;établissement.</p>
+          <p className="text-sm text-navy-900/50">Le paiement n&apos;est pas encore configuré par l&apos;établissement.</p>
         )
       )}
 
@@ -1731,20 +1731,20 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
                     {/*  Les deux parents lisent la même liste : on dit qui a déclaré. */}
                     {d.declarant && d.declarant !== "Vous" && <span className="text-navy-900/45"> · par {d.declarant}</span>}
                   </span>
-                  <span className={`text-xs font-medium ${statutTon[d.statut]}`}>{statutLib[d.statut] || d.statut}</span>
+                  <span className={`text-sm font-medium ${statutTon[d.statut]}`}>{statutLib[d.statut] || d.statut}</span>
                 </div>
                 {/*  🔴 LE MOTIF DU REJET (mig. 201). Sans lui, le parent
                     voyait « Rejeté » et rien d’autre : il recommençait à
                     l’identique, ou appelait l’école. */}
                 {d.statut === "rejete" && d.motif && (
-                  <p className="mt-1 rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                  <p className="mt-1 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800">
                     {d.motif}
                   </p>
                 )}
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-navy-900/50">Un paiement validé par l&apos;école se retrouve en reçu, sur sa facture.</p>
+          <p className="mt-3 text-sm text-navy-900/50">Un paiement validé par l&apos;école se retrouve en reçu, sur sa facture.</p>
         </Carte>
       )}
 
@@ -1828,7 +1828,7 @@ function PayerAvance({ eleveId, infos, aDesNumeros, declarations = [], onChange,
           <p className="mt-0.5 text-sm text-navy-900/60">Tous les mois restants de l&apos;année sont déjà réglés ou facturés.</p>
         )}
         {couvertes.length > 0 && (
-          <ul className="mt-2 space-y-0.5 text-xs text-navy-900/60">
+          <ul className="mt-2 space-y-0.5 text-sm text-navy-900/60">
             {couvertes.map((c) => (
               <li key={c.id}>
                 {c.enAttente ? "⏳" : "✅"} {c.mois} : payé d&apos;avance{c.par ? ` par ${c.par}` : " par vous"}
@@ -1896,7 +1896,7 @@ function ModaleAvance({ groupes, infos, moisInitial, onFermer, onDeclare }) {
             })}
           </div>
           {groupes[0]?.lignes.length > 1 && (
-            <p className="mt-1 text-xs text-navy-900/50">
+            <p className="mt-1 text-sm text-navy-900/50">
               Par mois : {groupes[0].lignes.map((l) => `${l.libelle.split(" — ")[0]} ${fmt(l.montant)}`).join(" + ")}
             </p>
           )}
@@ -1907,14 +1907,14 @@ function ModaleAvance({ groupes, infos, moisInitial, onFermer, onDeclare }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {MODES_MOBILE.map(([k, label]) => infos?.[k] && (
               <button key={k} type="button" onClick={() => setMode(k)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${mode === k ? "bg-navy-900 text-creme" : "bg-white text-navy-900/70 border border-navy-900/15"}`}>
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${mode === k ? "bg-navy-900 text-creme" : "bg-white text-navy-900/70 border border-navy-900/15"}`}>
                 {label}
               </button>
             ))}
           </div>
           {numero && <p className="mt-3 font-display text-xl font-bold text-navy-900">{numero}</p>}
           {libelles.length > 0 && (
-            <p className="mt-1 text-xs text-navy-900/50">Motif à indiquer : <span className="font-mono">Scolarité {resumeMois(libelles)}</span></p>
+            <p className="mt-1 text-sm text-navy-900/50">Motif à indiquer : <span className="font-mono">Scolarité {resumeMois(libelles)}</span></p>
           )}
         </div>
 
@@ -1927,7 +1927,7 @@ function ModaleAvance({ groupes, infos, moisInitial, onFermer, onDeclare }) {
           <input type="file" accept="image/*,application/pdf"
             onChange={(e) => setFichier(e.target.files?.[0] || null)}
             className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900/5 file:px-3 file:py-2 file:text-sm" />
-          {fichier && <span className="mt-1 block text-xs text-emerald-700">📎 {fichier.name}</span>}
+          {fichier && <span className="mt-1 block text-sm text-emerald-700">📎 {fichier.name}</span>}
         </label>
 
         <Alerte ton="erreur">{erreur}</Alerte>
@@ -1997,14 +1997,14 @@ function ModaleDocument({ factureId, onFermer, initial = "facture", paiementId =
         <div className="space-y-4">
           {d.paiements.length > 0 && (
             <div className="no-print flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium uppercase tracking-wide text-navy-900/45">Pièce :</span>
+              <span className="text-sm font-medium uppercase tracking-wide text-navy-900/45">Pièce :</span>
               <button type="button" onClick={() => setApercu({ type: "facture", paiement: null })}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${!recu ? "bg-navy-900 text-creme" : "border border-navy-900/15 bg-white text-navy-900/60"}`}>
+                className={`rounded-full px-3 py-1 text-sm font-medium transition ${!recu ? "bg-navy-900 text-creme" : "border border-navy-900/15 bg-white text-navy-900/60"}`}>
                 Facture
               </button>
               {d.paiements.map((p, i) => (
                 <button key={p.id} type="button" onClick={() => setApercu({ type: "recu", paiement: p })}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${apercu.paiement?.id === p.id ? "bg-navy-900 text-creme" : "border border-navy-900/15 bg-white text-navy-900/60"}`}>
+                  className={`rounded-full px-3 py-1 text-sm font-medium transition ${apercu.paiement?.id === p.id ? "bg-navy-900 text-creme" : "border border-navy-900/15 bg-white text-navy-900/60"}`}>
                   Reçu {i + 1} · {fmt(p.montant)}
                 </button>
               ))}
@@ -2073,7 +2073,7 @@ function ModalePayer({ facture, infos, onFermer, onDeclare }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {MODES_MOBILE.map(([k, label]) => infos?.[k] && (
               <button key={k} onClick={() => setMode(k)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium ${mode === k ? "bg-navy-900 text-creme" : "bg-white text-navy-900/70 border border-navy-900/15"}`}>
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${mode === k ? "bg-navy-900 text-creme" : "bg-white text-navy-900/70 border border-navy-900/15"}`}>
                 {label}
               </button>
             ))}
@@ -2081,7 +2081,7 @@ function ModalePayer({ facture, infos, onFermer, onDeclare }) {
           {numero && (
             <p className="mt-3 font-display text-xl font-bold text-navy-900">{numero}</p>
           )}
-          <p className="mt-1 text-xs text-navy-900/50">Référence à indiquer : <span className="font-mono">{facture.numero}</span></p>
+          <p className="mt-1 text-sm text-navy-900/50">Référence à indiquer : <span className="font-mono">{facture.numero}</span></p>
         </div>
 
         <p className="text-sm text-navy-900/60">2. Déclarez votre paiement, l'école le validera :</p>
@@ -2100,11 +2100,11 @@ function ModalePayer({ facture, infos, onFermer, onDeclare }) {
           <input type="file" accept="image/*,application/pdf"
             onChange={(e) => setFichier(e.target.files?.[0] || null)}
             className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-navy-900/5 file:px-3 file:py-2 file:text-sm" />
-          <span className="mt-1 block text-xs text-navy-900/50">
+          <span className="mt-1 block text-sm text-navy-900/50">
             La capture d&apos;écran ou le SMS de confirmation. Sans elle, l&apos;école
             n&apos;a aucun moyen de vérifier votre paiement.
           </span>
-          {fichier && <span className="mt-1 block text-xs text-emerald-700">📎 {fichier.name}</span>}
+          {fichier && <span className="mt-1 block text-sm text-emerald-700">📎 {fichier.name}</span>}
         </label>
 
         <Alerte ton="erreur">{erreur}</Alerte>
@@ -2138,16 +2138,16 @@ function Absences({ absences, onChange }) {
         <Carte key={a.id || i} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
             <p className="text-sm">
-              <span className="font-mono text-xs text-navy-900/50">{dateFr(a.date_abs)}{a.moment === "matin" ? " · matin" : a.moment === "apres_midi" ? " · après-midi" : ""}</span>{" "}
+              <span className="font-mono text-sm text-navy-900/50">{dateFr(a.date_abs)}{a.moment === "matin" ? " · matin" : a.moment === "apres_midi" ? " · après-midi" : ""}</span>{" "}
               <span className="font-medium text-navy-900 capitalize">{a.type === "retard" ? "Retard" : "Absence"}</span>
               {a.motif && <span className="text-navy-900/50"> · {a.motif}</span>}
             </p>
-            {a.justification && <p className="mt-0.5 text-xs text-navy-900/50">Votre justification : « {a.justification} »</p>}
+            {a.justification && <p className="mt-0.5 text-sm text-navy-900/50">Votre justification : « {a.justification} »</p>}
           </div>
           <div className="flex items-center gap-3">
-            <span className={`text-xs font-medium ${ton[a.statut] || ""}`}>{lib[a.statut] || a.statut}</span>
+            <span className={`text-sm font-medium ${ton[a.statut] || ""}`}>{lib[a.statut] || a.statut}</span>
             {a.statut === "non_justifie" && (
-              <button onClick={() => setJustif(a)} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-xs font-medium text-creme">Justifier</button>
+              <button onClick={() => setJustif(a)} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">Justifier</button>
             )}
           </div>
         </Carte>
@@ -2179,7 +2179,7 @@ function ModaleJustif({ absence, onFermer, onEnvoyer }) {
             placeholder="Ex. : enfant malade, rendez-vous médical…"
             className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500" />
         </label>
-        <p className="text-xs text-navy-900/50">Votre justification sera transmise à l'établissement pour validation.</p>
+        <p className="text-sm text-navy-900/50">Votre justification sera transmise à l'établissement pour validation.</p>
         <Alerte ton="erreur">{erreur}</Alerte>
         <div className="flex justify-end gap-2">
           <Bouton type="button" variante="fantome" onClick={onFermer}>Annuler</Bouton>
@@ -2233,13 +2233,13 @@ function Acquis({ lignes = [] }) {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="min-w-0 text-sm text-navy-900/80">{l.libelle}</span>
                     {v && (
-                      <span className="shrink-0 whitespace-nowrap text-xs font-medium text-navy-900/60">
+                      <span className="shrink-0 whitespace-nowrap text-sm font-medium text-navy-900/60">
                         {v.pastille} {v.label}
                       </span>
                     )}
                   </div>
                   {l.observation && (
-                    <p className="mt-1 text-xs italic text-navy-900/50">{l.observation}</p>
+                    <p className="mt-1 text-sm italic text-navy-900/50">{l.observation}</p>
                   )}
                 </li>
               );
@@ -2249,7 +2249,7 @@ function Acquis({ lignes = [] }) {
       ))}
       {/* ⚠️ Dire ce que ce suivi EST, pour qu'il ne se lise pas comme un
           bulletin chiffré. */}
-      <p className="text-xs text-navy-900/40">
+      <p className="text-sm text-navy-900/40">
         Au préscolaire, l&apos;équipe observe les acquis plutôt que de donner des notes.
         « Pas encore acquis » décrit une étape du parcours, pas un échec.
       </p>

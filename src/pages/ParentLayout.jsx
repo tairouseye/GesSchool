@@ -29,7 +29,7 @@ const ecrire = (cle, v) => { try { localStorage.setItem(cle, v); } catch { /* st
 const ROUTE_ENFANT = /^\/parent\/enfant\/([^/]+)(?:\/([^/]+))?/;
 
 const Pastille = ({ n, className = "" }) => (n > 0 ? (
-  <span aria-hidden="true" className={`grid h-4 min-w-4 place-items-center rounded-full bg-or-500 px-1 text-[10px] font-bold text-navy-900 ${className}`}>
+  <span aria-hidden="true" className={`grid h-5 min-w-5 place-items-center rounded-full bg-or-500 px-1 text-[12px] font-bold text-navy-900 ${className}`}>
     {n > 9 ? "9+" : n}
   </span>
 ) : null);
@@ -141,7 +141,7 @@ export default function ParentLayout() {
     { cle: "alertes", label: "Alertes", icone: "recouvrement", to: "/parent/notifications", n: nonLues, actif: location.pathname.startsWith("/parent/notifications"), tour: "alertes",
       aria: libelleCompteur("Alertes", nonLues, "alerte non lue", "alertes non lues") },
   ];
-  const classeOnglet = (actif) => `relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-or-500 ${
+  const classeOnglet = (actif) => `relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[12px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-or-500 ${
     actif ? "font-bold text-navy-900 before:absolute before:inset-x-[22%] before:top-0 before:h-[3px] before:rounded-b before:bg-or-500" : "text-navy-900/55"
   }`;
   const surPlus = ["/parent/compte", "/parent/textes"].some((p) => location.pathname.startsWith(p));
@@ -199,7 +199,7 @@ export default function ParentLayout() {
           </Link>
           <span className="hidden text-navy-900/70 lg:inline">{profil ? `${profil.prenom} ${profil.nom}` : ""}</span>
           <button onClick={deconnexion} title="Déconnexion" aria-label="Déconnexion"
-            className="grid h-10 min-w-10 place-items-center rounded-lg border border-navy-900/15 px-3 text-xs text-navy-900/80 hover:bg-navy-900/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-or-500 max-lg:hidden">
+            className="grid h-10 min-w-10 place-items-center rounded-lg border border-navy-900/15 px-3 text-sm text-navy-900/80 hover:bg-navy-900/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-or-500 max-lg:hidden">
             Déconnexion
           </button>
         </div>
@@ -210,7 +210,7 @@ export default function ParentLayout() {
         {/*  Lot A (audit parents, 17/12/2026) : sur l'accueil seulement. Sur
             toutes les pages, il prenait un cinquième de l'écran de Paiements,
             Notes, Messages… tant que le parent n'avait pas choisi. */}
-        {location.pathname.replace(/\/+$/, "") === "/parent" && <div className="empty:hidden lg:hidden"><InvitePush /></div>}
+        {location.pathname.replace(/\/+$/, "") === "/parent" && <div className="empty:hidden lg:hidden"><InvitePush compact /></div>}
         <div className="empty:hidden"><InviteBiometrie /></div>
         <Suspense fallback={<ChargementPage />}>
           {/* Les compteurs sont déjà chargés ici, à chaque navigation : on les
@@ -264,9 +264,9 @@ export default function ParentLayout() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy-900">{e.prenom} {e.nom}</span>
-                    {e.classe && <span className="block truncate text-xs text-navy-900/60">{e.classe}{e.ecole ? ` · ${e.ecole}` : ""}</span>}
+                    {e.classe && <span className="block truncate text-sm text-navy-900/60">{e.classe}{e.ecole ? ` · ${e.ecole}` : ""}</span>}
                   </span>
-                  {courant && <span className="text-xs font-semibold text-or-700">Affiché</span>}
+                  {courant && <span className="text-sm font-semibold text-or-700">Affiché</span>}
                 </button>
               </li>
             );
@@ -284,11 +284,11 @@ export default function ParentLayout() {
         <ul className="divide-y divide-navy-900/10 text-navy-900">
           <li><Link to="/parent/compte" onClick={() => setPanneau(null)} className="flex min-h-12 items-center gap-3 py-2">
             <Icone name="parametres" className="h-5 w-5 text-or-600" /> Mon compte
-            <span className="ml-auto text-xs text-navy-900/50">mot de passe, empreinte</span></Link></li>
+            <span className="ml-auto text-sm text-navy-900/50">mot de passe, empreinte</span></Link></li>
           <li><Link to="/parent/textes" onClick={() => setPanneau(null)} className="flex min-h-12 items-center gap-3 py-2">
             <Icone name="_documentation" className="h-5 w-5 text-or-600" /> Règlement et textes de l&apos;école</Link></li>
           <li><button type="button" onClick={() => { setPanneau(null); setTour(true); }} className="flex min-h-12 w-full items-center gap-3 py-2 text-left">
-            <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full border border-or-600 text-[11px] text-or-600">?</span> Visite guidée</button></li>
+            <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full border border-or-600 text-[13px] text-or-600">?</span> Visite guidée</button></li>
           <li><button type="button" onClick={deconnexion} className="flex min-h-12 w-full items-center gap-3 py-2 text-left text-rose-700">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="M16 17l5-5-5-5" /><path d="M21 12H9" />

@@ -5,6 +5,13 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.1.0] — Espace parents : plus simple, plus lisible, plus léger (lot B)
+Lot B de l'audit de l'espace parents, maquette validée le 17/12/2026 (`docs/maquette-lot-b-parents.html`).
+- **Accueil à un seul chemin vers l'enfant** : la rangée d'onglets (Accueil, Paiements, Notes, Emploi du temps) et la phrase « Les informations importantes… » sont retirées ; la carte de l'enfant porte un bouton **« Ouvrir la fiche d'Awa »**. Le nom de l'école n'y est rappelé que si les enfants sont dans des écoles différentes. « À faire en priorité » remonte d'un tiers d'écran.
+- **Bandeau des notifications sur une ligne** (« Être prévenu des notes et paiements », Activer, ✕).
+- **Textes plus grands** : 14 px minimum dans tout l'espace parents (au lieu de 12, parfois 10-11), 16 px pour les titres des tuiles et les autres rubriques. Une épreuve automatique refuse désormais tout texte plus petit.
+- **Moins de data à l'installation** : environ 2,1 Mo au lieu de 3,5 Mo. Les gros écrans de l'école (Excel, lecture PDF, RH, paramètres, console, comptabilité, mode d'emploi) ne sont plus préchargés ; ils se mettent en cache à la première ouverture par le personnel.
+
 ## [3.0.4] — Espace parents : lot A de l'audit
 Audit de l'espace parents du 17/12/2026, premières corrections.
 - **Bandeau « Activez les notifications »** : sur l'accueil seulement. Il prenait le haut de chaque page (Paiements, Notes, Messages…).

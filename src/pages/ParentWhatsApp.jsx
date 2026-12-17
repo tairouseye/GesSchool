@@ -89,7 +89,7 @@ export default function ParentWhatsApp() {
           <Bouton type="submit" disabled={enCours} className="min-h-12 w-full !bg-emerald-700 hover:!bg-emerald-800">
             {enCours ? "Enregistrement…" : dejaRepondu ? "Mettre à jour mes choix" : "Enregistrer mes choix"}
           </Bouton>
-          <p className="text-center text-xs text-navy-900/60">Vos choix aident l&apos;école à savoir quoi vous envoyer. Vous pouvez les changer à tout moment.</p>
+          <p className="text-center text-sm text-navy-900/60">Vos choix aident l&apos;école à savoir quoi vous envoyer. Vous pouvez les changer à tout moment.</p>
         </form>
       )}
     </div>

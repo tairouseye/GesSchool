@@ -118,31 +118,31 @@ export default function ParentNotifications() {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold text-navy-900">{n.titre}</p>
                   {nomEnfant(n.eleve_id) ? (
-                    <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700">
+                    <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[13px] font-medium text-sky-700">
                       {nomEnfant(n.eleve_id)}
                     </span>
                   ) : enfants.length > 1 && !n.eleve_id ? (
                     // Une alerte d'établissement ne vise aucun enfant : le
                     // dire évite que l'absence de nom passe pour un oubli.
-                    <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-[11px] font-medium text-navy-900/50">
+                    <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-[13px] font-medium text-navy-900/50">
                       Toute l&apos;école
                     </span>
                   ) : null}
-                  {!n.lu && <span className="rounded-full bg-or-500/15 px-2 py-0.5 text-[10px] font-medium text-or-600">nouveau</span>}
+                  {!n.lu && <span className="rounded-full bg-or-500/15 px-2 py-0.5 text-[13px] font-medium text-or-600">nouveau</span>}
                 </div>
                 {n.message && <p className="text-sm text-navy-900/70">{n.message}</p>}
-                <p className="mt-1 text-xs text-navy-900/40">{fmt(n.created_at)}</p>
+                <p className="mt-1 text-sm text-navy-900/40">{fmt(n.created_at)}</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5">
                 {lienAlerte(n) && (
                   <Link to={lienAlerte(n)} onClick={() => { if (!n.lu) marquerLue(n.id).catch(() => {}); }}
-                    className="inline-flex min-h-10 items-center rounded-lg bg-navy-900 px-3 text-xs font-semibold text-creme hover:bg-navy-800">
+                    className="inline-flex min-h-10 items-center rounded-lg bg-navy-900 px-3 text-sm font-semibold text-creme hover:bg-navy-800">
                     Voir
                   </Link>
                 )}
                 {!n.lu && (
                   <button onClick={() => marquer(n.id, () => marquerLue(n.id))} disabled={action === n.id}
-                    className="min-h-10 px-1 text-xs text-navy-700 hover:text-or-600 disabled:opacity-50">
+                    className="min-h-10 px-1 text-sm text-navy-700 hover:text-or-600 disabled:opacity-50">
                     {action === n.id ? "…" : "marquer lu"}
                   </button>
                 )}

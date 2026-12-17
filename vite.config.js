@@ -90,6 +90,23 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        //  Lot B (audit parents, 17/12/2026) : les gros écrans réservés à
+        //  l'école ne sont plus préchargés à l'installation — ~1,4 Mo de data
+        //  mobile épargnés à chaque parent. Ils se mettent en cache à la
+        //  première ouverture (règle `runtimeCaching` ci-dessous) : le
+        //  personnel garde l'usage hors ligne après un premier passage.
+        globIgnores: [
+          "**/xlsx-*.js", "**/jszip*.js", "**/pdf-*.js",
+          "**/RH-*.js", "**/rh-*.js", "**/Parametres-*.js", "**/SuperAdmin-*.js", "**/Comptabilite-*.js",
+          "mode-emploi.html",
+        ],
+        runtimeCaching: [{
+          //  Noms à empreinte (index-AbC123.js) : un fichier ne change jamais
+          //  sous le même nom, le cache peut donc servir sans redemander.
+          urlPattern: ({ url }) => /\/assets\/[^/]+-[A-Za-z0-9_-]{6,}\.js$/.test(url.pathname),
+          handler: "CacheFirst",
+          options: { cacheName: "gs-ecrans", expiration: { maxEntries: 60, maxAgeSeconds: 60 * 24 * 3600 } },
+        }],
         // Purge les anciens caches précachés à chaque mise à jour du SW.
         // Plus de skipWaiting/clientsClaim : la nouvelle version ATTEND que
         // l'utilisateur clique « Mettre à jour » (ou rouvre l'appli).

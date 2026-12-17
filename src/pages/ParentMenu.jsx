@@ -44,7 +44,7 @@ export default function ParentMenu() {
         <div className="text-center">
           <p className="font-semibold text-navy-900">{libelleSemaine(lundi)}</p>
           {!cetteSemaine && (
-            <button type="button" onClick={() => setLundi(lundiDe())} className="text-xs font-semibold text-navy-700 underline">Revenir à cette semaine</button>
+            <button type="button" onClick={() => setLundi(lundiDe())} className="text-sm font-semibold text-navy-700 underline">Revenir à cette semaine</button>
           )}
         </div>
         <button type="button" className={fleche} onClick={() => setLundi((l) => decalerSemaine(l, 1))} aria-label="Semaine suivante">›</button>
@@ -63,9 +63,9 @@ export default function ParentMenu() {
             const auj = cetteSemaine && j.jour === aujourdhui;
             return (
               <div key={j.jour} className={`grid grid-cols-[3.25rem_1fr] gap-3 px-2 py-3 text-sm ${auj ? "my-1 rounded-xl border-0 bg-amber-50" : ""}`}>
-                <span className={`pt-0.5 text-xs font-bold uppercase ${auj ? "text-amber-800" : "text-navy-900/60"}`}>{j.libelle.slice(0, 3)}</span>
+                <span className={`pt-0.5 text-sm font-bold uppercase ${auj ? "text-amber-800" : "text-navy-900/60"}`}>{j.libelle.slice(0, 3)}</span>
                 <span className="text-navy-900">
-                  {auj && <span className="block text-xs font-bold text-amber-800">Aujourd&apos;hui</span>}
+                  {auj && <span className="block text-sm font-bold text-amber-800">Aujourd&apos;hui</span>}
                   {j.plats || <span className="italic text-navy-900/60">Pas encore publié</span>}
                 </span>
               </div>
