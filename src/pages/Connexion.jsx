@@ -117,7 +117,7 @@ export default function Connexion() {
       <ConnexionEspace marque={marque} voie={voie} setVoie={setVoie} avecCode={avecCode} setAvecCode={setAvecCode}
         telephone={telephone} setTelephone={setTelephone} code={code} setCode={setCode}
         email={email} setEmail={setEmail} mdp={mdp} setMdp={setMdp}
-        erreur={erreur} setErreur={setErreur} enCours={enCours} soumettre={soumettre} />
+        erreur={erreur} setErreur={setErreur} enCours={enCours} soumettre={soumettre} connexionBio={connexionBio} />
     );
   }
 
@@ -333,7 +333,7 @@ export default function Connexion() {
 // et « GesSchool, un produit de GesPro Digitals » en bas (WhatsApp, puis e-mail). Pas d'inscription, pas de démo, pas
 // de photo. Le lien « J'ai un code » reste : c'est lui qui active un compte.
 function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telephone, setTelephone, code, setCode,
-  email, setEmail, mdp, setMdp, erreur, setErreur, enCours, soumettre }) {
+  email, setEmail, mdp, setMdp, erreur, setErreur, enCours, soumettre, connexionBio }) {
   //  La couleur de l'école, foncée si besoin pour que le texte blanc du
   //  bouton reste lisible (même règle que la charte, theme.js).
   const couleur = `rgb(${nuancesPrimaire(marque?.couleur_primaire)[900].join(" ")})`;
@@ -386,6 +386,23 @@ function ConnexionEspace({ marque, voie, setVoie, avecCode, setAvecCode, telepho
             {enCours ? "Patientez…" : parTelephone && avecCode ? "Ouvrir mon espace" : "Se connecter"}
           </button>
         </form>
+
+        {/*  v3.1.2 : l'empreinte et le visage sur l'adresse de l'école, depuis
+            le passage des passkeys au domaine commun gesprosn.org. Pas
+            pendant la première connexion : il faut d'abord un compte. */}
+        {biometrieSupportee() && !(parTelephone && avecCode) && (
+          <>
+            <div className="my-4 flex items-center gap-3 text-sm text-slate-600" aria-hidden="true">
+              <span className="h-px flex-1 bg-slate-200" />ou<span className="h-px flex-1 bg-slate-200" />
+            </div>
+            <button type="button" onClick={connexionBio} disabled={enCours}
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border-2 py-3 text-base font-semibold transition hover:bg-slate-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-300 disabled:opacity-60"
+              style={{ borderColor: couleur, color: couleur }}>
+              <Icone name="biometrie" className="h-6 w-6" />
+              Empreinte ou visage
+            </button>
+          </>
+        )}
 
         <div className="mt-5 space-y-3 text-center text-sm">
           {parTelephone ? (

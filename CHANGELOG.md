@@ -5,6 +5,10 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.1.2] — Empreinte et visage sur l'adresse de l'école
+- **Connexion par empreinte ou visage sur tuttank.gesprosn.org** : bouton « Empreinte ou visage » sous « Se connecter » (pas pendant la première connexion par code), invitation après connexion et gestion des appareils dans Mon compte, comme sur gesschool.gesprosn.org.
+- Les passkeys passent du domaine `gesschool.gesprosn.org` au domaine commun **`gesprosn.org`** (réglage Supabase, origines gesschool et tuttank). Le seul appareil déjà activé doit être réactivé une fois (après une connexion par mot de passe). Nouvelle école = ajouter son origine dans Supabase.
+
 ## [3.1.1] — Frein aux essais de code (lot C)
 Lot C de l'audit de l'espace parents (17/12/2026). Migration **247**.
 - **5 codes faux par heure au plus** : par numéro pour l'activation par téléphone, par compte pour « J'ai un code » (parents, enseignants, étudiants). Au-delà : « Trop de codes essayés… Réessayez dans une heure, ou demandez un nouveau code à l'école ». Un code juste remet le compteur à zéro ; les traces de plus d'un jour s'effacent.

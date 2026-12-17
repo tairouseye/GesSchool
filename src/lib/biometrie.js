@@ -1,6 +1,5 @@
 import { supabase } from "@/lib/supabase.js";
 import { messageErreur } from "@/lib/erreurs.js";
-import { sousDomaineDeHote } from "@/lib/espaceEcole.js";
 
 // GesSchool — se connecter avec l'empreinte ou le visage (passkeys).
 //
@@ -14,29 +13,22 @@ import { sousDomaineDeHote } from "@/lib/espaceEcole.js";
 // src/lib/supabase.js). Le mot de passe reste TOUJOURS possible : la
 // biométrie est un raccourci, jamais le seul accès.
 //
-// ⚠️ LIÉE AU DOMAINE gesschool.gesprosn.org (Relying Party ID réglé dans le
-// tableau de bord Supabase). Changer de domaine rendrait inutilisables tous
-// les appareils activés.
-//
-// EN ATTENTE (v3.0.0, 17/12/2026) : pour l'adresse des écoles
-// (tuttank.gesprosn.org), passer le Relying Party ID à « gesprosn.org » et
-// ajouter l'origine de chaque école dans Supabase, PUIS retirer
-// `ESPACE_SANS_BIOMETRIE` ci-dessous. D'ici là, le bouton est masqué sur
-// l'adresse d'une école (il y renverrait une erreur).
-const ESPACE_SANS_BIOMETRIE = true;
-const surEspaceEcole = () => ESPACE_SANS_BIOMETRIE && typeof window !== "undefined"
-  && !!sousDomaineDeHote(window.location.hostname);
-
+// ⚠️ LIÉE AU DOMAINE COMMUN gesprosn.org (Relying Party ID réglé dans le
+// tableau de bord Supabase, passé de gesschool.gesprosn.org à gesprosn.org
+// le 17/12/2026, v3.1.2) : elle vaut pour gesschool.gesprosn.org ET pour
+// l'adresse de chaque école (tuttank.gesprosn.org…), dont l'ORIGINE doit
+// être ajoutée dans Supabase (Authentication → Passkeys) à chaque nouvelle
+// école. Changer encore de domaine rendrait inutilisables tous les
+// appareils activés.
 const CLE_INVITE = "gs_bio_invite"; // « non » (refusée) | « fait » (activée ici)
 
 /** Le navigateur sait-il faire du WebAuthn ? (bouton de connexion) */
 export function biometrieSupportee() {
-  return typeof window !== "undefined" && !!window.PublicKeyCredential && !surEspaceEcole();
+  return typeof window !== "undefined" && !!window.PublicKeyCredential;
 }
 
 /** Ce téléphone a-t-il un capteur (empreinte, visage, code) ? (invitation) */
 export async function capteurDisponible() {
-  if (surEspaceEcole()) return false;
   try {
     return !!(await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.());
   } catch { return false; }
