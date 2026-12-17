@@ -3,7 +3,7 @@
 Guide d'utilisation pas à pas, de la création de l'école à l'usage quotidien.
 Application web (PWA) : utilisable sur ordinateur, tablette et téléphone, depuis un navigateur — installable comme une application.
 
-> **Version 2.327 · mise à jour du 16 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
+> **Version 2.328 · mise à jour du 16 décembre 2026.** Cette édition intègre ce qui a été construit après la visite d'établissement : circuit du bulletin et procès-verbal du conseil de classe, suivi des acquis au préscolaire, programmation officielle de l'IEF, photos d'élèves, indicateur de paiement, paliers d'établissement, présence par séance au supérieur, paiement anticipé des parents et situation des paiements. Les **52 écrans** du menu y sont décrits, et une épreuve automatique refuse qu'un écran neuf parte en production sans sa page de manuel.
 >
 > **Où le retrouver** : dans l'application, lien **📖 Aide & mode d'emploi** en bas de la barre latérale (ou dans le menu **Compte** sur téléphone), qui ouvre la page d'aide — ce manuel y est le dernier lien.
 
@@ -1063,7 +1063,7 @@ Dans **Cahier de textes**, le bouton **📋 Reprendre la programmation** liste l
 
 ### 21.3 Ce que voient les parents
 
-Chez le parent, tuile **Programme** : le **📘 Programme du mois** du **niveau réel de son enfant** (CI pour un élève de CI dans « CI/CP A »), avec le programme commun aux deux niveaux s'il y en a un, jamais celui de l'autre niveau. Le mois en cours s'ouvre par défaut, les autres mois publiés se choisissent d'un clic, il s'ouvre sur **Cette semaine** (les contenus de la semaine en cours et ceux prévus pour tout le mois), **Tout le mois** affiche le reste, et le programme s'imprime. La semaine se compte simplement : du 1er au 7 = semaine 1, du 8 au 14 = semaine 2, etc. Tant que rien n'est importé pour son niveau, le parent lit simplement « L'école n'a pas encore publié le programme… ».
+Chez le parent, tuile **Programme** : le **📘 Programme du mois** du **niveau réel de son enfant** (CI pour un élève de CI dans « CI/CP A »), avec le programme commun aux deux niveaux s'il y en a un, jamais celui de l'autre niveau. Le mois en cours s'ouvre par défaut, les autres mois publiés se choisissent d'un clic, il s'ouvre sur **Cette semaine** (les contenus de la semaine en cours et ceux prévus pour tout le mois), **Tout le mois** affiche le reste, et le programme s'imprime. La semaine se compte simplement : du 1er au 7 = semaine 1, du 8 au 14 = semaine 2, etc. Tant que rien n'est importé pour son niveau, le parent lit simplement « L'école n'a pas encore publié le programme… ». **Résumé pour les parents** (depuis la v2.328.0) : quand l'école en a mis un, chaque domaine commence par quelques lignes en langage courant (« Ce mois-ci, votre enfant apprend à… ») ; **Voir le détail officiel** déplie le programme de l'IEF. ⚠️ Réimporter un mois depuis l'écran Programmation remplace ce mois et efface son résumé. L'**en-tête** des documents est mieux lu : « MOIS AVRIL » (sans « de »), « D’OCTOBRE », « DECEMBRE » sans accent, « CE 1 » avec une espace.
 
 ---
 

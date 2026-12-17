@@ -52,6 +52,19 @@ test("🔴 un cours inconnu reste null — on n'attrape pas trois lettres au has
   assert.equal(lireEntete("COURS……………… TERMINALE S2").cours, null);
 });
 
+test("🔴 les en-têtes réels de Tut'Tank (16/12/2026) : « de » absent, apostrophe typographique, sans accent, « CE 1 »", async () => {
+  const { lireEntete } = await P();
+  // Formes relevées dans les 54 planifications de l'année : la première
+  // lecture manquait le mois dans 28 d'entre elles.
+  assert.deepEqual(lireEntete("COURS………………………… CIPLANIFICATION DU MOIS AVRIL ANNEE SCOLAIRE"), { mois: 4, cours: "CI" });
+  assert.equal(lireEntete("CIPLANIFICATION DU MOIS D’OCTOBRE ANNEE").mois, 10);
+  assert.equal(lireEntete("PLANIFICATION DU MOIS DECEMBRE…").mois, 12, "« DE » de DECEMBRE n'est pas une préposition");
+  assert.equal(lireEntete("PLANIFICATION DU MOIS DE DECEMBRE").mois, 12);
+  assert.equal(lireEntete("PLANIFICATION DU MOIS FEVRIER").mois, 2);
+  assert.equal(lireEntete("PLANIFICATION DU MOIS DE MAI . ANNEE").mois, 5);
+  assert.equal(lireEntete("COURS……… CE 1PLANIFICATION DU MOIS DECEMBRE").cours, "CE1");
+});
+
 test("ce qu'on ne sait pas lire reste null — on ne devine pas", async () => {
   const { lireEntete } = await P();
   assert.deepEqual(lireEntete("IEF DE SANGALKAM. ECOLE ELEMENTAIRE"), { mois: null, cours: null });

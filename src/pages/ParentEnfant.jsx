@@ -989,7 +989,9 @@ function ProgrammeDuMois({ eleveId }) {
     let vivant = true;
     setErreur("");
     enfantProgramme(eleveId, mois)
-      .then((d) => { if (vivant) { setDonnees(d); setOuvert(0); } })
+      //  Avec des résumés (mig. 245), tout se lit fermé : le résumé suffit au
+      //  parent, le détail officiel s'ouvre d'un geste.
+      .then((d) => { if (vivant) { setDonnees(d); setOuvert((d?.domaines || []).some((x) => x.resume) ? -1 : 0); } })
       .catch((e) => { if (vivant) setErreur(messageErreur(e)); });
     return () => { vivant = false; };
   }, [eleveId, mois]);
@@ -1011,7 +1013,7 @@ function ProgrammeDuMois({ eleveId }) {
   const domaines = parSemaine
     ? donnees.domaines
       .map((d) => ({ ...d, lignes: (d.lignes || []).filter((l) => l.semaine == null || l.semaine === semaineCourante) }))
-      .filter((d) => d.lignes.length > 0)
+      .filter((d) => d.lignes.length > 0 || d.resume)
     : donnees.domaines;
 
   return (
@@ -1035,7 +1037,7 @@ function ProgrammeDuMois({ eleveId }) {
       {semaineCourante && donnees.domaines.length > 0 && (
         <div className="no-print mt-2 inline-flex rounded-lg bg-creme p-0.5 text-xs font-medium">
           {[[false, `Cette semaine (sem. ${semaineCourante})`], [true, "Tout le mois"]].map(([v, lib]) => (
-            <button key={lib} type="button" onClick={() => { setToutLeMois(v); setOuvert(0); }}
+            <button key={lib} type="button" onClick={() => { setToutLeMois(v); setOuvert(donnees.domaines.some((x) => x.resume) ? -1 : 0); }}
               className={`min-h-10 rounded-md px-3 ${toutLeMois === v ? "bg-white text-navy-900 shadow-sm" : "text-navy-900/55"}`}>
               {lib}
             </button>
@@ -1056,10 +1058,25 @@ function ProgrammeDuMois({ eleveId }) {
         <div className="mt-2 divide-y divide-navy-900/10">
           {domaines.map((d, i) => (
             <div key={d.domaine} className="py-2.5">
-              <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)}
-                className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy-900">
-                {d.domaine}<span className="no-print text-navy-900/40">{ouvert === i ? "▾" : "▸"}</span>
-              </button>
+              {d.resume ? (
+                <>
+                  {/*  Le résumé pour les parents (mig. 245), puis le détail
+                       officiel de l'IEF, replié. */}
+                  <h4 className="text-sm font-semibold text-navy-900">{enPhrase(d.domaine)}</h4>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-navy-900/80">{d.resume}</p>
+                  {d.lignes.length > 0 && (
+                    <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
+                      className="no-print mt-1.5 min-h-10 text-xs font-semibold text-navy-700">
+                      {ouvert === i ? "▾ Masquer le détail officiel" : "▸ Voir le détail officiel"}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)}
+                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy-900">
+                  {enPhrase(d.domaine)}<span className="no-print text-navy-900/40">{ouvert === i ? "▾" : "▸"}</span>
+                </button>
+              )}
               <div className={ouvert === i ? "" : "hidden print:block"}>
                 <LignesProgramme lignes={d.lignes} semaineCourante={parSemaine ? null : semaineCourante} />
               </div>

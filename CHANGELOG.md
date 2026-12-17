@@ -5,6 +5,12 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [2.328.0] — Résumés du programme pour les parents
+Demande de Tut'Tank du 16/12/2026. Migration 245.
+- **Résumé pour les parents** (mig. 245) : dans l'onglet **Programme** de l'enfant, chaque domaine commence par un résumé en langage courant ; le programme officiel de l'IEF se déplie avec **Voir le détail officiel**. Sans résumé, rien ne change.
+- **Programmes de Tut'Tank** : l'année entière (octobre à juin) du CI au CM2, chacun avec ses résumés, importée par l'école.
+- **Lecture des documents de l'IEF** : le mois est reconnu dans « MOIS AVRIL » (sans « de »), « D’OCTOBRE » (apostrophe typographique), « DECEMBRE » ou « FEVRIER » sans accent, et le cours dans « CE 1 ». Avant, 28 des 54 documents de l'année demandaient de choisir le mois à la main.
+
 ## [2.327.0] — Choix WhatsApp des parents et menu de la semaine
 Demandes de Tut'Tank du 16/12/2026 (maquette `docs/maquette-tuttank.html` validée). Migration 244.
 - **Questionnaire WhatsApp** (mig. 244) : sur l'accueil parent, le bouton **WhatsApp** ouvre **Mes choix WhatsApp** au lieu d'une conversation. Le parent coche ce qu'il veut recevoir de l'école sur WhatsApp : annonces, absences et retards, relevé de notes, paiements et rappels, menu de la cantine, changement d'emploi du temps, sorties et événements, ou autre chose. Tant qu'il n'a pas répondu, une carte l'y invite. Rien n'est envoyé automatiquement.

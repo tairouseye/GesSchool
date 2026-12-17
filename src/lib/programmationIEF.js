@@ -82,7 +82,10 @@ export const MOIS = [
   ["5", "Mai"], ["6", "Juin"], ["7", "Juillet"], ["8", "Août"],
   ["9", "Septembre"], ["10", "Octobre"], ["11", "Novembre"], ["12", "Décembre"],
 ];
-const MOIS_PAR_NOM = Object.fromEntries(MOIS.map(([n, l]) => [l.toLowerCase(), Number(n)]));
+//  Sans accent : les en-têtes écrivent « DECEMBRE », « FEVRIER » (16/12/2026,
+//  programmes de Tut'Tank).
+const sansAccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const MOIS_PAR_NOM = Object.fromEntries(MOIS.map(([n, l]) => [sansAccent(l), Number(n)]));
 
 // Les cours que l'on sait reconnaître. ⚠️ Liste FERMÉE à dessein : le
 // document écrit « COURS…………… CM1PLANIFICATION » — sans espace ni
@@ -107,9 +110,13 @@ const COURS_TRIES = [...COURS_CONNUS].sort((a, b) => b.length - a.length);
  * recopiée toute l'année.
  */
 export function lireEntete(texte) {
-  const t = String(texte == null ? "" : texte).replace(/\s+/g, " ");
-  const m = t.match(/mois\s+d[eu']?\s*([A-Za-zÀ-ÿ]+)/i);
-  const mois = m ? MOIS_PAR_NOM[m[1].toLowerCase()] ?? null : null;
+  //  « CE 1 » → « CE1 » : le cours est parfois écrit avec une espace.
+  const t = String(texte == null ? "" : texte).replace(/\s+/g, " ").replace(/\b(CE|CM)\s+([12])/gi, "$1$2");
+  //  « MOIS DE AVRIL », « MOIS AVRIL », « MOIS D’OCTOBRE » (apostrophe
+  //  typographique) : le « de » est facultatif. ⚠️ Il n'est pris que suivi
+  //  d'une espace ou d'une apostrophe, sinon « DECEMBRE » perdrait son « DE ».
+  const m = t.match(/mois\s+(?:d[eu]\s+|d['’]\s*)?([A-Za-zÀ-ÿ]+)/i);
+  const mois = m ? MOIS_PAR_NOM[sansAccent(m[1])] ?? null : null;
   // Le cours suit « COURS », séparé par des points de conduite (… ou .).
   // ⚠️ On prend le JETON qui suit, puis on le confronte à la liste fermée —
   // on ne laisse pas une expression régulière décider. Un `(?![a-zà-ÿ])`
