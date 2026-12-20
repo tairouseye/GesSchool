@@ -150,6 +150,17 @@ export async function enfantBulletins(eleveId) {
   });
 }
 
+// Les moyennes officielles (bulletins publiés de l'année), SANS marquer le
+// bulletin « consulté » (mig. 249). `null` = on ne sait pas (migration absente,
+// lecture en échec) : la page Notes garde alors son simple lien.
+export async function enfantMoyennes(eleveId) {
+  return avecRepli(`enfantMoyennes:${eleveId}`, async () => {
+    const { data, error } = await supabase.rpc("enfant_moyennes", { p_eleve: eleveId });
+    if (error) throw error;
+    return data ?? null;
+  }).catch(() => null);
+}
+
 export async function enfantBulletinLignes(bulletinId) {
   return avecRepli(`enfantBulletinLignes:${bulletinId}`, async () => {
     const { data, error } = await supabase.rpc("enfant_bulletin_lignes", { p_bulletin: bulletinId });

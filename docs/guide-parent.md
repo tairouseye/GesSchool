@@ -45,7 +45,7 @@ Touchez la carte d'un enfant pour ouvrir sa **fiche** : chaque rubrique y dit d�
 | **Fournitures** | la liste, imprimable |
 | **Emploi du temps** | la semaine de votre enfant, en grille comme l'emploi du temps papier (heures × jours) |
 | **Cahier de textes** | les devoirs à faire, rangés par date de remise (« Pour demain »…), puis ce qui a été vu en classe |
-| **Notes** | les notes, évaluation par évaluation |
+| **Notes** | la moyenne générale du dernier bulletin, puis les notes par matière |
 | **Suivi des acquis** | au préscolaire, où en est votre enfant (voir plus bas) |
 | **Bulletins** | le bulletin de chaque trimestre, avec les appréciations et la décision |
 | **Absences** | et de quoi les **justifier** |

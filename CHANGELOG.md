@@ -5,6 +5,13 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.3.0] — Espace parents : la moyenne en tête, le programme replié
+Lot 3 de l'audit « parent pressé » du 20/12/2026. Migration **249**.
+- **Notes et bulletins** : la moyenne générale du dernier bulletin publié, le rang et la mention sont en tête, avec « Voir le bulletin ». Sans bulletin, la page dit « à la sortie du bulletin » au lieu d'ouvrir une page vide. Lire la moyenne ne marque pas le bulletin « consulté ».
+- **Programme du mois** : chaque domaine tient en deux lignes (nom et aperçu) ; un toucher ouvre le résumé, puis le détail officiel. L'impression garde tout.
+- 🔴 **Rang masqué par l'école** (Paramètres → Notation) : il restait visible sur le bulletin des parents. Corrigé en base et à l'écran.
+- Essai : `supabase/tests/essai_249.sql` (6 contrôles).
+
 ## [3.2.0] — Espace parents : l'essentiel en un écran
 Lot 2 de l'audit « parent pressé », maquette validée le 20/12/2026. Migration **248**.
 - **« À faire »**, en tête de l'accueil et pour tous les enfants : payer, justifier une absence ou un retard, lire un nouveau bulletin, avec un bouton par ligne. « ✓ Rien à faire aujourd'hui » ne s'affiche que si tout a pu être lu ; sinon, l'écran le dit et propose de réessayer.

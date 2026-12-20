@@ -3,7 +3,7 @@ import { useParams, Link, useOutletContext, useLocation } from "react-router-dom
 import {
   enfantNotes, enfantFactures, enfantAbsences, enfantEmploi, enfantFournitures,
   ecolePaiementInfos, declarerPaiement, televerserPreuve, enfantDeclarations, justifierAbsenceParent,
-  enfantBulletins, enfantBulletinLignes, demanderDocument, mesDemandes, TYPES_DOCUMENT,
+  enfantBulletins, enfantMoyennes, enfantBulletinLignes, demanderDocument, mesDemandes, TYPES_DOCUMENT,
   enfantCantine, enfantMenuCantine, enfantTransport, mesEnfants,
   alertesEnfant, marquerAlertesLues, monAccesNotes, demanderAccesNotes,
   enfantFactureDetail, avanceOptions, declarerAvance, enfantEcheancier, enfantProgramme,
@@ -74,6 +74,7 @@ export default function ParentEnfant() {
   const [declarations, setDeclarations] = useState([]);
   const [cahier, setCahier] = useState([]);
   const [bulletins, setBulletins] = useState([]);
+  const [moyennes, setMoyennes] = useState(null); // moyennes officielles (mig. 249) ; null = inconnues
   const [demandes, setDemandes] = useState([]);
   const [cantine, setCantine] = useState(null);
   const [menu, setMenu] = useState([]);
@@ -164,10 +165,10 @@ export default function ParentEnfant() {
         //  Le consentement (supérieur) se relit avec la rubrique : en cas
         //  d'échec, on n'affiche ni « aucune note » ni l'écran de demande.
         const charge = { notes: enfantNotes, bulletins: enfantBulletins, acquis: (e) => enfantAcquis(e, null) }[cle];
-        const [acc, d] = await Promise.all([monAccesNotes(id), charge(id)]);
+        const [acc, d, moy] = await Promise.all([monAccesNotes(id), charge(id), cle === "notes" ? enfantMoyennes(id) : null]);
         appliquer(() => {
           setAcces(acc);
-          if (cle === "notes") setNotes(d); else if (cle === "bulletins") setBulletins(d); else setAcquis(d);
+          if (cle === "notes") { setNotes(d); setMoyennes(moy); } else if (cle === "bulletins") setBulletins(d); else setAcquis(d);
         });
       }
       else if (cle === "cahier") { const d = await enfantCahier(id); appliquer(() => setCahier(d)); }
@@ -208,7 +209,7 @@ export default function ParentEnfant() {
     loadedRef.current = new Set();
     setEtats({});
     setErreur(""); setErreurInitiale(""); setInconnu(false);
-    setEnfant(null); setNotes([]); setBulletins([]); setAcquis([]); setADesAcquis(false);
+    setEnfant(null); setNotes([]); setMoyennes(null); setBulletins([]); setAcquis([]); setADesAcquis(false);
     setFactures([]); setEcheancier(undefined); setInfos({}); setDeclarations([]); setAbsences([]); setCahier([]);
     setEmploi([]); setFournitures([]); setAnnonces([]); setCantine(null); setMenu([]); setTransport(null);
     setAlertes({}); setAcces({ requiert: false, statut: null });
@@ -332,7 +333,7 @@ export default function ParentEnfant() {
       ) : etats[onglet].erreur ? (
         <ErreurRubrique message={etats[onglet].erreur} onReessayer={() => reessayer(onglet)} />
       ) : onglet === "notes" ? (
-        notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Notes notes={notes} lienBulletins={lienRubrique("bulletins")} />
+        notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Notes notes={notes} moyennes={moyennes} lienBulletins={lienRubrique("bulletins")} />
       ) : onglet === "bulletins" ? (
         notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Bulletins bulletins={bulletins} />
       ) : onglet === "acquis" ? (
@@ -564,8 +565,27 @@ const deuxDecimales = (v) => Number(v).toFixed(2).replace(".", ",");
 const moyenneFr = (m) => (m.sC ? nombreFr(m.sN / m.sC) : "—");
 const TONS_NOTE = { rouge: "bg-rose-100 text-rose-800", or: "bg-amber-100 text-amber-800", vert: "bg-emerald-100 text-emerald-800" };
 
-function Notes({ notes, lienBulletins }) {
-  if (notes.length === 0) return <Carte className="p-6 text-sm text-navy-900/50">Aucune note pour l&apos;instant.</Carte>;
+//  LA moyenne officielle en tête : celle du dernier bulletin publié, avec le
+//  rang si l'école l'affiche. Elle vient de la base, rien n'est calculé ici.
+function MoyenneOfficielle({ m, lien }) {
+  return (
+    <Link to={lien} className="block rounded-2xl bg-navy-900 p-4 text-creme transition active:scale-[.98]">
+      <span className="block text-sm text-creme/80">Moyenne générale · {m.periode}</span>
+      <span className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
+        <span className="font-display text-4xl font-bold">{deuxDecimales(m.moyenne)}<span className="text-base font-semibold">/{baremeDe(m)}</span></span>
+        <span className="text-base font-semibold">
+          {[m.rang ? `Rang ${m.rang}${m.effectif ? ` sur ${m.effectif}` : ""}` : null, m.mention].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+      <span className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-white text-sm font-semibold text-navy-900">Voir le bulletin</span>
+    </Link>
+  );
+}
+
+function Notes({ notes, moyennes, lienBulletins }) {
+  const derniere = moyennes?.length ? moyennes[moyennes.length - 1] : null;
+  const entete = derniere && <MoyenneOfficielle m={derniere} lien={lienBulletins} />;
+  if (notes.length === 0) return <div className="space-y-5">{entete}<Carte className="p-6 text-sm text-navy-900/60">Aucune note pour l&apos;instant.</Carte></div>;
   const parPeriode = {};
   for (const n of notes) {
     const p = (parPeriode[n.periode] ||= { ordre: n.ordre, matieres: {} });
@@ -579,15 +599,25 @@ function Notes({ notes, lienBulletins }) {
 
   return (
     <div className="space-y-5">
+      {entete}
       {periodes.map(([periode, p]) => {
         const matieres = Object.entries(p.matieres);
+        const officielle = moyennes?.find((m) => m.periode === periode);
         return (
           <Carte key={periode} className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-navy-900/10 px-4 py-3 sm:px-6">
               <h3 className="font-display font-semibold text-navy-900">{periode}</h3>
-              <Link to={lienBulletins} className="inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline-offset-2 hover:text-or-600 hover:underline">
-                Moyenne générale : voir le bulletin
-              </Link>
+              {/*  Déjà en tête pour la dernière période. Pas encore de bulletin :
+                   on le dit, au lieu d'un lien vers une page vide. */}
+              {!moyennes ? (
+                <Link to={lienBulletins} className="inline-flex min-h-11 items-center text-sm font-medium text-navy-700 underline-offset-2 hover:text-or-600 hover:underline">
+                  Moyenne générale : voir le bulletin
+                </Link>
+              ) : !officielle ? (
+                <span className="text-sm text-navy-900/60">Moyenne générale : à la sortie du bulletin</span>
+              ) : officielle !== derniere && (
+                <span className="text-sm font-semibold text-navy-900">Moyenne générale {deuxDecimales(officielle.moyenne)}/{baremeDe(officielle)}</span>
+              )}
             </div>
             {/*  Sur téléphone, une matière par ligne : le parent lit la moyenne
                  sans faire glisser un tableau. Le détail n'apparaît que s'il
@@ -636,8 +666,7 @@ function Notes({ notes, lienBulletins }) {
         );
       })}
       <p className="text-sm text-navy-900/50">
-        Moyennes par matière <b>provisoires</b>, sur 20 : elles évoluent avec les nouvelles notes.
-        La moyenne générale officielle, pondérée par les coefficients des matières, figure sur le bulletin publié par l&apos;école.
+        Les moyennes par matière, sur 20, évoluent avec les nouvelles notes. La moyenne générale est celle du bulletin de l&apos;école.
       </p>
     </div>
   );
@@ -818,10 +847,13 @@ function BulletinParent({ b, lignes }) {
           <p className="text-sm text-creme/60">Moyenne générale</p>
           <p className="font-display text-2xl font-bold">{b.moyenne != null ? deuxDecimales(b.moyenne) : "—"}<span className="text-sm font-normal">/{baremeDe(b)}</span></p>
         </div>
-        <div className="rounded-xl bg-or-500 p-4 text-navy-900">
-          <p className="text-sm text-navy-900/60">Rang</p>
-          <p className="font-display text-2xl font-bold">{b.rang ?? "—"}{b.effectif ? <span className="text-sm font-normal">/{b.effectif}</span> : ""}</p>
-        </div>
+        {/*  Absent quand l'école a choisi de ne pas afficher le rang (mig. 249). */}
+        {b.rang != null && (
+          <div className="rounded-xl bg-or-500 p-4 text-navy-900">
+            <p className="text-sm text-navy-900/60">Rang</p>
+            <p className="font-display text-2xl font-bold">{b.rang}{b.effectif ? <span className="text-sm font-normal">/{b.effectif}</span> : ""}</p>
+          </div>
+        )}
         <div className="rounded-xl border border-navy-900/15 p-4">
           <p className="text-sm text-navy-900/50">Mention</p>
           <p className="font-display text-xl font-bold text-navy-900">{b.mention || "—"}</p>
@@ -984,6 +1016,7 @@ function ProgrammeDuMois({ eleveId }) {
   const [mois, setMois] = useState(null);
   const [erreur, setErreur] = useState("");
   const [ouvert, setOuvert] = useState(0);
+  const [deplies, setDeplies] = useState([]); // domaines dont le résumé est ouvert
   const [toutLeMois, setToutLeMois] = useState(false);
 
   useEffect(() => {
@@ -992,7 +1025,7 @@ function ProgrammeDuMois({ eleveId }) {
     enfantProgramme(eleveId, mois)
       //  Avec des résumés (mig. 245), tout se lit fermé : le résumé suffit au
       //  parent, le détail officiel s'ouvre d'un geste.
-      .then((d) => { if (vivant) { setDonnees(d); setOuvert((d?.domaines || []).some((x) => x.resume) ? -1 : 0); } })
+      .then((d) => { if (vivant) { setDonnees(d); setDeplies([]); setOuvert((d?.domaines || []).some((x) => x.resume) ? -1 : 0); } })
       .catch((e) => { if (vivant) setErreur(messageErreur(e)); });
     return () => { vivant = false; };
   }, [eleveId, mois]);
@@ -1061,31 +1094,46 @@ function ProgrammeDuMois({ eleveId }) {
             <div key={d.domaine} className="py-2.5">
               {d.resume ? (
                 <>
-                  {/*  Le résumé pour les parents (mig. 245), puis le détail
-                       officiel de l'IEF, replié. */}
-                  <h4 className="text-sm font-semibold text-navy-900">{nomDomaine(d.domaine)}</h4>
-                  <ul className="mt-1.5 space-y-1 text-sm leading-snug text-navy-900/80">
-                    {pointsDuResume(d.resume).map((p, k) => (
-                      <li key={k} className="flex gap-2">
-                        <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-or-500" />
-                        <span>{p.etiquette && <b className="font-semibold text-navy-900">{p.etiquette} : </b>}{p.texte}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {d.lignes.length > 0 && (
-                    <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
-                      className="no-print mt-1.5 min-h-11 text-sm font-semibold text-navy-700">
-                      {ouvert === i ? "▾ Masquer le détail officiel" : "▸ Voir le détail officiel"}
+                  {/*  Tous les domaines tiennent sur l'écran : le nom et un
+                       aperçu ; le résumé (mig. 245) s'ouvre d'un geste, puis le
+                       détail officiel de l'IEF. À l'impression, tout paraît. */}
+                  <h4>
+                    <button type="button" aria-expanded={deplies.includes(d.domaine)}
+                      onClick={() => setDeplies((l) => (l.includes(d.domaine) ? l.filter((x) => x !== d.domaine) : [...l, d.domaine]))}
+                      className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-navy-900">
+                      <span className="min-w-0">
+                        <span className="block text-base font-semibold">{nomDomaine(d.domaine)}</span>
+                        {!deplies.includes(d.domaine) && (
+                          <span className="no-print line-clamp-1 text-sm font-normal text-navy-900/65">{pointsDuResume(d.resume).map((p) => p.etiquette || p.texte).join(" · ")}</span>
+                        )}
+                      </span>
+                      <span aria-hidden="true" className={`no-print shrink-0 text-xl text-navy-900/60 transition ${deplies.includes(d.domaine) ? "rotate-90" : ""}`}>›</span>
                     </button>
-                  )}
+                  </h4>
+                  <div className={deplies.includes(d.domaine) ? "" : "hidden print:block"}>
+                    <ul className="mt-1.5 space-y-1 text-sm leading-snug text-navy-900/80">
+                      {pointsDuResume(d.resume).map((p, k) => (
+                        <li key={k} className="flex gap-2">
+                          <span aria-hidden className="mt-[0.45em] h-1.5 w-1.5 shrink-0 rounded-full bg-or-500" />
+                          <span>{p.etiquette && <b className="font-semibold text-navy-900">{p.etiquette} : </b>}{p.texte}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {d.lignes.length > 0 && (
+                      <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
+                        className="no-print mt-1.5 min-h-11 text-sm font-semibold text-navy-700">
+                        {ouvert === i ? "▾ Masquer le détail officiel" : "▸ Voir le détail officiel"}
+                      </button>
+                    )}
+                  </div>
                 </>
               ) : (
                 <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)}
-                  className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy-900">
+                  className="flex min-h-12 w-full items-center justify-between text-left text-base font-semibold text-navy-900">
                   {nomDomaine(d.domaine)}<span className="no-print text-navy-900/40">{ouvert === i ? "▾" : "▸"}</span>
                 </button>
               )}
-              <div className={ouvert === i ? "" : "hidden print:block"}>
+              <div className={ouvert === i && (!d.resume || deplies.includes(d.domaine)) ? "" : "hidden print:block"}>
                 <LignesProgramme lignes={d.lignes} semaineCourante={parSemaine ? null : semaineCourante} />
               </div>
             </div>
