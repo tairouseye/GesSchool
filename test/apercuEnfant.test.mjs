@@ -92,3 +92,25 @@ test("l'aperçu n'appelle jamais enfant_bulletins (elle marque « consulté »)"
     assert.doesNotMatch(src, /enfantBulletins|enfant_bulletins/, `${f} ne doit pas lire les bulletins`);
   }
 });
+
+test("devoirs : seuls ceux de la date annoncée sont comptés", async () => {
+  const { resumeRubriques, cahierParRemise } = await A();
+  const cahier = [
+    { contenu: "Passé composé", devoirs: "Ex. 4", date_pour: "2026-11-04", matiere: "Français" },
+    { contenu: "Fractions", devoirs: "Leçon", date_pour: "2026-11-06", matiere: "Calcul" },
+    { contenu: "", devoirs: "Réciter", date_pour: "2026-11-04", matiere: "Poésie" },
+    { contenu: "L'eau", devoirs: "Schéma", date_pour: null, matiere: "Sciences" },
+  ];
+  assert.equal(resumeRubriques({ cahier }, MARDI).cahier.texte, "2 devoirs pour demain");
+  assert.equal(resumeRubriques({ cahier: cahier.slice(0, 2) }, MARDI).cahier.texte, "1 devoir pour demain");
+  const { groupes, lecons } = cahierParRemise(cahier, MARDI);
+  assert.deepEqual(groupes.map((g) => [g.titre, g.devoirs.length]), [["Pour demain", 2], ["Pour vendredi", 1]]);
+  //  Un devoir sans date n'est pas perdu : il reste sous sa leçon.
+  assert.deepEqual(lecons.map((l) => [l.matiere, l.devoirs]), [["Français", null], ["Calcul", null], ["Sciences", "Schéma"]]);
+});
+
+test("notes : un bulletin publié est nommé, pas seulement compté", async () => {
+  const { resumeRubriques } = await A();
+  assert.equal(resumeRubriques({ notes: [], alertes: { bulletin: 1 } }, MARDI).notes.texte, "Nouveau bulletin");
+  assert.equal(resumeRubriques({ notes: [], alertes: { bulletin: 1, note: 1 } }, MARDI).notes.texte, "Nouveau bulletin · 1 nouvelle note");
+});

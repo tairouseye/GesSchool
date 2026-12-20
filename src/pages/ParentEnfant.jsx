@@ -32,7 +32,7 @@ import Photo from "@/composants/Photo.jsx";
 import { enfantAcquis } from "@/lib/acquis.js";
 import { valeur as valeurAcquis } from "@/lib/acquisEchelle.js";
 import { messageErreur } from "@/lib/erreurs.js";
-import { resumeRubriques, tonNote } from "@/lib/apercuEnfant.js";
+import { resumeRubriques, tonNote, cahierParRemise } from "@/lib/apercuEnfant.js";
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
 import RecapAnnuel from "@/composants/RecapAnnuel.jsx";
@@ -281,14 +281,14 @@ export default function ParentEnfant() {
           aux enfants, la rubrique revient à la fiche. */}
       <div className="flex items-center justify-between gap-3">
         {onglet === null || inconnu ? (
-          <Link to="/parent" className="inline-flex min-h-10 items-center text-sm font-semibold text-navy-900">← Mes enfants</Link>
+          <Link to="/parent" className="inline-flex min-h-11 items-center text-sm font-semibold text-navy-900">← Mes enfants</Link>
         ) : (
-          <Link to={lienRubrique(null)} className="inline-flex min-h-10 items-center text-sm font-semibold text-navy-900">← {enfant?.prenom || "Mon enfant"}</Link>
+          <Link to={lienRubrique(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-navy-900">← {enfant?.prenom || "Mon enfant"}</Link>
         )}
         {enfant && nbEnfants > 1 && choisirEnfant && (
           <button type="button" onClick={choisirEnfant} aria-haspopup="dialog"
             aria-label={`Changer d'enfant (actuellement ${enfant.prenom} ${enfant.nom})`}
-            className="flex min-h-10 min-w-0 max-w-[11rem] items-center gap-2 rounded-full border border-navy-900/15 bg-white px-3 text-sm font-semibold text-navy-900">
+            className="flex min-h-11 min-w-0 max-w-[11rem] items-center gap-2 rounded-full border border-navy-900/15 bg-white px-3 text-sm font-semibold text-navy-900">
             <span className="truncate">{enfant.prenom}</span>
             <span aria-hidden="true" className="text-navy-900/60">▾</span>
           </button>
@@ -299,7 +299,7 @@ export default function ParentEnfant() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-or-500/40 bg-or-500/10 px-4 py-3 text-sm text-or-700" role="status">
           <span>Certaines informations n&apos;ont pas pu être chargées ({messageErreur(erreurInitiale)}).</span>
           <button type="button" onClick={relancerInitial}
-            className="min-h-10 rounded-lg border border-or-500/50 bg-white px-3 text-sm font-semibold text-navy-900 hover:border-or-600">
+            className="min-h-11 rounded-lg border border-or-500/50 bg-white px-3 text-sm font-semibold text-navy-900 hover:border-or-600">
             Réessayer
           </button>
         </div>
@@ -313,7 +313,7 @@ export default function ParentEnfant() {
           <p className="mx-auto mt-1 max-w-md text-sm text-navy-900/60">
             Cet enfant n&apos;est pas rattaché à votre compte. Revenez à la liste de vos enfants.
           </p>
-          <Link to="/parent" className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-navy-900 px-4 text-sm font-semibold text-creme">
+          <Link to="/parent" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-4 text-sm font-semibold text-creme">
             Mes enfants
           </Link>
         </Carte>
@@ -440,7 +440,7 @@ function TuilesEnfant({ eleveId, tuiles, badges, lienRubrique, pastille, accent,
       <div>
         <h3 className="mb-2 text-sm font-semibold text-navy-900/70">Autres rubriques</h3>
         <div className="flex flex-wrap gap-2">
-          {[...autres, { cle: "_compte", label: "Mot de passe", icone: "parametres", to: "/parent/compte" }].map((t) => {
+          {[...autres, { cle: "_compte", label: "Mon compte", icone: "parametres", to: "/parent/compte" }].map((t) => {
             const n = nombres[t.cle] || 0;
             return (
               <Link key={t.cle} to={t.to || lienRubrique(t.cle)}
@@ -560,6 +560,7 @@ function ErreurRubrique({ message, onReessayer }) {
 // barème).
 //  « 14,5 » et non « 14.50 » : la virgule, comme sur le bulletin.
 const nombreFr = (v) => String(Math.round(Number(v) * 100) / 100).replace(".", ",");
+const deuxDecimales = (v) => Number(v).toFixed(2).replace(".", ",");
 const moyenneFr = (m) => (m.sC ? nombreFr(m.sN / m.sC) : "—");
 const TONS_NOTE = { rouge: "bg-rose-100 text-rose-800", or: "bg-amber-100 text-amber-800", vert: "bg-emerald-100 text-emerald-800" };
 
@@ -661,7 +662,7 @@ function Emploi({ creneaux, enfant }) {
   if (semaine) {
     return (
       <div className="space-y-3">
-        <button type="button" onClick={() => setSemaine(false)} className="no-print min-h-10 text-sm font-semibold text-navy-700">← Voir jour par jour</button>
+        <button type="button" onClick={() => setSemaine(false)} className="no-print min-h-11 text-sm font-semibold text-navy-700">← Voir jour par jour</button>
         <Carte className="p-4">
           <GrilleEmploi creneaux={lignes}
             ecole={{ couleur_primaire: enfant?.couleur_primaire, couleur_secondaire: enfant?.couleur_secondaire }}
@@ -714,7 +715,7 @@ function Emploi({ creneaux, enfant }) {
       </Carte>
       {/*  La légende des couleurs reste dans « Voir toute la semaine », où
            elle sert ; ici chaque cours porte déjà son nom à côté de sa couleur. */}
-      <button type="button" onClick={() => setSemaine(true)} className="min-h-10 text-sm font-semibold text-navy-700">Voir toute la semaine</button>
+      <button type="button" onClick={() => setSemaine(true)} className="min-h-11 text-sm font-semibold text-navy-700">Voir toute la semaine</button>
     </div>
   );
 }
@@ -748,7 +749,7 @@ function Bulletins({ bulletins }) {
           <div>
             <p className="font-display font-semibold text-navy-900">{b.periode}</p>
             <p className="text-sm text-navy-900/60">
-              Moyenne {b.moyenne != null ? Number(b.moyenne).toFixed(2) : "—"}/{baremeDe(b)}
+              Moyenne {b.moyenne != null ? deuxDecimales(b.moyenne) : "—"}/{baremeDe(b)}
               {b.rang ? ` · Rang ${b.rang}${b.effectif ? "/" + b.effectif : ""}` : ""} · {b.mention || "—"}
             </p>
           </div>
@@ -801,9 +802,9 @@ function BulletinParent({ b, lignes }) {
           {lignes.map((l, i) => (
             <tr key={i} className="border-b border-navy-900/5">
               <td className="py-2 font-medium text-navy-900">{l.matiere}</td>
-              <td className="py-2 text-center font-mono">{l.moyenne != null ? Number(l.moyenne).toFixed(2) : "—"}</td>
+              <td className="py-2 text-center font-mono">{l.moyenne != null ? deuxDecimales(l.moyenne) : "—"}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.coefficient}</td>
-              <td className="py-2 text-center font-mono text-navy-900/60">{l.moyenne != null ? (Number(l.moyenne) * Number(l.coefficient)).toFixed(2) : "—"}</td>
+              <td className="py-2 text-center font-mono text-navy-900/60">{l.moyenne != null ? deuxDecimales(Number(l.moyenne) * Number(l.coefficient)) : "—"}</td>
               <td className="py-2 text-sm text-navy-900/70">{l.appreciation || ""}</td>
             </tr>
           ))}
@@ -815,7 +816,7 @@ function BulletinParent({ b, lignes }) {
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-xl bg-navy-900 p-4 text-creme">
           <p className="text-sm text-creme/60">Moyenne générale</p>
-          <p className="font-display text-2xl font-bold">{b.moyenne != null ? Number(b.moyenne).toFixed(2) : "—"}<span className="text-sm font-normal">/{baremeDe(b)}</span></p>
+          <p className="font-display text-2xl font-bold">{b.moyenne != null ? deuxDecimales(b.moyenne) : "—"}<span className="text-sm font-normal">/{baremeDe(b)}</span></p>
         </div>
         <div className="rounded-xl bg-or-500 p-4 text-navy-900">
           <p className="text-sm text-navy-900/60">Rang</p>
@@ -1038,7 +1039,7 @@ function ProgrammeDuMois({ eleveId }) {
         <div className="no-print mt-2 inline-flex rounded-lg bg-creme p-0.5 text-sm font-medium">
           {[[false, `Cette semaine (sem. ${semaineCourante})`], [true, "Tout le mois"]].map(([v, lib]) => (
             <button key={lib} type="button" onClick={() => { setToutLeMois(v); setOuvert(donnees.domaines.some((x) => x.resume) ? -1 : 0); }}
-              className={`min-h-10 rounded-md px-3 ${toutLeMois === v ? "bg-white text-navy-900 shadow-sm" : "text-navy-900/55"}`}>
+              className={`min-h-11 rounded-md px-3 ${toutLeMois === v ? "bg-white text-navy-900 shadow-sm" : "text-navy-900/55"}`}>
               {lib}
             </button>
           ))}
@@ -1073,7 +1074,7 @@ function ProgrammeDuMois({ eleveId }) {
                   </ul>
                   {d.lignes.length > 0 && (
                     <button type="button" onClick={() => setOuvert(ouvert === i ? -1 : i)} aria-expanded={ouvert === i}
-                      className="no-print mt-1.5 min-h-10 text-sm font-semibold text-navy-700">
+                      className="no-print mt-1.5 min-h-11 text-sm font-semibold text-navy-700">
                       {ouvert === i ? "▾ Masquer le détail officiel" : "▸ Voir le détail officiel"}
                     </button>
                   )}
@@ -1146,26 +1147,49 @@ function LignesProgramme({ lignes, semaineCourante }) {
   );
 }
 
+//  Les devoirs d'abord, par date de remise : c'est ce qu'un parent vient
+//  chercher le soir. Les leçons vues en classe suivent.
 function Cahier({ entrees }) {
-  if (entrees.length === 0) return <Carte className="p-6 text-sm text-navy-900/40">Aucune entrée dans le cahier de textes.</Carte>;
-  const fmtD = (d) => (d ? new Date(d).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "short" }) : "");
+  if (entrees.length === 0) return <Carte className="p-6 text-sm text-navy-900/60">Aucune entrée dans le cahier de textes.</Carte>;
+  const fmtD = (d) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }) : "");
+  const { groupes, lecons } = cahierParRemise(entrees);
   return (
-    <div className="space-y-3">
-      {entrees.map((e, i) => (
-        <Carte key={i} className="p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-sm text-or-600">{fmtD(e.date_seance)}</span>
-            {e.matiere && <span className="rounded-full bg-navy-900/5 px-2.5 py-0.5 text-sm font-medium text-navy-900/70">{e.matiere}</span>}
-          </div>
-          {e.contenu && <p className="mt-2 whitespace-pre-wrap text-sm text-navy-900/80">{e.contenu}</p>}
-          {e.devoirs && (
-            <p className="mt-1.5 whitespace-pre-wrap text-sm text-navy-900/80">
-              <b className="text-or-600">📘 Devoirs :</b> {e.devoirs}
-              {e.date_pour && <span className="ml-1 text-sm text-navy-900/50">(pour le {fmtD(e.date_pour)})</span>}
-            </p>
-          )}
-        </Carte>
+    <div className="space-y-5">
+      {groupes.length === 0 ? (
+        <Carte className="p-4 text-sm text-navy-900/70">Aucun devoir à venir.</Carte>
+      ) : groupes.map((g) => (
+        <section key={g.date} aria-label={`Devoirs ${g.titre.toLowerCase()}`}>
+          <h3 className="mb-2 flex items-baseline justify-between gap-2 font-display text-lg font-bold text-navy-900">
+            {g.titre} <span className="font-sans text-sm font-medium text-navy-900/60">{fmtD(g.date)}</span>
+          </h3>
+          <Carte className="divide-y divide-navy-900/5 border-l-4 border-l-or-500 px-4">
+            {g.devoirs.map((d, i) => (
+              <div key={i} className="py-3">
+                {d.matiere && <p className="text-sm font-semibold text-navy-900/70">{d.matiere}</p>}
+                <p className="whitespace-pre-wrap text-base text-navy-900">{d.devoirs}</p>
+              </div>
+            ))}
+          </Carte>
+        </section>
       ))}
+      {lecons.length > 0 && (
+        <section aria-label="Vu en classe">
+          <h3 className="mb-2 font-display text-lg font-bold text-navy-900">Vu en classe</h3>
+          <Carte className="divide-y divide-navy-900/5 px-4">
+            {lecons.map((e, i) => (
+              <div key={i} className="py-3">
+                <p className="text-sm text-navy-900/60">{fmtD(e.date_seance)}{e.matiere && <> · <span className="font-semibold">{e.matiere}</span></>}</p>
+                {e.contenu && <p className="mt-0.5 whitespace-pre-wrap text-sm text-navy-900/80">{e.contenu}</p>}
+                {e.devoirs && (
+                  <p className="mt-1 whitespace-pre-wrap text-sm text-navy-900/80">
+                    <b>Devoirs :</b> {e.devoirs}{e.date_pour && <span className="text-navy-900/60"> (pour le {fmtD(e.date_pour)})</span>}
+                  </p>
+                )}
+              </div>
+            ))}
+          </Carte>
+        </section>
+      )}
     </div>
   );
 }
@@ -1199,7 +1223,7 @@ function PiecesJointes({ fichiers }) {
       {liste.map((f) => (
         <li key={f.id}>
           <button type="button" onClick={() => ouvrir(f)}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-navy-900/10 bg-white px-2.5 py-1 text-sm text-navy-900/75 active:border-or-500">
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-navy-900/10 bg-white px-2.5 py-1 text-sm text-navy-900/75 active:border-or-500">
             📎 <span className="max-w-44 truncate">{f.nom_fichier}</span>
             <span className="text-navy-900/35">{poids(f.taille)}</span>
           </button>
@@ -1345,11 +1369,11 @@ function Fournitures({ items, enfant }) {
       {restants.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <a href={lienPartageWhatsApp(message)} target="_blank" rel="noreferrer"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white">
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white">
             Envoyer ce qui manque par WhatsApp
           </a>
           <button type="button" onClick={copier}
-            className="min-h-10 rounded-xl border border-navy-900/15 bg-white px-4 text-sm font-medium text-navy-900/70">
+            className="min-h-11 rounded-xl border border-navy-900/15 bg-white px-4 text-sm font-medium text-navy-900/70">
             {copie ? "Copié ✓" : "Copier la liste"}
           </button>
         </div>
@@ -1409,19 +1433,19 @@ function MoisParMois({ donnees, factures, declarations, devise, onDocument, onPa
               {(payerFacture || payerMois) && (
                 <button type="button" disabled={f && encours === f.id}
                   onClick={() => (payerFacture ? onPayer(f) : onPayerMois(l.mois))}
-                  className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-semibold text-creme disabled:opacity-60">
+                  className="min-h-11 rounded-lg bg-navy-900 px-3 py-1 text-sm font-semibold text-creme disabled:opacity-60">
                   {f && encours === f.id ? "…" : "Payer"}
                 </button>
               )}
               {l.factureId && (
                 <button type="button" onClick={() => onDocument({ id: l.factureId, type: "facture" })}
-                  className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/75 hover:border-or-500">
+                  className="min-h-11 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/75 hover:border-or-500">
                   Facture
                 </button>
               )}
               {l.paiementId && (
                 <button type="button" onClick={() => onDocument({ id: l.factureId, type: "recu", paiementId: l.paiementId })}
-                  className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
+                  className="min-h-11 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
                   Reçu
                 </button>
               )}
@@ -1629,7 +1653,7 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
 
       {visibles.length > 0 && ech && (
         <button type="button" onClick={() => setVoirFactures((v) => !v)} aria-expanded={voirFactures}
-          className="min-h-10 text-sm font-medium text-navy-700 underline-offset-2 hover:underline">
+          className="min-h-11 text-sm font-medium text-navy-700 underline-offset-2 hover:underline">
           {voirFactures ? "Masquer les factures" : `Voir les factures (${visibles.length})`}
         </button>
       )}
@@ -1675,24 +1699,24 @@ function Paiements({ factures, infos, declarations, eleveId, onChange }) {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   {payable && enLigne.actif && (
                     <button onClick={() => payerEnLigne(f, reste)} disabled={encours === f.id}
-                      className="min-h-10 rounded-lg bg-emerald-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-60">
+                      className="min-h-11 rounded-lg bg-emerald-600 px-3 py-1 text-sm font-medium text-white disabled:opacity-60">
                       {encours === f.id ? "…" : "💳 En ligne"}
                     </button>
                   )}
                   {payable && aDesNumeros && (
-                    <button onClick={() => setPayer({ ...f, reste })} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">
+                    <button onClick={() => setPayer({ ...f, reste })} className="min-h-11 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">
                       Déclarer un paiement
                     </button>
                   )}
                   {/* Le parent réclamait systématiquement sa facture au
                       secrétariat : il peut l'éditer lui-même, payée ou non. */}
                   <button onClick={() => setFactureDoc({ id: f.id, type: "facture" })}
-                    className="min-h-10 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/70 hover:border-or-500">
+                    className="min-h-11 rounded-lg border border-navy-900/15 px-3 py-1 text-sm font-medium text-navy-900/70 hover:border-or-500">
                     🧾 Facture
                   </button>
                   {aDesRecus(f) && (
                     <button onClick={() => setFactureDoc({ id: f.id, type: "recu", paiementId: f.dernier_paiement_id })}
-                      className="min-h-10 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
+                      className="min-h-11 rounded-lg border border-emerald-600/30 px-3 py-1 text-sm font-medium text-emerald-700 hover:border-emerald-600">
                       ✅ {nbRecus > 1 ? `Reçus (${nbRecus})` : "Reçu"}
                     </button>
                   )}
@@ -2147,7 +2171,7 @@ function Absences({ absences, onChange }) {
           <div className="flex items-center gap-3">
             <span className={`text-sm font-medium ${ton[a.statut] || ""}`}>{lib[a.statut] || a.statut}</span>
             {a.statut === "non_justifie" && (
-              <button onClick={() => setJustif(a)} className="min-h-10 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">Justifier</button>
+              <button onClick={() => setJustif(a)} className="min-h-11 rounded-lg bg-navy-900 px-3 py-1 text-sm font-medium text-creme">Justifier</button>
             )}
           </div>
         </Carte>

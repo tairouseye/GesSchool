@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { mesNotifications, marquerLue, marquerToutesLues, mesEnfants } from "@/lib/parent.js";
 //  L'interrupteur de notifications est partagé avec l'espace étudiant.
 import ActivationPush from "@/composants/ActivationPush.jsx";
-import { Carte, Alerte, Bouton, EtatVide, SkeletonListe } from "@/composants/ui.jsx";
+import { Alerte, Bouton, EtatVide, SkeletonListe } from "@/composants/ui.jsx";
 
 const fmt = (d) =>
   d ? new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
@@ -78,19 +78,18 @@ export default function ParentNotifications() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-end">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-bold text-navy-900">Alertes</h1>
+          <p className="text-sm text-navy-900/60">
+            {chargement || echec ? "" : nonLues > 0 ? `${nonLues} nouvelle${nonLues > 1 ? "s" : ""}` : "Tout est à jour."}
+          </p>
+        </div>
         {nonLues > 0 && (
           <Bouton variante="fantome" disabled={action === "toutes"} onClick={() => marquer("toutes", marquerToutesLues)}>
             {action === "toutes" ? "…" : "Tout marquer comme lu"}
           </Bouton>
         )}
-      </div>
-
-      <div>
-        <h1 className="font-display text-2xl font-bold text-navy-900">Alertes</h1>
-        <p className="text-sm text-navy-900/60">
-          {chargement || echec ? "" : nonLues > 0 ? `${nonLues} non lue(s)` : "Tout est à jour."}
-        </p>
       </div>
 
       <Alerte ton="erreur">{erreur}</Alerte>
@@ -109,11 +108,8 @@ export default function ParentNotifications() {
       ) : (
         <div className="space-y-2">
           {items.map((n) => (
-            <Carte
-              key={n.id}
-              className={`flex items-start gap-3 p-4 ${n.lu ? "" : "border-l-4 border-l-or-500"}`}
-            >
-              <span className="text-xl">{ICONE(n.titre)}</span>
+            <LigneAlerte key={n.id} alerte={n} occupe={action === n.id} onLue={() => marquer(n.id, () => marquerLue(n.id))}>
+              <span aria-hidden="true" className="text-xl">{ICONE(n.titre)}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold text-navy-900">{n.titre}</p>
@@ -124,33 +120,36 @@ export default function ParentNotifications() {
                   ) : enfants.length > 1 && !n.eleve_id ? (
                     // Une alerte d'établissement ne vise aucun enfant : le
                     // dire évite que l'absence de nom passe pour un oubli.
-                    <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-[13px] font-medium text-navy-900/50">
+                    <span className="rounded-full bg-navy-900/5 px-2 py-0.5 text-[13px] font-medium text-navy-900/70">
                       Toute l&apos;école
                     </span>
                   ) : null}
                   {!n.lu && <span className="rounded-full bg-or-500/15 px-2 py-0.5 text-[13px] font-medium text-or-600">nouveau</span>}
                 </div>
                 {n.message && <p className="text-sm text-navy-900/70">{n.message}</p>}
-                <p className="mt-1 text-sm text-navy-900/40">{fmt(n.created_at)}</p>
+                <p className="mt-1 text-sm text-navy-900/60">{fmt(n.created_at)}</p>
               </div>
-              <div className="flex shrink-0 flex-col items-end gap-1.5">
-                {lienAlerte(n) && (
-                  <Link to={lienAlerte(n)} onClick={() => { if (!n.lu) marquerLue(n.id).catch(() => {}); }}
-                    className="inline-flex min-h-10 items-center rounded-lg bg-navy-900 px-3 text-sm font-semibold text-creme hover:bg-navy-800">
-                    Voir
-                  </Link>
-                )}
-                {!n.lu && (
-                  <button onClick={() => marquer(n.id, () => marquerLue(n.id))} disabled={action === n.id}
-                    className="min-h-10 px-1 text-sm text-navy-700 hover:text-or-600 disabled:opacity-50">
-                    {action === n.id ? "…" : "marquer lu"}
-                  </button>
-                )}
-              </div>
-            </Carte>
+            </LigneAlerte>
           ))}
         </div>
       )}
     </div>
   );
+}
+
+//  Toute la ligne se touche : elle ouvre la rubrique et marque l'alerte lue.
+//  Deux boutons par alerte (« Voir », « marquer lu ») demandaient de viser.
+//  Sans rubrique où aller, la toucher la marque simplement lue.
+function LigneAlerte({ alerte: n, occupe, onLue, children }) {
+  const classe = `flex w-full items-start gap-3 rounded-2xl border border-navy-900/10 bg-white p-4 text-left ${n.lu ? "" : "border-l-4 border-l-or-500"}`;
+  const lien = lienAlerte(n);
+  if (lien) {
+    return (
+      <Link to={lien} onClick={() => { if (!n.lu) marquerLue(n.id).catch(() => {}); }} className={`${classe} transition active:scale-[.98]`}>
+        {children}<span aria-hidden="true" className="self-center text-xl text-navy-900/60">›</span>
+      </Link>
+    );
+  }
+  if (n.lu) return <div className={classe}>{children}</div>;
+  return <button type="button" onClick={onLue} disabled={occupe} title="Marquer comme lue" className={`${classe} transition active:scale-[.98] disabled:opacity-50`}>{children}</button>;
 }

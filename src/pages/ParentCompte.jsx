@@ -56,8 +56,21 @@ export default function ParentCompte() {
         </p>
       </Carte>
 
+      {/* Connexion par empreinte ou visage (maquette, écran ④). */}
       <Carte className="p-6">
-        <h2 className="font-display text-base font-semibold text-navy-900">Changer mon mot de passe</h2>
+        <h2 className="mb-3 font-display text-base font-semibold text-navy-900">👆 Connexion par empreinte ou visage</h2>
+        <GestionBiometrie />
+      </Carte>
+
+      <ChoixSms />
+
+      {/*  Replié : on change rarement de mot de passe, et il occupait tout
+           l'écran à l'ouverture (audit du 20/12/2026). */}
+      <Carte className="px-6 py-2">
+       <details className="group">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-display text-base font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">
+          Changer mon mot de passe <span aria-hidden="true" className="transition group-open:rotate-90">›</span>
+        </summary>
         <p className="mt-1 text-sm text-navy-900/50">Au moins 8 caractères. Choisissez-en un que vous retiendrez.</p>
         <form onSubmit={soumettre} className="mt-4 max-w-sm space-y-4">
           <div>
@@ -85,14 +98,8 @@ export default function ParentCompte() {
             {enCours ? "Enregistrement…" : "Modifier le mot de passe"}
           </Bouton>
         </form>
-      </Carte>
-
-      <ChoixSms />
-
-      {/* Connexion par empreinte ou visage (maquette, écran ④). */}
-      <Carte className="p-6">
-        <h2 className="mb-3 font-display text-base font-semibold text-navy-900">👆 Connexion par empreinte ou visage</h2>
-        <GestionBiometrie />
+        <div className="h-4" />
+       </details>
       </Carte>
     </div>
   );

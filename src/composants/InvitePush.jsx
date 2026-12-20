@@ -63,12 +63,12 @@ export default function InvitePush({ compact = false }) {
         </p>
         {!besoinInstalliOS && (
           <button onClick={activer} disabled={occupe}
-            className="min-h-10 shrink-0 rounded-lg bg-navy-900 px-3.5 text-sm font-semibold text-creme disabled:opacity-60">
+            className="min-h-11 shrink-0 rounded-lg bg-navy-900 px-3.5 text-sm font-semibold text-creme disabled:opacity-60">
             {occupe ? "…" : "Activer"}
           </button>
         )}
         <button onClick={plusTard} aria-label="Plus tard" title="Plus tard"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-xl leading-none text-navy-900/60 hover:text-navy-900">
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-xl leading-none text-navy-900/60 hover:text-navy-900">
           ×
         </button>
       </div>

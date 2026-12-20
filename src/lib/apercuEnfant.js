@@ -106,6 +106,25 @@ export function aVenir({ factures = [], cahier = [] } = {}, now = new Date(), n 
   return Object.values(parDate).sort((a, b) => a.date.localeCompare(b.date)).slice(0, n);
 }
 
+/**
+ * Le cahier de textes tel qu'un parent le lit : ce qu'il reste à FAIRE, rangé
+ * par date de remise, puis ce qui a été vu en classe. Un devoir à venir n'est
+ * pas répété sous sa leçon ; un devoir passé ou sans date y reste.
+ */
+export function cahierParRemise(cahier = [], now = new Date()) {
+  const dv = devoirsAVenir(cahier, now);
+  const groupes = [];
+  for (const d of dv) {
+    const g = groupes.at(-1);
+    if (g?.date === d.date_pour) g.devoirs.push(d);
+    else { const q = pourQuand(d.date_pour, now); groupes.push({ date: d.date_pour, titre: q.charAt(0).toUpperCase() + q.slice(1), devoirs: [d] }); }
+  }
+  const lecons = (Array.isArray(cahier) ? cahier : [])
+    .map((c) => (dv.includes(c) ? { ...c, devoirs: null } : c))
+    .filter((c) => String(c.contenu || "").trim() || String(c.devoirs || "").trim());
+  return { groupes, lecons };
+}
+
 const pl = (n, mot, motPl = `${mot}s`) => `${n} ${n > 1 ? motPl : mot}`;
 const JOURS = ["", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
@@ -136,12 +155,19 @@ export function resumeRubriques(d = {}, now = new Date()) {
   if (d.notes) {
     const nouvelles = Number(d.alertes?.note || 0);
     const der = dernieresNotes(d.notes, 1)[0];
-    r.notes = nouvelles > 0 ? { texte: pl(nouvelles, "nouvelle note", "nouvelles notes"), ton: "or" }
+    //  Le bulletin se lit depuis cette rubrique : sa pastille y est comptée,
+    //  il faut donc le NOMMER (« 2 » au-dessus de « 1 nouvelle note »).
+    r.notes = Number(d.alertes?.bulletin || 0) > 0
+      ? { texte: `Nouveau bulletin${nouvelles > 0 ? ` · ${pl(nouvelles, "nouvelle note", "nouvelles notes")}` : ""}`, ton: "or" }
+      : nouvelles > 0 ? { texte: pl(nouvelles, "nouvelle note", "nouvelles notes"), ton: "or" }
       : der ? { texte: `Dernière : ${der.matiere} ${fmtNote(der.valeur)}/${fmtNote(der.bareme)}` } : null;
   }
   if (d.cahier) {
     const dv = devoirsAVenir(d.cahier, now);
-    r.cahier = dv.length > 0 ? { texte: `${pl(dv.length, "devoir")} ${pourQuand(dv[0].date_pour, now)}`, ton: "or" } : { texte: "Aucun devoir à venir" };
+    //  ⚠️ Seulement les devoirs de la date annoncée : tous les compter disait
+    //  « 2 devoirs pour demain » quand le second était pour samedi.
+    const proches = dv.filter((x) => x.date_pour === dv[0].date_pour).length;
+    r.cahier = dv.length > 0 ? { texte: `${pl(proches, "devoir")} ${pourQuand(dv[0].date_pour, now)}`, ton: "or" } : { texte: "Aucun devoir à venir" };
   }
   if (d.emploi) {
     const j = jourSemaine(now);

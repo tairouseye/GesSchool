@@ -106,7 +106,7 @@ export function Bouton({ children, variante = "primaire", className = "", ...pro
   };
   return (
     <button
-      className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition ${variantes[variante]} ${className}`}
+      className={`rounded-lg px-4 py-2.5 text-sm font-semibold transition max-lg:min-h-11 ${variantes[variante]} ${className}`}
       {...props}
     >
       {children}

@@ -44,7 +44,7 @@ Touchez **Toutes les rubriques** : la carte **Scolarité** montre ce qui est pay
 | **Paiements** | vos factures, et comment les régler |
 | **Fournitures** | la liste, imprimable |
 | **Emploi du temps** | la semaine de votre enfant, en grille comme l'emploi du temps papier (heures × jours) |
-| **Cahier de textes** | ce qui a été fait en classe, et les devoirs |
+| **Cahier de textes** | les devoirs à faire, rangés par date de remise (« Pour demain »…), puis ce qui a été vu en classe |
 | **Notes** | les notes, évaluation par évaluation |
 | **Suivi des acquis** | au préscolaire, où en est votre enfant (voir plus bas) |
 | **Bulletins** | le bulletin de chaque trimestre, avec les appréciations et la décision |

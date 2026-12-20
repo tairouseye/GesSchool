@@ -5,6 +5,15 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.1.3] — Espace parents : corrections rapides
+Lot 1 de l'audit « parent pressé » du 20/12/2026. Aucune migration.
+- **Fiche de l'enfant** : « 1 devoir pour demain » ne compte plus que les devoirs de cette date (un devoir pour samedi était compté avec ceux de demain). Un bulletin publié est nommé : « Nouveau bulletin ».
+- **Cahier de textes** : les devoirs d'abord, par date de remise (« Pour demain », « Pour vendredi »…), puis « Vu en classe ».
+- **Alertes** : toucher une alerte l'ouvre et la marque lue ; les deux boutons par ligne disparaissent. « 2 nouvelles » au lieu de « 2 non lue(s) ».
+- **Mon compte** : empreinte et SMS en premier, le changement de mot de passe est replié. Le raccourci « Mot de passe » de la fiche s'appelle « Mon compte ».
+- **Bulletins** : virgule au lieu du point (15,12/20).
+- **Boutons** : 44 points de haut au moins sur téléphone.
+
 ## [3.1.2] — Empreinte et visage sur l'adresse de l'école
 - **Connexion par empreinte ou visage sur tuttank.gesprosn.org** : bouton « Empreinte ou visage » sous « Se connecter » (pas pendant la première connexion par code), invitation après connexion et gestion des appareils dans Mon compte, comme sur gesschool.gesprosn.org.
 - Les passkeys passent du domaine `gesschool.gesprosn.org` au domaine commun **`gesprosn.org`** (réglage Supabase, origines gesschool et tuttank). Le seul appareil déjà activé doit être réactivé une fois (après une connexion par mot de passe). Nouvelle école = ajouter son origine dans Supabase.
