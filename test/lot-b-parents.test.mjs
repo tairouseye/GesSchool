@@ -6,10 +6,10 @@ import { readFileSync, readdirSync } from "node:fs";
 
 const lire = (f) => readFileSync(f, "utf8");
 
-test("accueil : plus de rangée d'onglets ni de phrase d'introduction, carte « Ouvrir la fiche »", () => {
+test("accueil : plus de rangée d'onglets ni de phrase d'introduction, toute la carte ouvre la fiche", () => {
   const A = lire("src/pages/ParentAccueil.jsx");
   assert.doesNotMatch(A, /OngletsEnfant|en un coup d&apos;œil/);
-  assert.match(A, /Ouvrir la fiche \{/);
+  assert.ok(A.includes("<Link to={`/parent/enfant/${e.eleve_id}`}"));
 });
 
 test("bandeau des notifications d'une ligne chez les parents", () => {

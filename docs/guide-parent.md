@@ -31,13 +31,13 @@ Tous vos enfants inscrits sous ce numéro apparaissent d'un coup. **Ensuite**, v
 
 ## 2. Suivre votre enfant
 
-**L'accueil montre l'essentiel d'un enfant.** Vos enfants sont en pastilles en haut : touchez un prénom pour changer d'enfant, **+** pour en ajouter un. Dessous :
+**L'accueil montre l'essentiel de tous vos enfants, sur un écran.**
 
-- le **cours en ce moment** (ou le prochain) ;
-- **À régler**, avec le bouton **Payer** ; la **dernière note** ; les **absences** (et combien sont à justifier) ; les **devoirs** à venir ;
-- les **dernières notes** et ce qui arrive bientôt (échéances, devoirs).
+- **À faire** : ce qui vous attend, avec un bouton. **Payer**, **Justifier** une absence, **Voir** un nouveau bulletin. S'il n'y a rien : « ✓ Rien à faire aujourd'hui ».
+- **Une carte par enfant** : les devoirs à rendre, la dernière note, et les horaires du prochain jour de classe. Une ligne manque ? L'école n'a pas saisi cette information.
+- Plus bas : écrire à l'école, vos choix WhatsApp, la cantine du jour, la dernière annonce et **+ Ajouter un enfant**.
 
-Touchez **Toutes les rubriques** : la carte **Scolarité** montre ce qui est payé et ce qui reste, puis chaque rubrique dit déjà ce qu'elle contient — par exemple « 2 devoirs pour lundi » ou « 1 à justifier ».
+Touchez la carte d'un enfant pour ouvrir sa **fiche** : chaque rubrique y dit déjà ce qu'elle contient, par exemple « 2 devoirs pour lundi » ou « 1 à justifier ».
 
 | Rubrique | Ce que vous y trouvez |
 |---|---|

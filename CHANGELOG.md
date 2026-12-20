@@ -5,6 +5,16 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.2.0] — Espace parents : l'essentiel en un écran
+Lot 2 de l'audit « parent pressé », maquette validée le 20/12/2026. Migration **248**.
+- **« À faire »**, en tête de l'accueil et pour tous les enfants : payer, justifier une absence ou un retard, lire un nouveau bulletin, avec un bouton par ligne. « ✓ Rien à faire aujourd'hui » ne s'affiche que si tout a pu être lu ; sinon, l'écran le dit et propose de réessayer.
+- **Une carte par enfant**, sans avoir à en changer : les devoirs à rendre, la dernière note, les horaires du prochain jour de classe. Une information que l'école ne saisit pas n'a pas de ligne.
+- Les absences de plus de 30 jours ne sont plus des tâches de l'accueil ; elles restent sur la fiche. Un paiement déjà déclaré est affiché sans être compté comme à faire.
+- **« Justifier »** ouvre directement le formulaire de l'absence.
+- Le bandeau des notifications, la cantine, la messagerie, WhatsApp et la dernière annonce viennent après.
+- **Base** : `enfant_synthese(eleve)` rend tout l'accueil d'un enfant en une lecture au lieu de neuf. Sans la migration, l'appli relit rubrique par rubrique.
+- Essai : `supabase/tests/essai_248.sql` (6 contrôles).
+
 ## [3.1.3] — Espace parents : corrections rapides
 Lot 1 de l'audit « parent pressé » du 20/12/2026. Aucune migration.
 - **Fiche de l'enfant** : « 1 devoir pour demain » ne compte plus que les devoirs de cette date (un devoir pour samedi était compté avec ceux de demain). Un bulletin publié est nommé : « Nouveau bulletin ».

@@ -228,6 +228,36 @@ export async function enfantEcheancier(eleveId) {
   });
 }
 
+// --- L'accueil en une lecture par enfant (mig. 248) ---
+// Une rubrique non lue est `undefined`, jamais une liste vide. Sans la
+// migration, on relit rubrique par rubrique : l'accueil est plus lent, pas faux.
+let sansSynthese = false;
+export async function enfantSynthese(eleveId) {
+  return avecRepli(`enfantSynthese:${eleveId}`, async () => {
+    if (!sansSynthese) {
+      const { data, error } = await supabase.rpc("enfant_synthese", { p_eleve: eleveId });
+      if (!error && data) return data;
+      if (error && error.code !== "PGRST202" && !/could not find the function/i.test(error.message || "")) throw error;
+      sansSynthese = true;
+    }
+    const lire = async (nom) => {
+      const { data, error } = await supabase.rpc(nom, { p_eleve: eleveId });
+      if (error) throw error;
+      return data ?? [];
+    };
+    const r = await Promise.allSettled([enfantEcheancier(eleveId), lire("enfant_factures"), lire("enfant_declarations"),
+      lire("enfant_absences"), lire("enfant_cahier"), lire("enfant_notes"), lire("enfant_emploi"), lire("annonces_enfant"), alertesEnfant(eleveId)]);
+    //  Tout a échoué : c'est une panne, pas un enfant sans information.
+    if (r.slice(1, 8).every((x) => x.status === "rejected")) throw r[1].reason;
+    const [echeancier, factures, declarations, absences, cahier, notes, emploi, annonces, alertes] = r.map((x) => (x.status === "fulfilled" ? x.value : undefined));
+    return {
+      echeancier, factures, declarations, absences, cahier, notes, emploi, annonces,
+      cahier_dernier: cahier?.[0]?.date_seance,
+      bulletins: alertes && (alertes.bulletin ? [{ message: null }] : []),
+    };
+  });
+}
+
 // --- Paiement anticipé (mig. 202) ---
 // Les mois qu'on peut payer d'avance, avec le tarif mensuel de la classe.
 // Une ligne par frais et par mois : à regrouper avec `grouperParMois`.

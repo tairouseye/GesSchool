@@ -1,30 +1,29 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contextes/AuthContext.jsx";
-import { mesEnfants, lierParent, enfantEcheancier, enfantFactures, enfantDeclarations, enfantEmploi, enfantNotes, enfantMenuSemaine } from "@/lib/parent.js";
-import { annoncesEnfant } from "@/lib/annonces.js";
-import { pastillePaiement, aPayerAccueil, prochainCours, derniereAnnonce, couleurEnfant, TONS_PASTILLE } from "@/lib/accueilParent.js";
-import { coursDuJour, dernieresNotes } from "@/lib/apercuEnfant.js";
+import { mesEnfants, lierParent, enfantSynthese, enfantMenuSemaine } from "@/lib/parent.js";
+import { derniereAnnonce, couleurEnfant } from "@/lib/accueilParent.js";
+import { gestesAFaire, lignesEnfant } from "@/lib/syntheseEnfant.js";
 import { monChoixWhatsApp } from "@/lib/choixWhatsapp.js";
 import { platsDuJour } from "@/lib/menuCantine.js";
 import { Alerte, Bouton, Carte, Champ, Modale, EtatVide, SkeletonListe } from "@/composants/ui.jsx";
 import { useToast } from "@/composants/Feedback.jsx";
 import Photo from "@/composants/Photo.jsx";
+import InvitePush from "@/composants/InvitePush.jsx";
 
-//  L'ACCUEIL D'UN ENFANT (maquette du 06/11/2026, après celle de Mme Kane) : le
-//  parent ouvre l'appli vite, pour une seule question : « y a-t-il quelque
-//  chose à faire ? ». D'où, dans l'ordre : l'enfant affiché, ses rubriques
-//  principales, ce qui demande un geste, sa journée et ses dernières notes.
+//  L'ACCUEIL DU PARENT PRESSÉ (maquette validée le 20/12/2026) : l'essentiel
+//  se lit sans défiler. D'abord ce qu'il y a À FAIRE, pour tous les enfants ;
+//  puis une carte par enfant (devoirs, dernière note, horaires). Le reste —
+//  écrire, WhatsApp, cantine, annonce — vient après.
 
 //  Même clé que l'onglet « Mon enfant » (ParentLayout) : la carte touchée
 //  devient l'enfant que cet onglet rouvre.
 const CLE_DERNIER_ENFANT = "parent_dernier_enfant";
 const ecrire = (v) => { try { localStorage.setItem(CLE_DERNIER_ENFANT, v); } catch { /* stockage bloqué */ } };
-const lire = () => { try { return localStorage.getItem(CLE_DERNIER_ENFANT); } catch { return null; } };
 const ICONE_MESSAGE = <><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></>;
 const ICONE_WHATSAPP = <><path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z" /><path d="M9 9.5c.3 2 1.8 3.8 4 4.5l1.2-1.2 2 .8-.4 1.8c-3.6.4-7.4-3.2-7-7l1.8-.4.8 2z" /></>;
 const dateAnnonce = (d) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
-const fmt = (n) => new Intl.NumberFormat("fr-FR").format(Math.round(Number(n) || 0));
+const TITRE = "font-display text-lg font-bold text-navy-900";
 const LIEN_SECONDAIRE = "mt-3 flex min-h-12 items-center justify-center rounded-xl border border-navy-900/15 text-sm font-semibold text-navy-900";
 
 export default function ParentAccueil() {
@@ -34,11 +33,9 @@ export default function ParentAccueil() {
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(true);
   const [modale, setModale] = useState(false);
-  //  Par enfant : { echeancier, factures, annonces, declarations, emploi, notes } — chacun peut manquer
-  //  (rubrique en panne) sans empêcher la carte de s'afficher.
+  //  Par enfant : sa synthèse (mig. 248) ; `null` si elle n'a pas pu être lue,
+  //  absente tant qu'elle se charge.
   const [details, setDetails] = useState({});
-  //  L'enfant affiché : le dernier consulté, à défaut le premier.
-  const [choisi, setChoisi] = useState(lire);
   const lecture = useRef(0);
   //  Le questionnaire WhatsApp (mig. 244) : null tant qu'on ne sait pas ; une
   //  panne ne fait pas apparaître l'invitation à tort.
@@ -57,12 +54,9 @@ export default function ParentAccueil() {
       setEnfants(liste);
       setEchec(false);
       liste.forEach((e) => {
-        Promise.allSettled([enfantEcheancier(e.eleve_id), enfantFactures(e.eleve_id), annoncesEnfant(e.eleve_id), enfantDeclarations(e.eleve_id), enfantEmploi(e.eleve_id), enfantNotes(e.eleve_id)])
-          .then(([ech, fac, ann, dec, edt, not]) => {
-            if (n !== lecture.current) return;
-            const v = (r) => (r.status === "fulfilled" ? r.value : undefined);
-            setDetails((d) => ({ ...d, [e.eleve_id]: { echeancier: v(ech), factures: v(fac), annonces: v(ann), declarations: v(dec), emploi: v(edt), notes: v(not) } }));
-          });
+        enfantSynthese(e.eleve_id).catch(() => null).then((d) => {
+          if (n === lecture.current) setDetails((x) => ({ ...x, [e.eleve_id]: d }));
+        });
       });
     } catch (e) {
       setErreur(e.message);
@@ -80,17 +74,9 @@ export default function ParentAccueil() {
   //  (demande de Tut'Tank du 16/12/2026) : le parent dit ce qu'il veut recevoir.
   const aRepondu = Boolean(choixWa?.repondu_le);
   const enfantAnnonce = annonce && enfants.find((e) => (details[e.eleve_id]?.annonces || []).some((a) => a.id === annonce.id));
-  const enfant = enfants.find((e) => e.eleve_id === choisi) || enfants[0];
-  const detail = enfant ? details[enfant.eleve_id] : undefined;
-  const choisir = (id) => { setChoisi(id); ecrire(id); };
-  //  ⚠️ TOUS LES ENFANTS, PAS SEULEMENT CELUI AFFICHÉ : un retard ne doit pas
-  //  se cacher derrière le choix de l'enfant.
-  //  Une ligne par enfant, jamais un total : deux enfants peuvent être dans
-  //  deux écoles, avec deux devises.
-  const priorites = enfants.flatMap((e) => {
-    const p = aPayerAccueil(details[e.eleve_id]);
-    return p ? [{ enfant: e, ...p }] : [];
-  });
+  const enCours = enfants.some((e) => details[e.eleve_id] === undefined);
+  const { gestes, nombre, complet } = gestesAFaire(enfants, details);
+  const plusieursEcoles = new Set(enfants.map((x) => x.ecole)).size > 1;
 
   return (
     <div className="space-y-5">
@@ -110,33 +96,22 @@ export default function ParentAccueil() {
         </EtatVide>
       ) : (
         <>
-          <h1 className="font-display text-2xl font-bold text-navy-900">Bonjour{profil?.prenom ? `, ${profil.prenom}` : ""}</h1>
+          <div className="flex items-baseline justify-between gap-3">
+            <h1 className="min-w-0 truncate font-display text-xl font-bold text-navy-900">Bonjour{profil?.prenom ? `, ${profil.prenom}` : ""}</h1>
+            <span className="shrink-0 text-sm text-navy-900/65">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "short" })}</span>
+          </div>
 
-          <section aria-label={enfants.length > 1 ? "Mes enfants" : "Mon enfant"} className="space-y-2.5" data-tour="enfants">
-            {enfants.length > 1 && (
-              <div role="group" aria-label="Choisir un enfant" className="flex gap-2 overflow-x-auto pb-1">
-                {enfants.map((e) => (
-                  <button key={e.eleve_id} type="button" aria-pressed={e.eleve_id === enfant.eleve_id} onClick={() => choisir(e.eleve_id)}
-                    className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold ${e.eleve_id === enfant.eleve_id ? "border-navy-900 bg-navy-900 text-creme" : "border-navy-900/15 bg-white text-navy-900"}`}>
-                    {e.prenom}
-                  </button>
-                ))}
-              </div>
-            )}
-            <CarteEnfant enfant={enfant} detail={detail} avecEcole={new Set(enfants.map((x) => x.ecole)).size > 1} />
+          <AFaire gestes={gestes} nombre={nombre} complet={complet} enCours={enCours} onReessayer={charger} />
+
+          <section aria-labelledby="titre-enfants" className="space-y-2" data-tour="enfants">
+            <h2 id="titre-enfants" className={TITRE}>{enfants.length > 1 ? "Mes enfants" : "Mon enfant"}</h2>
+            <div className="grid gap-2.5 lg:grid-cols-2">
+              {enfants.map((e) => <CarteEnfant key={e.eleve_id} enfant={e} detail={details[e.eleve_id]} avecEcole={plusieursEcoles} />)}
+            </div>
           </section>
 
-          {/*  Lot B (17/12/2026) : plus de rangée d'onglets ici — elle répétait les
-               tuiles de la fiche. Un seul chemin : la carte de l'enfant. */}
-
-          {/*  CE QUI DEMANDE UN GESTE, D'ABORD. Rien à faire : le bloc n'existe
-               pas, l'accueil reste celui d'un parent tranquille. */}
-          {priorites.length > 0 && (
-            <section aria-labelledby="titre-priorites" className="space-y-2.5">
-              <h2 id="titre-priorites" className="font-display text-lg font-bold text-navy-900">À faire en priorité</h2>
-              {priorites.map((p) => <CartePriorite key={p.enfant.eleve_id} {...p} compact={priorites.length > 1} />)}
-            </section>
-          )}
+          {/*  Après l'essentiel : en tête, ce bandeau repoussait les enfants. */}
+          <div className="empty:hidden lg:hidden"><InvitePush compact /></div>
 
           {/*  Les deux gestes les plus demandés, nommés par ce qu'ils font. Juste
                sous les priorités, pas en pied de page : le promoteur les veut à
@@ -147,9 +122,9 @@ export default function ParentAccueil() {
               pastille={choixWa && !aRepondu ? "Nouveau" : null} icone={ICONE_WHATSAPP} />
           </div>
 
-          <CarteAujourdhui enfant={enfant} emploi={detail?.emploi} />
-          <CarteCantine enfant={enfant} />
-          <CarteNotes enfant={enfant} notes={detail?.notes} />
+          {/*  Le menu est celui de l'école : une carte par école, pas par enfant. */}
+          {enfants.filter((e, i) => enfants.findIndex((x) => x.ecole === e.ecole) === i)
+            .map((e) => <CarteCantine key={e.eleve_id} enfant={e} ecole={plusieursEcoles ? e.ecole : null} />)}
 
           {annonce && (
             <section aria-labelledby="titre-annonce" className="space-y-2">
@@ -181,89 +156,50 @@ export default function ParentAccueil() {
   );
 }
 
-//  Le montant d'un enfant et le bouton qui mène à ses paiements. Un paiement
-//  déclaré attend la caisse : on le dit, et le bouton ne pousse plus à payer.
-//  `compact` : dès deux enfants, une ligne chacun. Deux grandes cartes
-//  repoussaient « Mes enfants » sous le bas de l'écran.
-function CartePriorite({ enfant: e, montant, texte, declaree, compact }) {
-  const lien = {
-    to: `/parent/enfant/${e.eleve_id}/paiements`,
-    onClick: () => ecrire(e.eleve_id),
-    "aria-label": `${declaree ? "Voir les paiements" : "Payer"} pour ${e.prenom}`,
-  };
-  const tonLien = declaree ? "border border-navy-900/15 text-navy-900" : "bg-navy-900 text-creme";
-  const attente = "Votre paiement déclaré attend la validation de l'école.";
-  if (compact) {
-    return (
-      <Carte className="flex items-center gap-3 border-l-4 border-l-or-500 p-3">
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-navy-900/70">{e.prenom}</span>
-          <span className="block font-display text-xl font-bold text-navy-900">{fmt(montant)} <span className="text-sm font-semibold">{e.devise || "XOF"}</span></span>
-          <span className="block text-sm text-navy-900/70">{declaree ? attente : texte}</span>
-        </span>
-        <Link {...lien} className={`flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-semibold ${tonLien}`}>
-          {declaree ? "Voir" : "Payer"}
-        </Link>
-      </Carte>
-    );
-  }
+//  Les gestes attendus, une ligne chacun. « Rien à faire » ne s'écrit que si
+//  TOUT a été lu : une panne ne doit pas rassurer un parent à tort.
+const BOUTON_GESTE = { payer: "Payer", justifier: "Justifier", bulletin: "Voir", attente: "Voir" };
+function AFaire({ gestes, nombre, complet, enCours, onReessayer }) {
   return (
-    <Carte className="border-t-4 border-t-or-500 p-4">
-      <p className="text-sm font-semibold text-navy-900/70">À régler pour {e.prenom}</p>
-      <p className="mt-1 font-display text-3xl font-bold text-navy-900">{fmt(montant)} <span className="text-sm font-semibold">{e.devise || "XOF"}</span></p>
-      <p className="mt-0.5 text-sm text-navy-900/70">{texte}</p>
-      {declaree && <p className="mt-2 rounded-lg bg-or-500/10 px-3 py-2 text-sm text-navy-900">{attente}</p>}
-      <Link {...lien} className={`mt-3 flex min-h-12 items-center justify-center rounded-xl text-sm font-semibold ${tonLien}`}>
-        {declaree ? "Voir les paiements" : "Voir les options de paiement"}
-      </Link>
-    </Carte>
-  );
-}
-
-//  La journée de l'enfant. Sans emploi du temps saisi, la carte n'existe pas :
-//  « pas de cours » serait faux.
-function CarteAujourdhui({ enfant: e, emploi }) {
-  if (!Array.isArray(emploi) || emploi.length === 0) return null;
-  const jour = new Date().toLocaleDateString("fr-FR", { weekday: "long" });
-  const cours = prochainCours(emploi);
-  return (
-    <Carte className="p-4">
-      <h2 className="font-display font-semibold text-navy-900">Aujourd&apos;hui · {jour}</h2>
-      <p className="mt-2 flex items-center gap-2 text-sm text-navy-900">
-        <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${cours ? "bg-emerald-600" : "bg-navy-900/25"}`} />
-        {cours || (coursDuJour(emploi).termine ? "Les cours sont terminés pour aujourd'hui." : "Pas de cours aujourd'hui.")}
-      </p>
-      <Link to={`/parent/enfant/${e.eleve_id}/emploi`} onClick={() => ecrire(e.eleve_id)} className={LIEN_SECONDAIRE}>Voir l&apos;emploi du temps</Link>
-    </Carte>
-  );
-}
-
-//  ⚠️ LES DERNIÈRES NOTES, JAMAIS UNE MOYENNE GÉNÉRALE : l'officielle est sur le
-//  bulletin, pondérée par les coefficients des matières. Une moyenne calculée
-//  ici pourrait la contredire.
-function CarteNotes({ enfant: e, notes }) {
-  const recentes = dernieresNotes(notes, 3);
-  if (recentes.length === 0) return null;
-  return (
-    <Carte className="p-4">
-      <h2 className="font-display font-semibold text-navy-900">Notes récentes</h2>
-      <ul className="mt-2 divide-y divide-navy-900/5 text-sm">
-        {recentes.map((n, i) => (
-          <li key={i} className="flex items-baseline justify-between gap-3 py-1.5">
-            <span className="min-w-0 truncate text-navy-900/80">{n.matiere}</span>
-            <span className="shrink-0 font-mono font-semibold text-navy-900">{n.valeur}/{n.bareme}</span>
-          </li>
-        ))}
-      </ul>
-      <Link to={`/parent/enfant/${e.eleve_id}/notes`} onClick={() => ecrire(e.eleve_id)} className={LIEN_SECONDAIRE}>Voir ses résultats</Link>
-    </Carte>
+    <section aria-labelledby="titre-a-faire" className="space-y-2">
+      <h2 id="titre-a-faire" className={TITRE}>À faire{nombre > 0 ? ` (${nombre})` : ""}</h2>
+      {gestes.length > 0 && (
+        <Carte className="border-l-4 border-l-or-500">
+          <ul className="divide-y divide-navy-900/10">
+            {gestes.map((g) => (
+              <li key={`${g.eleveId}-${g.type}`} className="flex items-center gap-3 py-1.5 pl-3 pr-2">
+                <span className="min-w-0 flex-1 text-navy-900">
+                  <span className="block font-bold leading-snug">{g.prenom} : {g.titre}</span>
+                  <span className="line-clamp-2 text-sm leading-snug text-navy-900/70">{g.detail}</span>
+                </span>
+                <Link to={`/parent/enfant/${g.eleveId}/${g.rubrique}`} state={g.absenceId ? { justifier: g.absenceId } : undefined}
+                  onClick={() => ecrire(g.eleveId)} aria-label={`${BOUTON_GESTE[g.type]} : ${g.prenom}, ${g.titre}`}
+                  className={`flex min-h-11 min-w-[5.25rem] shrink-0 items-center justify-center rounded-xl px-3 text-sm font-semibold ${g.type === "payer" ? "bg-navy-900 text-creme" : "border border-navy-900/15 text-navy-900"}`}>
+                  {BOUTON_GESTE[g.type]}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Carte>
+      )}
+      {enCours && gestes.length === 0 && <div role="status" aria-label="Chargement"><SkeletonListe lignes={1} /></div>}
+      {!enCours && complet && gestes.length === 0 && (
+        <p className="rounded-2xl bg-emerald-100 px-4 py-3 font-semibold text-emerald-900">✓ Rien à faire aujourd&apos;hui</p>
+      )}
+      {!enCours && !complet && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-navy-900/5 py-1.5 pl-4 pr-2 text-sm text-navy-900/80">
+          <span>Certaines informations n&apos;ont pas pu être lues.</span>
+          <button type="button" onClick={onReessayer} className="min-h-11 shrink-0 rounded-xl border border-navy-900/15 bg-white px-3 font-semibold text-navy-900">Réessayer</button>
+        </div>
+      )}
+    </section>
   );
 }
 
 //  Le repas du jour (mig. 244) : pour tous les parents, abonnés ou non. La
 //  carte n'existe que si l'école a publié un menu cette semaine ; un jour sans
 //  menu le dit, la semaine reste à un toucher.
-function CarteCantine({ enfant: e }) {
+function CarteCantine({ enfant: e, ecole }) {
   const [menu, setMenu] = useState(null);
   useEffect(() => {
     let vivant = true;
@@ -277,6 +213,7 @@ function CarteCantine({ enfant: e }) {
   return (
     <Carte className="p-4">
       <h2 className="font-display font-semibold text-navy-900">🍽️ Aujourd&apos;hui à la cantine · {jour}</h2>
+      {ecole && <p className="text-sm text-navy-900/65">{ecole}</p>}
       <p className={`mt-1.5 text-sm ${plats ? "font-semibold text-navy-900" : "text-navy-900/60"}`}>{plats || "Pas de menu publié pour aujourd'hui."}</p>
       <Link to={`/parent/menu/${e.eleve_id}`} className={LIEN_SECONDAIRE}>Voir le menu de la semaine</Link>
     </Carte>
@@ -305,38 +242,43 @@ function Geste({ to, href, fond, trait, titre, sous, icone, pastille }) {
     : <Link to={to} className={classe}>{contenu}</Link>;
 }
 
-//  L'enfant affiché : qui il est, sa classe, et si les paiements sont à jour.
-//  Toute la carte se touche et ouvre sa fiche, avec toutes ses rubriques ;
-//  depuis le lot B (17/12/2026), elle le DIT par un bouton « Ouvrir la fiche »
-//  — c'est le seul chemin de l'accueil vers l'enfant. Le nom de l'école n'est
-//  rappelé que si les enfants sont dans des écoles différentes.
+//  Un enfant en trois lignes. Toute la carte se touche et ouvre sa fiche. Le
+//  nom de l'école n'est rappelé que si les enfants sont dans des écoles
+//  différentes. Pas d'état des paiements ici : il est dans « À faire ».
 function CarteEnfant({ enfant: e, detail, avecEcole }) {
   const { fonce } = couleurEnfant(e.eleve_id);
-  const pastille = detail ? pastillePaiement(detail.echeancier, detail.factures) : null;
   const initiales = `${(e.prenom?.[0] || "").toUpperCase()}${(e.nom?.[0] || "").toUpperCase()}`;
+  const lignes = lignesEnfant(detail);
   return (
     <Link to={`/parent/enfant/${e.eleve_id}`} onClick={() => ecrire(e.eleve_id)}
-      className="block rounded-2xl border border-navy-900/10 bg-white p-3.5 text-navy-900 transition active:scale-[.98]">
-      <span className="flex items-center gap-3">
+      className="block rounded-2xl border border-navy-900/10 bg-white p-3 text-navy-900 transition active:scale-[.98]">
+      <span className="flex items-center gap-2.5">
         {/*  La photo de SON enfant — et d'aucun autre : la policy de la
             migration 169 repose sur `_parent_possede`. Sans photo, les
             initiales colorées. */}
-        <Photo bucket="eleves" valeur={e.photo} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover"
-          fallback={
-            <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl font-display font-bold text-white ${fonce}`}>
-              {initiales}
-            </span>
-          } />
+        <Photo bucket="eleves" valeur={e.photo} alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover"
+          fallback={<span aria-hidden="true" className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl font-display text-sm font-bold text-white ${fonce}`}>{initiales}</span>} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-lg font-bold">{e.prenom} {e.nom}</span>
-          <span className="block truncate text-sm text-navy-900/70">{[e.classe, avecEcole ? e.ecole : null].filter(Boolean).join(" · ")}</span>
-          {pastille && <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-[13px] font-semibold ${TONS_PASTILLE[pastille.ton]}`}>{pastille.texte}</span>}
+          <span className="block truncate font-display text-lg font-bold leading-tight">{e.prenom} <span className="font-sans text-sm font-medium text-navy-900/70">{e.classe}</span></span>
+          {avecEcole && <span className="block truncate text-sm text-navy-900/70">{e.ecole}</span>}
         </span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0 fill-none stroke-navy-900/60" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
       </span>
-      <span className="mt-3 flex min-h-12 items-center justify-center gap-1 rounded-xl border border-navy-900/15 text-base font-semibold">
-        Ouvrir la fiche {/^[aeiouyhâàéèêîôû]/i.test(e.prenom || "") ? "d'" : "de "}{e.prenom}
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
-      </span>
+      {lignes.length > 0 && (
+        <span className="mt-2 block space-y-0.5">
+          {lignes.map((l) => (
+            <span key={l.cle} className="grid grid-cols-[6.75rem_1fr] gap-x-2 text-sm leading-snug">
+              <span className="text-navy-900/65">{l.titre}</span>
+              <span className="min-w-0">
+                <span className="line-clamp-2 break-words">{l.texte}{l.fort && <b> {l.fort}</b>}</span>
+                {l.plus && <span className="block text-navy-900/65">{l.plus}</span>}
+              </span>
+            </span>
+          ))}
+        </span>
+      )}
+      {detail === undefined && <span className="mt-2 block text-sm text-navy-900/65">Chargement…</span>}
+      {detail === null && <span className="mt-2 block text-sm text-navy-900/65">Informations indisponibles pour le moment.</span>}
     </Link>
   );
 }

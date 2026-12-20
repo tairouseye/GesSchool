@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
-import { useParams, Link, useOutletContext } from "react-router-dom";
+import { useParams, Link, useOutletContext, useLocation } from "react-router-dom";
 import {
   enfantNotes, enfantFactures, enfantAbsences, enfantEmploi, enfantFournitures,
   ecolePaiementInfos, declarerPaiement, televerserPreuve, enfantDeclarations, justifierAbsenceParent,
@@ -2152,7 +2152,9 @@ function ModalePayer({ facture, infos, onFermer, onDeclare }) {
 }
 
 function Absences({ absences, onChange }) {
-  const [justif, setJustif] = useState(null); // absence à justifier
+  //  « Justifier », touché sur l'accueil : le formulaire s'ouvre directement.
+  const { state } = useLocation();
+  const [justif, setJustif] = useState(() => absences.find((a) => a.id === state?.justifier && a.statut === "non_justifie") || null);
   if (absences.length === 0) return <Carte className="p-6 text-sm text-navy-900/40">Aucune absence enregistrée 🎉</Carte>;
   const lib = { non_justifie: "Non justifié", en_attente: "En attente", justifie: "Justifié" };
   const ton = { non_justifie: "text-rose-700", en_attente: "text-or-600", justifie: "text-emerald-700" };
@@ -2195,10 +2197,10 @@ function ModaleJustif({ absence, onFermer, onEnvoyer }) {
   useEffect(() => { if (absence) { setTexte(""); setErreur(""); } }, [absence]);
   if (!absence) return null;
   return (
-    <Modale ouvert={!!absence} onFermer={onFermer} titre={`Justifier l'absence du ${absence.date_abs}`}>
+    <Modale ouvert={!!absence} onFermer={onFermer} titre={`Justifier ${absence.type === "retard" ? "le retard" : "l'absence"} du ${dateFr(absence.date_abs)}`}>
       <div className="space-y-4">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Motif de l'absence</span>
+          <span className="mb-1.5 block text-sm font-medium text-navy-900/70">Motif</span>
           <textarea value={texte} onChange={(e) => setTexte(e.target.value)} rows={3}
             placeholder="Ex. : enfant malade, rendez-vous médical…"
             className="w-full rounded-xl border border-navy-900/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-or-500" />

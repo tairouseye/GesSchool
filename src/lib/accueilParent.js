@@ -22,11 +22,6 @@ export function couleurEnfant(id) {
   return COULEURS[h % COULEURS.length];
 }
 
-export const TONS_PASTILLE = {
-  rouge: "bg-rose-100 text-rose-800", vert: "bg-emerald-100 text-emerald-800",
-  bleu: "bg-sky-100 text-sky-800", neutre: "bg-navy-900/5 text-navy-900/70",
-};
-
 /** L'âge en années révolues ; `null` sans date de naissance. */
 export function ageEnfant(naissance, now = new Date()) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(naissance || "");

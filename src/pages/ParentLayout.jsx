@@ -3,7 +3,6 @@ import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contextes/AuthContext.jsx";
 import Logo from "@/composants/Logo.jsx";
 import { ChargementPage } from "@/composants/ui.jsx";
-import InvitePush from "@/composants/InvitePush.jsx";
 import BandeauDemo from "@/composants/BandeauDemo.jsx";
 import BandeauHorsLigne from "@/composants/BandeauHorsLigne.jsx";
 import { compterNonLues, mesMessagesNonLus, mesEnfants } from "@/lib/parent.js";
@@ -210,7 +209,6 @@ export default function ParentLayout() {
         {/*  Lot A (audit parents, 17/12/2026) : sur l'accueil seulement. Sur
             toutes les pages, il prenait un cinquième de l'écran de Paiements,
             Notes, Messages… tant que le parent n'avait pas choisi. */}
-        {location.pathname.replace(/\/+$/, "") === "/parent" && <div className="empty:hidden lg:hidden"><InvitePush compact /></div>}
         <div className="empty:hidden"><InviteBiometrie /></div>
         <Suspense fallback={<ChargementPage />}>
           {/* Les compteurs sont déjà chargés ici, à chaque navigation : on les
