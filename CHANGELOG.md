@@ -5,6 +5,10 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.3] — Espace parents : la version de l'application
+La version avait disparu avec le pied de page (v2.306.0). Aucune migration.
+- La version, le crédit « GesPro » et l'assistance (email, WhatsApp) sont dans le menu **Plus** du téléphone et en bas de **Mon compte**. Le pied de page ne revient pas sur les autres pages.
+
 ## [3.4.2] — Bulletin : la virgule et l'ordre des matières
 Relecture des premiers bulletins de Tut'Tank (28/12/2026). Aucune migration.
 - **La virgule partout** : « 9,70 » et non « 9.70 », sur le bulletin de l'école, le procès-verbal, le conseil de classe, le classement, le récapitulatif de l'année et la vérification d'un bulletin.

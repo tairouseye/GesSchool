@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contextes/AuthContext.jsx";
 import { Carte, ChampMotDePasse, Bouton, Alerte } from "@/composants/ui.jsx";
 import { useToast } from "@/composants/Feedback.jsx";
+import GesProSignature from "@/composants/GesProSignature.jsx";
 import { GestionBiometrie } from "@/composants/Biometrie.jsx";
 import { telephoneDuCompte } from "@/lib/connexionTelephone.js";
 import { monChoixSms, choisirSms } from "@/lib/sms.js";
@@ -101,6 +102,8 @@ export default function ParentCompte() {
         <div className="h-4" />
        </details>
       </Carte>
+
+      <GesProSignature ton="clair" avecSlogan={false} avecContacts className="pt-2" />
     </div>
   );
 }

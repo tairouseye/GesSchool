@@ -8,6 +8,7 @@ import BandeauHorsLigne from "@/composants/BandeauHorsLigne.jsx";
 import { compterNonLues, mesMessagesNonLus, mesEnfants } from "@/lib/parent.js";
 import Tour from "@/composants/Tour.jsx";
 import InviteVisite from "@/composants/InviteVisite.jsx";
+import GesProSignature from "@/composants/GesProSignature.jsx";
 import PanneauBas from "@/composants/PanneauBas.jsx";
 import { Icone } from "@/composants/Icones.jsx";
 import { TOUR_PARENT } from "@/lib/tours.js";
@@ -293,6 +294,9 @@ export default function ParentLayout() {
             </svg>
             Déconnexion</button></li>
         </ul>
+        {/*  Pas de pied de page dans l'espace parent (v2.306.0) : la version et
+             l'assistance sont ici, et en bas de « Mon compte » (grand écran). */}
+        <GesProSignature ton="clair" avecSlogan={false} avecContacts className="border-t border-navy-900/10 pt-3" />
       </PanneauBas>
 
       {surAccueil && (

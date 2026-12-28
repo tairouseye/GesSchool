@@ -53,7 +53,7 @@ Touchez la carte d'un enfant pour ouvrir sa **fiche** : chaque rubrique y dit d�
 | **Annonces** | les messages de l'école |
 | **Cantine** · **Transport** | seulement si votre enfant y est abonné |
 
-**Sur téléphone**, une barre d'onglets en bas de l'écran, à portée du pouce : **Accueil**, **Mon enfant**, **Messages** (pour écrire à l'école), **Alertes**, et **Plus** (Mon compte, règlement de l'école, visite guidée, déconnexion). **Sur ordinateur**, ces boutons sont en haut : 💬 **Messagerie**, 🔔 **Alertes**, **?** et ⚙️.
+**Sur téléphone**, une barre d'onglets en bas de l'écran, à portée du pouce : **Accueil**, **Mon enfant**, **Messages** (pour écrire à l'école), **Alertes**, et **Plus** (Mon compte, règlement de l'école, visite guidée, déconnexion, et tout en bas la version de l'application avec l'assistance). **Sur ordinateur**, ces boutons sont en haut : 💬 **Messagerie**, 🔔 **Alertes**, **?** et ⚙️.
 
 - **Quand vous faites défiler une page vers le bas**, le haut et les onglets s'effacent pour laisser la place. **Remontez un peu** : ils reviennent aussitôt.
 - **Dans une rubrique**, une rangée en haut permet de passer à une autre. Touchez **Tout**, au début de la rangée, pour les voir toutes d'un coup.
