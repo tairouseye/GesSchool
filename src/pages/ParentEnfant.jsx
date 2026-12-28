@@ -3,7 +3,7 @@ import { useParams, Link, useOutletContext, useLocation } from "react-router-dom
 import {
   enfantNotes, enfantFactures, enfantAbsences, enfantEmploi, enfantFournitures,
   ecolePaiementInfos, declarerPaiement, televerserPreuve, enfantDeclarations, justifierAbsenceParent,
-  enfantBulletins, enfantMoyennes, enfantBulletinLignes, demanderDocument, mesDemandes, TYPES_DOCUMENT,
+  enfantBulletins, enfantMoyennes, enfantBareme, enfantBulletinLignes, demanderDocument, mesDemandes, TYPES_DOCUMENT,
   enfantCantine, enfantMenuCantine, enfantTransport, mesEnfants,
   alertesEnfant, marquerAlertesLues, monAccesNotes, demanderAccesNotes,
   enfantFactureDetail, avanceOptions, declarerAvance, enfantEcheancier, enfantProgramme,
@@ -33,6 +33,7 @@ import { enfantAcquis } from "@/lib/acquis.js";
 import { valeur as valeurAcquis } from "@/lib/acquisEchelle.js";
 import { messageErreur } from "@/lib/erreurs.js";
 import { resumeRubriques, tonNote, cahierParRemise } from "@/lib/apercuEnfant.js";
+import { baremeValide, moyenneMatiere } from "@/lib/moyennesBareme.js";
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
 import RecapAnnuel from "@/composants/RecapAnnuel.jsx";
@@ -76,6 +77,7 @@ export default function ParentEnfant() {
   const [cahier, setCahier] = useState([]);
   const [bulletins, setBulletins] = useState([]);
   const [moyennes, setMoyennes] = useState(null); // moyennes officielles (mig. 249) ; null = inconnues
+  const [bareme, setBareme] = useState(null);
   const [demandes, setDemandes] = useState([]);
   const [cantine, setCantine] = useState(null);
   const [menu, setMenu] = useState([]);
@@ -166,10 +168,10 @@ export default function ParentEnfant() {
         //  Le consentement (supérieur) se relit avec la rubrique : en cas
         //  d'échec, on n'affiche ni « aucune note » ni l'écran de demande.
         const charge = { notes: enfantNotes, bulletins: enfantBulletins, acquis: (e) => enfantAcquis(e, null) }[cle];
-        const [acc, d, moy] = await Promise.all([monAccesNotes(id), charge(id), cle === "notes" ? enfantMoyennes(id) : null]);
+        const [acc, d, moy, bar] = await Promise.all([monAccesNotes(id), charge(id), ...(cle === "notes" ? [enfantMoyennes(id), enfantBareme(id)] : [])]);
         appliquer(() => {
           setAcces(acc);
-          if (cle === "notes") { setNotes(d); setMoyennes(moy); } else if (cle === "bulletins") setBulletins(d); else setAcquis(d);
+          if (cle === "notes") { setNotes(d); setMoyennes(moy); setBareme(bar); } else if (cle === "bulletins") setBulletins(d); else setAcquis(d);
         });
       }
       else if (cle === "cahier") { const d = await enfantCahier(id); appliquer(() => setCahier(d)); }
@@ -210,7 +212,7 @@ export default function ParentEnfant() {
     loadedRef.current = new Set();
     setEtats({});
     setErreur(""); setErreurInitiale(""); setInconnu(false);
-    setEnfant(null); setNotes([]); setMoyennes(null); setBulletins([]); setAcquis([]); setADesAcquis(false);
+    setEnfant(null); setNotes([]); setMoyennes(null); setBareme(null); setBulletins([]); setAcquis([]); setADesAcquis(false);
     setFactures([]); setEcheancier(undefined); setInfos({}); setDeclarations([]); setAbsences([]); setCahier([]);
     setEmploi([]); setFournitures([]); setAnnonces([]); setCantine(null); setMenu([]); setTransport(null);
     setAlertes({}); setAcces({ requiert: false, statut: null });
@@ -334,7 +336,7 @@ export default function ParentEnfant() {
       ) : etats[onglet].erreur ? (
         <ErreurRubrique message={etats[onglet].erreur} onReessayer={() => reessayer(onglet)} />
       ) : onglet === "notes" ? (
-        notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Notes notes={notes} moyennes={moyennes} lienBulletins={lienRubrique("bulletins")} />
+        notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Notes notes={notes} moyennes={moyennes} bareme={bareme} lienBulletins={lienRubrique("bulletins")} />
       ) : onglet === "bulletins" ? (
         notesGatees ? <ConsentementNotes statut={acces.statut} enCours={demandeEnCours} onDemander={demanderAcces} /> : <Bulletins bulletins={bulletins} />
       ) : onglet === "acquis" ? (
@@ -556,14 +558,14 @@ function ErreurRubrique({ message, onReessayer }) {
 // est celle du bulletin publié, vers lequel on renvoie.
 //
 // La moyenne PAR MATIÈRE suit exactement la règle du bulletin (notes ramenées
-// sur 20, pondérées par le coefficient de l'évaluation, évaluations archivées
-// exclues — mig. 208) : elle est exacte, mais PROVISOIRE tant que la période
-// n'est pas close, et exprimée sur 20 (le bulletin peut utiliser un autre
-// barème).
+// au même barème, pondérées par le coefficient de l'évaluation, évaluations
+// archivées exclues — mig. 208) : elle est exacte, mais PROVISOIRE tant que la
+// période n'est pas close. Elle s'écrit sur le barème de l'école, comme le
+// bulletin (mig. 251).
 //  « 14,5 » et non « 14.50 » : la virgule, comme sur le bulletin.
 const nombreFr = (v) => String(Math.round(Number(v) * 100) / 100).replace(".", ",");
 const deuxDecimales = (v) => Number(v).toFixed(2).replace(".", ",");
-const moyenneFr = (m) => (m.sC ? nombreFr(m.sN / m.sC) : "—");
+const moyenneFr = (m) => (m.moyenne != null ? nombreFr(m.moyenne) : "—");
 const TONS_NOTE = { rouge: "bg-rose-100 text-rose-800", or: "bg-amber-100 text-amber-800", vert: "bg-emerald-100 text-emerald-800" };
 
 //  LA moyenne officielle en tête : celle du dernier bulletin publié, avec le
@@ -588,19 +590,20 @@ function MoyenneOfficielle({ m, lien }) {
   );
 }
 
-function Notes({ notes, moyennes, lienBulletins }) {
+function Notes({ notes, moyennes, bareme, lienBulletins }) {
   const derniere = moyennes?.length ? moyennes[moyennes.length - 1] : null;
+  //  Barème illisible : celui du dernier bulletin, sinon 20. La valeur et le
+  //  « /… » suivent toujours le même : l'affichage reste juste.
+  const sur = baremeValide(bareme ?? derniere?.bareme);
   const entete = derniere && <MoyenneOfficielle m={derniere} lien={lienBulletins} />;
   if (notes.length === 0) return <div className="space-y-5">{entete}<Carte className="p-6 text-sm text-navy-900/60">Aucune note pour l&apos;instant.</Carte></div>;
   const parPeriode = {};
   for (const n of notes) {
     const p = (parPeriode[n.periode] ||= { ordre: n.ordre, matieres: {} });
-    const m = (p.matieres[n.matiere] ||= { sN: 0, sC: 0, notes: [] });
-    const note20 = (Number(n.valeur) / (Number(n.bareme) || 20)) * 20;
-    const c = Number(n.coefficient) || 1;
-    m.sN += note20 * c; m.sC += c;
-    m.notes.push({ type: n.type, valeur: n.valeur, bareme: n.bareme });
+    const m = (p.matieres[n.matiere] ||= { notes: [] });
+    m.notes.push({ type: n.type, valeur: n.valeur, bareme: n.bareme, coefficient: n.coefficient });
   }
+  for (const p of Object.values(parPeriode)) for (const m of Object.values(p.matieres)) m.moyenne = moyenneMatiere(m.notes, sur);
   const periodes = Object.entries(parPeriode).sort((a, b) => a[1].ordre - b[1].ordre);
 
   return (
@@ -635,7 +638,7 @@ function Notes({ notes, moyennes, lienBulletins }) {
                 <li key={matiere} className="py-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="min-w-0 font-medium text-navy-900">{matiere}</span>
-                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-sm font-bold ${m.sC ? TONS_NOTE[tonNote(m.sN / m.sC)] : "text-navy-900"}`}>{moyenneFr(m)}/20</span>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono text-sm font-bold ${m.moyenne != null ? TONS_NOTE[tonNote(m.moyenne, sur)] : "text-navy-900"}`}>{moyenneFr(m)}/{nombreFr(sur)}</span>
                   </div>
                   {m.notes.length > 1 && (
                     <p className="mt-1 font-mono text-sm text-navy-900/70">
@@ -647,12 +650,12 @@ function Notes({ notes, moyennes, lienBulletins }) {
             </ul>
             <div className="hidden overflow-x-auto sm:block" tabIndex={0} role="region" aria-label={`Notes — ${periode}`}>
               <table className="w-full min-w-[18rem] text-left text-sm">
-                <caption className="sr-only">Notes de la période {periode}, et moyenne provisoire par matière sur 20</caption>
+                <caption className="sr-only">Notes de la période {periode}, et moyenne provisoire par matière sur {nombreFr(sur)}</caption>
                 <thead className="bg-navy-900/[0.03] text-navy-900/60">
                   <tr>
                     <th scope="col" className="px-4 py-2 font-medium sm:px-6">Matière</th>
                     <th scope="col" className="px-4 py-2 font-medium sm:px-6">Notes</th>
-                    <th scope="col" className="whitespace-nowrap px-4 py-2 text-right font-medium sm:px-6">Moy. /20</th>
+                    <th scope="col" className="whitespace-nowrap px-4 py-2 text-right font-medium sm:px-6">Moy. /{nombreFr(sur)}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -672,7 +675,7 @@ function Notes({ notes, moyennes, lienBulletins }) {
         );
       })}
       <p className="text-sm text-navy-900/50">
-        Les moyennes par matière, sur 20, évoluent avec les nouvelles notes. La moyenne générale est celle du bulletin de l&apos;école.
+        Les moyennes par matière, sur {nombreFr(sur)}, évoluent avec les nouvelles notes. La moyenne générale est celle du bulletin de l&apos;école.
       </p>
     </div>
   );

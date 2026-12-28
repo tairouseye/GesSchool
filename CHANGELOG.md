@@ -5,6 +5,13 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.1] — Les moyennes sur le barème de l'école, partout
+Trois écrans restaient sur 20 pour une école notée sur 10 (Tut'Tank, 28/12/2026). Migration **251**.
+- **Espace parents → Notes** : les moyennes par matière s'affichent sur le barème de l'école, comme le bulletin. Les notes gardent le barème de leur évaluation (« 36/40 »).
+- **Accueil Pédagogie (chiffres)** : moyenne générale et moyennes par niveau sur le barème de l'école, couleurs comprises.
+- 🔴 **Tableau d'honneur** : les distinctions étaient comparées à 12, 14 et 16 quel que soit le barème ; une école notée sur 10 n'y voyait personne. Si l'école masque le rang, le tableau imprimé ne le montre plus.
+- Essai : `supabase/tests/essai_251.sql` (4 contrôles).
+
 ## [3.4.0] — Bulletin : moyenne de la classe et meilleure moyenne
 Demande de Tut'Tank (28/12/2026), qui ne communique pas le rang. Migration **250**.
 - **Paramètres → Notation** : nouvelle case « Moyenne de la classe et meilleure moyenne », éteinte par défaut. Les autres écoles ne voient aucun changement.

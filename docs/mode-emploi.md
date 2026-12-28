@@ -493,7 +493,7 @@ Dans le même panneau, le **PV** attend **deux signatures** :
 - Publier sans PV signé **demande confirmation** mais n'est pas interdit : un conseil reporté ne doit pas bloquer l'école.
 - Chacun peut **retirer sa propre** signature, jamais celle d'un autre.
 
-Le **barème**, la **moyenne de passage** et les **mentions** sont ceux définis dans Paramètres → Notation (barème /20 par défaut : Passable ≥10, Assez Bien ≥12, Bien ≥14, Très Bien ≥16).
+Le **barème**, la **moyenne de passage** et les **mentions** sont ceux définis dans Paramètres → Notation (barème /20 par défaut : Passable ≥10, Assez Bien ≥12, Bien ≥14, Très Bien ≥16). Les moyennes suivent ce barème partout : bulletins, accueil Pédagogie, tableau d'honneur et espace parents (version 3.4.1).
 
 Au **collège et au-delà**, le bulletin affiche aussi le **nombre d'absences** de la période — à condition que la période soit **datée** (§2.5). Au préscolaire et à l'élémentaire, il ne l'affiche pas.
 

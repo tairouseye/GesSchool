@@ -173,6 +173,15 @@ export async function enfantMoyennes(eleveId) {
   }).catch(() => null);
 }
 
+// Le barème de l'école de l'enfant (mig. 251). `null` = on ne sait pas.
+export async function enfantBareme(eleveId) {
+  return avecRepli(`enfantBareme:${eleveId}`, async () => {
+    const { data, error } = await supabase.rpc("enfant_bareme", { p_eleve: eleveId });
+    if (error) throw error;
+    return data ?? null;
+  }).catch(() => null);
+}
+
 export async function enfantBulletinLignes(bulletinId) {
   return avecRepli(`enfantBulletinLignes:${bulletinId}`, async () => {
     const { data, error } = await supabase.rpc("enfant_bulletin_lignes", { p_bulletin: bulletinId });

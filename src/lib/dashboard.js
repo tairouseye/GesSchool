@@ -1,3 +1,4 @@
+import { baremeValide, depuis20 } from "@/lib/moyennesBareme.js";
 import { supabase } from "@/lib/supabase.js";
 
 // GesSchool — statistiques du tableau de bord (calculées depuis la base).
@@ -295,7 +296,7 @@ export async function statsPedagogie(ecoleId, anneeId) {
   // Tout en parallèle : inscriptions, moyennes (agrégées côté Postgres),
   // absences, et ce qui attend une décision (justificatifs déposés par les
   // parents, bulletins en relecture ou arrêtés mais pas encore diffusés).
-  const [inscRes, moyEcoleRes, moyNivRes, njRes, asRes, ajRes, eaRes, brRes, vaRes] = await Promise.all([
+  const [inscRes, moyEcoleRes, moyNivRes, njRes, asRes, ajRes, eaRes, brRes, vaRes, notRes] = await Promise.all([
     anneeId
       ? supabase.from("inscriptions")
           .select("redoublant, eleves(sexe), classes(niveau_id, niveaux(libelle, ordre))")
@@ -309,6 +310,7 @@ export async function statsPedagogie(ecoleId, anneeId) {
     compter("absences", (q) => q.eq("statut", "en_attente")),
     bulletinsAnnee(ecoleId, anneeId, "brouillon"),
     bulletinsAnnee(ecoleId, anneeId, "valide"),
+    supabase.from("parametres").select("valeur").eq("ecole_id", ecoleId).eq("cle", "notation").maybeSingle(),
   ]);
 
   // Inscriptions → effectif, sexe, redoublants, répartition par niveau
@@ -326,13 +328,15 @@ export async function statsPedagogie(ecoleId, anneeId) {
     }
   }
 
-  // Moyennes calculées côté Postgres (générale + par niveau, /20)
+  // Moyennes calculées côté Postgres (générale + par niveau, /20),
+  // puis ramenées au barème de l'école. Réglage illisible : 20, valeur et suffixe.
+  const bareme = baremeValide(notRes.data?.valeur?.bareme);
   const gRow = (moyEcoleRes.data ?? [])[0] || {};
-  const moyenne = gRow.moyenne != null ? Number(gRow.moyenne) : null;
+  const moyenne = depuis20(gRow.moyenne, bareme);
   const nbNotes = gRow.moyenne != null ? Number(gRow.n) : 0;
   const moyParNiveau = {};
   for (const row of moyNivRes.data ?? []) {
-    if (row.niveau_id != null && row.moyenne != null) moyParNiveau[row.niveau_id] = Number(row.moyenne);
+    if (row.niveau_id != null && row.moyenne != null) moyParNiveau[row.niveau_id] = depuis20(row.moyenne, bareme);
   }
 
   const niveaux = Object.entries(parNiveau)
@@ -341,7 +345,7 @@ export async function statsPedagogie(ecoleId, anneeId) {
 
   return {
     effectif, filles, garcons, redoublants,
-    niveaux, moyenne, nbNotes,
+    niveaux, moyenne, bareme, nbNotes,
     absNonJustif: njRes.count ?? 0, absSemaine: asRes.count ?? 0,
     absJour: ajRes.count ?? 0, justifEnAttente: eaRes.count ?? 0,
     bulletinsBrouillon: brRes.count ?? 0, bulletinsValides: vaRes.count ?? 0,

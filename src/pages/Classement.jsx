@@ -6,9 +6,7 @@ import Cachet from "@/composants/Cachet.jsx";
 import * as api from "@/lib/bulletins.js";
 import { getAnneeCourante, getClasses, getMatieres } from "@/lib/academique.js";
 import { proposerDistinction } from "@/lib/conseil.js";
-
-//  Même règle que la proposition du conseil de classe (conseil.js).
-const distinction = (m) => proposerDistinction(m) || null;
+import { baremeValide } from "@/lib/moyennesBareme.js";
 
 //  « Année entière » : classement sur la moyenne annuelle (mig. 239).
 const ANNEE = "__annee__";
@@ -25,13 +23,15 @@ export default function Classement() {
   const [resultats, setResultats] = useState(null);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState("");
+  const [notation, setNotation] = useState(null);
 
   useEffect(() => {
     (async () => {
       try {
         const an = await getAnneeCourante(ecoleId);
         setAnnee(an);
-        const [cls, per, mat] = await Promise.all([getClasses(ecoleId, an?.id), api.getPeriodes(ecoleId, an?.id), getMatieres(ecoleId)]);
+        const [cls, per, mat, cfg] = await Promise.all([getClasses(ecoleId, an?.id), api.getPeriodes(ecoleId, an?.id), getMatieres(ecoleId), api.getNotationConfig(ecoleId)]);
+        setNotation(cfg);
         setClasses(cls); setPeriodes(per); setMatieres(mat);
         if (per[0]) setPeriodeId(per[0].id);
       } catch (e) { setErreur(e.message); }
@@ -52,6 +52,12 @@ export default function Classement() {
 
   const classe = classes.find((c) => c.id === classeId);
   const periode = periodeId === ANNEE ? { id: ANNEE, libelle: "Année entière" } : periodes.find((p) => p.id === periodeId);
+  //  Même règle que la proposition du conseil de classe (conseil.js), sur le
+  //  barème de l'école : 7/10 vaut 14/20.
+  const bareme = baremeValide(notation?.bareme);
+  const distinction = (m) => proposerDistinction(m, bareme) || null;
+  //  L'école qui ne communique pas le rang ne l'affiche pas au mur non plus.
+  const montrerRang = notation?.afficher_rang !== false;
   const classes_ = resultats?.eleves || [];
   const honneur = classes_.filter((r) => distinction(r.moyenne));
 
@@ -74,7 +80,7 @@ export default function Classement() {
               <div className="border-b border-navy-900/10 px-6 py-3 text-sm text-navy-900/60">{classe?.libelle} · {periode?.libelle} · {classes_.length} élève(s)</div>
               <table className="w-full text-left text-sm">
                 <thead className="bg-navy-900/[0.03] text-navy-900/50">
-                  <tr><th className="px-6 py-3 font-medium">Rang</th><th className="px-6 py-3 font-medium">Élève</th><th className="px-6 py-3 text-right font-medium">Moyenne</th><th className="px-6 py-3 font-medium">Distinction</th></tr>
+                  <tr><th className="px-6 py-3 font-medium">Rang</th><th className="px-6 py-3 font-medium">Élève</th><th className="px-6 py-3 text-right font-medium">Moyenne /{bareme}</th><th className="px-6 py-3 font-medium">Distinction</th></tr>
                 </thead>
                 <tbody>
                   {classes_.map((r) => {
@@ -113,15 +119,15 @@ export default function Classement() {
               ) : (
                 <table className="mt-6 w-full text-left text-sm">
                   <thead className="border-b border-navy-900/15 text-navy-900/50">
-                    <tr><th className="py-2 font-medium">Rang</th><th className="py-2 font-medium">Élève</th><th className="py-2 text-right font-medium">Moyenne</th><th className="py-2 font-medium">Distinction</th></tr>
+                    <tr>{montrerRang && <th className="py-2 font-medium">Rang</th>}<th className="py-2 font-medium">Élève</th><th className="py-2 text-right font-medium">Moyenne /{bareme}</th><th className="py-2 pl-6 font-medium">Distinction</th></tr>
                   </thead>
                   <tbody>
                     {honneur.map((r) => (
                       <tr key={r.eleve.id} className="border-b border-navy-900/5">
-                        <td className="py-2 font-mono text-navy-900/60">{r.rang}</td>
+                        {montrerRang && <td className="py-2 font-mono text-navy-900/60">{r.rang}</td>}
                         <td className="py-2 font-medium text-navy-900">{r.eleve.prenom} {r.eleve.nom}</td>
                         <td className="py-2 text-right font-mono font-semibold">{r.moyenne.toFixed(2)}</td>
-                        <td className="py-2 font-medium text-navy-900/80">{distinction(r.moyenne)}</td>
+                        <td className="py-2 pl-6 font-medium text-navy-900/80">{distinction(r.moyenne)}</td>
                       </tr>
                     ))}
                   </tbody>

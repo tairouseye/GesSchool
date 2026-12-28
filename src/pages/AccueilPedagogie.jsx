@@ -18,12 +18,14 @@ import { couvreScolaire, couvreSuperieur } from "@/lib/paliers.js";
 import MaJournee from "@/composants/MaJournee.jsx";
 import AccueilResponsable from "@/composants/AccueilResponsable.jsx";
 import AccueilSurveillant from "@/composants/AccueilSurveillant.jsx";
+import { tonNote } from "@/lib/apercuEnfant.js";
 import { aTraiterPedagogie } from "@/lib/aTraiter.js";
 import MiseEnRoute from "@/composants/MiseEnRoute.jsx";
 
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }) : "");
-// Couleur d'une moyenne /20 : rouge sous la barre, ambre limite, vert au-dessus.
-const tonMoyenne = (m) => (m == null ? "text-navy-900/30" : m < 10 ? "text-rose-700" : m < 12 ? "text-or-600" : "text-emerald-700");
+// Couleur d'une moyenne, sur le barème de l'école : rouge sous la barre, ambre limite, vert au-dessus.
+const TEXTE_TON = { rouge: "text-rose-700", or: "text-or-600", vert: "text-emerald-700" };
+const tonMoyenne = (m, bareme) => (m == null ? "text-navy-900/30" : TEXTE_TON[tonNote(m, bareme)]);
 const pl = (n, mot, motPl = `${mot}s`) => `${n} ${n > 1 ? motPl : mot}`;
 const BADGE_JUSTIF = { rouge: "danger", or: "warning", vert: "success" };
 const pct = (v) => (v == null ? "—" : `${v.toFixed(1).replace(".", ",")} %`);
@@ -121,7 +123,7 @@ function AccueilDirection() {
             valeur={stats?.absJour} tonValeur={stats?.absJour > 0 ? "text-rose-700" : "text-navy-900"}
             ligne={stats && <span className="text-navy-900/55">{pl(stats.absSemaine, "absence")} cette semaine</span>} />
           <Chiffre chargement={chargement} label="Moyenne générale" icone="✎" ton="bleu"
-            valeur={stats?.moyenne != null ? stats.moyenne.toFixed(1).replace(".", ",") : "—"} suffixe="/20" tonValeur={tonMoyenne(stats?.moyenne)}
+            valeur={stats?.moyenne != null ? stats.moyenne.toFixed(1).replace(".", ",") : "—"} suffixe={`/${String(stats?.bareme ?? 20).replace(".", ",")}`} tonValeur={tonMoyenne(stats?.moyenne, stats?.bareme)}
             ligne={stats && <span className="text-navy-900/55">{pl(stats.nbNotes, "note saisie", "notes saisies")}</span>} />
           <Chiffre chargement={!blocs && chargement} label={`Saisie des notes${blocs?.periode ? ` (${blocs.periode.libelle})` : ""}`} icone="▤" ton="or"
             valeur={blocs ? (saisiePct != null ? `${saisiePct} %` : "—") : null} barre={saisiePct}
@@ -145,8 +147,8 @@ function AccueilDirection() {
           <Bloc titre="Moyennes par niveau">
             <BarresListe vide="Pas encore de notes cette année."
               items={(stats?.niveaux || []).filter((n) => n.moyenne != null).map((n) => ({
-                label: n.libelle, pct: (n.moyenne / 20) * 100, droite: n.moyenne.toFixed(1).replace(".", ","),
-                ton: n.moyenne < 10 ? "rouge" : n.moyenne < 12 ? "or" : "vert",
+                label: n.libelle, pct: (n.moyenne / stats.bareme) * 100, droite: n.moyenne.toFixed(1).replace(".", ","),
+                ton: tonNote(n.moyenne, stats.bareme),
               }))} />
             {stats?.niveaux?.some((n) => n.moyenne == null) && (
               <p className="mt-3 text-xs text-navy-900/50">Les niveaux sans moyenne (préscolaire) sont suivis par les acquis.</p>
