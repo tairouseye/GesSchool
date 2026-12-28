@@ -33,6 +33,7 @@ import { enfantAcquis } from "@/lib/acquis.js";
 import { valeur as valeurAcquis } from "@/lib/acquisEchelle.js";
 import { messageErreur } from "@/lib/erreurs.js";
 import { resumeRubriques, tonNote, cahierParRemise } from "@/lib/apercuEnfant.js";
+import { ordonnerLignes } from "@/lib/presentationBulletin.js";
 import { baremeValide, moyenneMatiere } from "@/lib/moyennesBareme.js";
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
@@ -837,7 +838,7 @@ function BulletinParent({ b, lignes }) {
           <tr><th className="py-2 font-medium">Matière</th><th className="py-2 text-center font-medium">Moy. /{baremeDe(b)}</th><th className="py-2 text-center font-medium">Coef.</th><th className="py-2 text-center font-medium">Pts</th><th className="py-2 font-medium">Appréciation</th></tr>
         </thead>
         <tbody>
-          {lignes.map((l, i) => (
+          {ordonnerLignes(lignes).map((l, i) => (
             <tr key={i} className="border-b border-navy-900/5">
               <td className="py-2 font-medium text-navy-900">{l.matiere}</td>
               <td className="py-2 text-center font-mono">{l.moyenne != null ? deuxDecimales(l.moyenne) : "—"}</td>

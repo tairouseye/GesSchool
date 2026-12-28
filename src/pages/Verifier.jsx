@@ -1,3 +1,4 @@
+import { fmtMoyenne } from "@/lib/presentationBulletin.js";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Logo from "@/composants/Logo.jsx";
@@ -90,7 +91,7 @@ export default function Verifier() {
                 <Ligne label="Référence" valeur={res.reference} />
                 <Ligne label="Date" valeur={fmtDate(res.date)} />
                 <Ligne label="Montant" valeur={fmtMontant(res.montant, res.devise)} />
-                <Ligne label="Moyenne générale" valeur={ex.moyenne != null ? `${Number(ex.moyenne).toFixed(2)}` : null} />
+                <Ligne label="Moyenne générale" valeur={ex.moyenne != null ? fmtMoyenne(ex.moyenne) : null} />
                 <Ligne label="Mention" valeur={ex.mention} />
                 <Ligne
                   label="Rang"

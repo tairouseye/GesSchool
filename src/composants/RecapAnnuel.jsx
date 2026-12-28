@@ -4,7 +4,7 @@
 //
 // annuel = { moyenne, rang, exAequo, mention, recap: [{ libelle, moyenne }] }
 
-const fmt = (x) => (x == null || Number.isNaN(Number(x)) ? "—" : Number(x).toFixed(2));
+import { fmtMoyenne as fmt } from "@/lib/presentationBulletin.js";
 
 export default function RecapAnnuel({ annuel, bareme = 20, afficherRang = true }) {
   if (!annuel) return null;

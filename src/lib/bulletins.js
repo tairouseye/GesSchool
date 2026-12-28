@@ -1,4 +1,5 @@
 import { reperesClasse } from "@/lib/reperesClasse.js";
+import { ordonnerLignes } from "@/lib/presentationBulletin.js";
 export { reperesParNiveau } from "@/lib/reperesClasse.js";
 import { supabase } from "@/lib/supabase.js";
 import { archiverDocument } from "@/lib/documents.js";
@@ -340,12 +341,12 @@ export function depuisCalcul(calc, matieres = []) {
         mention: e.annuel.mention ?? "—",
         recap: (e.annuel.recap ?? []).map((r) => ({ libelle: r.libelle, moyenne: nombre(r.moyenne) })),
       } : null,
-      lignes: (e.lignes ?? []).map((l) => ({
+      lignes: ordonnerLignes((e.lignes ?? []).map((l) => ({
         matiere_id: l.matiere_id,
         matiere: libelle[l.matiere_id] || "Matière",
         moyenne: nombre(l.moyenne),
         coef: Number(l.coef) || 1,
-      })),
+      }))),
     })),
   };
 }

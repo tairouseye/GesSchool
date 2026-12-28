@@ -1,7 +1,7 @@
 // Moyenne de la classe et meilleure moyenne (mig. 250), sur le bulletin de
 // l'école ET sur celui du parent : un seul composant, pour qu'ils ne divergent pas.
 // `repere` vient de `reperesClasse` ; `null` = l'école ne l'affiche pas.
-const fr = (v) => Number(v).toFixed(2).replace(".", ",");
+import { fmtMoyenne as fr } from "@/lib/presentationBulletin.js";
 
 export default function ReperesClasse({ repere, bareme = 20 }) {
   if (!repere) return null;

@@ -5,6 +5,11 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.2] — Bulletin : la virgule et l'ordre des matières
+Relecture des premiers bulletins de Tut'Tank (28/12/2026). Aucune migration.
+- **La virgule partout** : « 9,70 » et non « 9.70 », sur le bulletin de l'école, le procès-verbal, le conseil de classe, le classement, le récapitulatif de l'année et la vérification d'un bulletin.
+- **Ordre des matières** : le plus fort coefficient d'abord, puis l'alphabet, chez l'école comme chez le parent. Elles sortaient dans un ordre sans signification.
+
 ## [3.4.1] — Les moyennes sur le barème de l'école, partout
 Trois écrans restaient sur 20 pour une école notée sur 10 (Tut'Tank, 28/12/2026). Migration **251**.
 - **Espace parents → Notes** : les moyennes par matière s'affichent sur le barème de l'école, comme le bulletin. Les notes gardent le barème de leur évaluation (« 36/40 »).

@@ -1,3 +1,4 @@
+import { fmtMoyenne } from "@/lib/presentationBulletin.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { periodeDeReference } from "@/lib/dashboard.js";
@@ -346,12 +347,12 @@ export default function Bulletins() {
                       <td className="px-6 py-3 font-mono text-navy-900/60">{r.rang ?? "—"}{r.exAequo && <span className="ml-1 font-sans text-[11px] text-navy-900/50">ex aequo</span>}</td>
                       <td className="px-6 py-3 font-medium text-navy-900">{r.eleve.prenom} {r.eleve.nom}</td>
                       <td className="px-6 py-3 text-right font-mono font-semibold">
-                        {r.moyenne != null ? r.moyenne.toFixed(2) : "—"}
+                        {fmtMoyenne(r.moyenne)}
                       </td>
                       <td className="px-6 py-3">{r.mention}</td>
                       {resultats.derniere && (
                         <td className="px-6 py-3 text-right font-mono">
-                          {r.annuel?.moyenne != null ? r.annuel.moyenne.toFixed(2) : "—"}
+                          {fmtMoyenne(r.annuel?.moyenne)}
                           {r.annuel?.rang != null && <span className="ml-1 font-sans text-[11px] text-navy-900/50">({api.rangLisible(r.annuel.rang, r.annuel.exAequo)})</span>}
                         </td>
                       )}
@@ -406,7 +407,7 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
   const moys = eleves.map((r) => Number(r.moyenne)).filter((n) => !isNaN(n));
   //  Option « moyenne de la classe » : une moyenne par niveau (CI et CP séparés).
   const parNiveau = api.reperesParNiveau(eleves);
-  const moyClasse = moys.length ? (moys.reduce((s, n) => s + n, 0) / moys.length).toFixed(2) : "—";
+  const moyClasse = fmtMoyenne(moys.length ? moys.reduce((s, n) => s + n, 0) / moys.length : null);
   return (
     <Modale ouvert={ouvert} onFermer={onFermer} titre="PV du conseil de classe" large>
       <div className="zone-impression text-navy-900">
@@ -420,7 +421,7 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
         <h1 className="text-center font-display text-xl font-bold uppercase tracking-wide">Procès-verbal du conseil de classe</h1>
         <p className="mt-1 text-center text-sm text-navy-900/60">
           Classe {classe?.libelle} · {periode?.libelle} · Année {annee?.libelle} · {resultats.effectif} élève(s) · Moyenne de classe&nbsp;:{" "}
-          <b>{parNiveau.length > 1 ? parNiveau.map((n) => `${n.niveau || "autres"} ${n.moyenne.toFixed(2)}`).join(" · ") : moyClasse}</b>
+          <b>{parNiveau.length > 1 ? parNiveau.map((n) => `${n.niveau || "autres"} ${fmtMoyenne(n.moyenne)}`).join(" · ") : moyClasse}</b>
         </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
@@ -438,11 +439,11 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
               <tr key={r.eleve.id} className="border-b border-navy-900/10">
                 <td className="px-2 py-2">{r.rang ?? "—"}{r.exAequo ? " ex aequo" : ""}</td>
                 <td className="px-2 py-2 font-medium">{r.eleve.nom} {r.eleve.prenom}</td>
-                <td className="px-2 py-2 text-right font-mono">{r.moyenne != null ? Number(r.moyenne).toFixed(2) : "—"}</td>
+                <td className="px-2 py-2 text-right font-mono">{fmtMoyenne(r.moyenne)}</td>
                 <td className="px-2 py-2">{r.mention || ""}</td>
                 {resultats.derniere && (
                   <td className="px-2 py-2 text-right font-mono">
-                    {r.annuel?.moyenne != null ? r.annuel.moyenne.toFixed(2) : "—"}
+                    {fmtMoyenne(r.annuel?.moyenne)}
                     {r.annuel?.rang != null ? ` (${api.rangLisible(r.annuel.rang, r.annuel.exAequo)})` : ""}
                   </td>
                 )}
@@ -697,10 +698,10 @@ function ModaleConseil({ ouvert, onFermer, resultats, conseil, notation, classe,
               <tr key={l.eleve_id} className={`border-b border-navy-900/5 ${l.fige ? "opacity-60" : ""}`}>
                 {!derniere && <td className="px-3 py-2 font-mono text-navy-900/60">{l.rang ?? "—"}</td>}
                 <td className="px-3 py-2 font-medium text-navy-900">{l.fige && "🔒 "}{l.nom}</td>
-                <td className="px-3 py-2 text-right font-mono">{l.moyenne != null ? l.moyenne.toFixed(2) : "—"}</td>
+                <td className="px-3 py-2 text-right font-mono">{fmtMoyenne(l.moyenne)}</td>
                 {derniere && (
                   <td className="px-3 py-2 text-right font-mono font-semibold">
-                    {l.annuelle != null ? l.annuelle.toFixed(2) : "—"}
+                    {fmtMoyenne(l.annuelle)}
                     {l.rangAnnuel != null && <span className="ml-1 font-sans text-[11px] font-normal text-navy-900/50">{api.rangLisible(l.rangAnnuel, l.exAequoAnnuel)}</span>}
                   </td>
                 )}
@@ -779,10 +780,10 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
           {resultat.lignes.map((l) => (
             <tr key={l.matiere_id} className="border-b border-navy-900/5">
               <td className="py-2 font-medium text-navy-900">{l.matiere}</td>
-              <td className="py-2 text-center font-mono">{l.moyenne != null ? l.moyenne.toFixed(2) : "—"}</td>
+              <td className="py-2 text-center font-mono">{fmtMoyenne(l.moyenne)}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.coef}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">
-                {l.moyenne != null ? (l.moyenne * l.coef).toFixed(2) : "—"}
+                {fmtMoyenne(l.moyenne == null ? null : l.moyenne * l.coef)}
               </td>
               <td className="py-2 text-xs text-navy-900/70">{appMat[l.matiere_id] || ""}</td>
             </tr>
@@ -797,7 +798,7 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
         <div className="rounded-xl bg-navy-900 p-4 text-creme">
           <p className="text-xs text-creme/60">Moyenne générale</p>
           <p className="font-display text-2xl font-bold">
-            {resultat.moyenne != null ? resultat.moyenne.toFixed(2) : "—"}<span className="text-sm font-normal">/{notation.bareme}</span>
+            {fmtMoyenne(resultat.moyenne)}<span className="text-sm font-normal">/{notation.bareme}</span>
           </p>
         </div>
         {notation.afficher_rang !== false && (
