@@ -5,6 +5,13 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.0] — Bulletin : moyenne de la classe et meilleure moyenne
+Demande de Tut'Tank (28/12/2026), qui ne communique pas le rang. Migration **250**.
+- **Paramètres → Notation** : nouvelle case « Moyenne de la classe et meilleure moyenne », éteinte par défaut. Les autres écoles ne voient aucun changement.
+- **Par niveau** : dans une classe CI/CP, les CI se comparent aux CI et les CP aux CP. À moins de 3 élèves notés dans le niveau, rien ne s'affiche (la moyenne d'un camarade se devinerait).
+- Affichées sur le bulletin de l'école, sur celui des parents et sous la moyenne générale dans « Notes ». Le procès-verbal du conseil donne une moyenne par niveau.
+- Essai : `supabase/tests/essai_250.sql` (6 contrôles).
+
 ## [3.3.0] — Espace parents : la moyenne en tête, le programme replié
 Lot 3 de l'audit « parent pressé » du 20/12/2026. Migration **249**.
 - **Notes et bulletins** : la moyenne générale du dernier bulletin publié, le rang et la mention sont en tête, avec « Voir le bulletin ». Sans bulletin, la page dit « à la sortie du bulletin » au lieu d'ouvrir une page vide. Lire la moyenne ne marque pas le bulletin « consulté ».

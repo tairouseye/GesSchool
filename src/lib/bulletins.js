@@ -1,3 +1,5 @@
+import { reperesClasse } from "@/lib/reperesClasse.js";
+export { reperesParNiveau } from "@/lib/reperesClasse.js";
 import { supabase } from "@/lib/supabase.js";
 import { archiverDocument } from "@/lib/documents.js";
 import { bulletinsPerimes } from "@/lib/circuitBulletin.js";
@@ -260,6 +262,9 @@ export const DEFAUT_NOTATION = {
   ],
   insuffisant: "Insuffisant",
   afficher_rang: true,
+  //  Moyenne de la classe et meilleure moyenne, par niveau (mig. 250). Au choix
+  //  de l'école, éteint par défaut.
+  afficher_moyenne_classe: false,
   afficher_appreciations: true,
   afficher_decision: true,
   //  Étape 4 (mig. 239). Poids de chaque période dans la moyenne annuelle
@@ -326,6 +331,8 @@ export function depuisCalcul(calc, matieres = []) {
       rang: e.rang == null ? null : Number(e.rang),
       exAequo: !!e.ex_aequo,
       mention: e.mention ?? "—",
+      //  Absent quand l'option est éteinte ou que le niveau a moins de 3 moyennes.
+      repere: reperesClasse(e),
       annuel: e.annuel ? {
         moyenne: nombre(e.annuel.moyenne),
         rang: e.annuel.rang == null ? null : Number(e.annuel.rang),

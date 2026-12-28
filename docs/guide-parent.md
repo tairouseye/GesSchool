@@ -47,7 +47,7 @@ Touchez la carte d'un enfant pour ouvrir sa **fiche** : chaque rubrique y dit d�
 | **Cahier de textes** | les devoirs à faire, rangés par date de remise (« Pour demain »…), puis ce qui a été vu en classe |
 | **Notes** | la moyenne générale du dernier bulletin, puis les notes par matière |
 | **Suivi des acquis** | au préscolaire, où en est votre enfant (voir plus bas) |
-| **Bulletins** | le bulletin de chaque trimestre, avec les appréciations et la décision |
+| **Bulletins** | le bulletin de chaque trimestre, avec les appréciations, la décision et, si l'école l'a choisi, la moyenne de la classe |
 | **Absences** | et de quoi les **justifier** |
 | **Documents** | le programme officiel de la semaine pour le niveau de votre enfant (« Tout le mois » pour le reste), et la demande d'un certificat ou d'une attestation |
 | **Annonces** | les messages de l'école |

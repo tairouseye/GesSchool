@@ -20,6 +20,7 @@ import { GESPRO } from "@/lib/gespro.js";
 import { DECISIONS_FIN, DISTINCTIONS, completerConseil } from "@/lib/conseil.js";
 import { dateFr } from "@/lib/dates.js";
 import RecapAnnuel from "@/composants/RecapAnnuel.jsx";
+import ReperesClasse from "@/composants/ReperesClasse.jsx";
 
 // Signataire du bulletin : le responsable pédagogique en priorité, sinon le
 // directeur / la directrice, sinon le premier signataire déclaré.
@@ -403,6 +404,8 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
   if (!resultats) return null;
   const eleves = [...(resultats.eleves || [])].sort((a, b) => (a.rang || 999) - (b.rang || 999));
   const moys = eleves.map((r) => Number(r.moyenne)).filter((n) => !isNaN(n));
+  //  Option « moyenne de la classe » : une moyenne par niveau (CI et CP séparés).
+  const parNiveau = api.reperesParNiveau(eleves);
   const moyClasse = moys.length ? (moys.reduce((s, n) => s + n, 0) / moys.length).toFixed(2) : "—";
   return (
     <Modale ouvert={ouvert} onFermer={onFermer} titre="PV du conseil de classe" large>
@@ -416,7 +419,8 @@ function ModalePV({ ouvert, onFermer, ecole, classe, periode, annee, resultats, 
         </div>
         <h1 className="text-center font-display text-xl font-bold uppercase tracking-wide">Procès-verbal du conseil de classe</h1>
         <p className="mt-1 text-center text-sm text-navy-900/60">
-          Classe {classe?.libelle} · {periode?.libelle} · Année {annee?.libelle} · {resultats.effectif} élève(s) · Moyenne de classe&nbsp;: <b>{moyClasse}</b>
+          Classe {classe?.libelle} · {periode?.libelle} · Année {annee?.libelle} · {resultats.effectif} élève(s) · Moyenne de classe&nbsp;:{" "}
+          <b>{parNiveau.length > 1 ? parNiveau.map((n) => `${n.niveau || "autres"} ${n.moyenne.toFixed(2)}`).join(" · ") : moyClasse}</b>
         </p>
         <table className="mt-4 w-full border-collapse text-sm">
           <thead>
@@ -808,6 +812,9 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
           <p className="font-display text-xl font-bold text-navy-900">{resultat.mention}</p>
         </div>
       </div>
+
+      {/* Moyenne de la classe et meilleure moyenne, si l'école l'a choisi (mig. 250). */}
+      <ReperesClasse repere={resultat.repere} bareme={notation.bareme} />
 
       {/* Absences : à partir du collège seulement. La règle vient de la base
           (`bulletin_affiche_absences`, mig. 163) — ce composant et celui de

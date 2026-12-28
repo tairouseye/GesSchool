@@ -36,6 +36,7 @@ import { resumeRubriques, tonNote, cahierParRemise } from "@/lib/apercuEnfant.js
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
 import RecapAnnuel from "@/composants/RecapAnnuel.jsx";
+import ReperesClasse from "@/composants/ReperesClasse.jsx";
 
 const MODES_MOBILE = [["wave", "Wave"], ["orange_money", "Orange Money"], ["free_money", "Free Money"]];
 
@@ -577,6 +578,11 @@ function MoyenneOfficielle({ m, lien }) {
           {[m.rang ? `Rang ${m.rang}${m.effectif ? ` sur ${m.effectif}` : ""}` : null, m.mention].filter(Boolean).join(" · ")}
         </span>
       </span>
+      {m.repere && (
+        <span className="mt-1 block text-sm text-creme/80">
+          Moyenne de la classe {deuxDecimales(m.repere.moyenne)} · Meilleure moyenne {deuxDecimales(m.repere.meilleure)}
+        </span>
+      )}
       <span className="mt-3 flex min-h-11 items-center justify-center rounded-xl bg-white text-sm font-semibold text-navy-900">Voir le bulletin</span>
     </Link>
   );
@@ -859,6 +865,9 @@ function BulletinParent({ b, lignes }) {
           <p className="font-display text-xl font-bold text-navy-900">{b.mention || "—"}</p>
         </div>
       </div>
+
+      {/* Moyenne de la classe et meilleure moyenne, si l'école l'a choisi (mig. 250). */}
+      <ReperesClasse repere={b.repere} bareme={baremeDe(b)} />
 
       {/* Absences : affichées à partir du collège seulement. La règle n'est
           PAS décidée ici — `affiche_absences` vient de la base (mig. 163),

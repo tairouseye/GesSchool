@@ -749,7 +749,7 @@ function NotationConfig({ ecoleId, onErreur }) {
 
       <p className="mb-1 mt-5 text-sm font-medium text-navy-900/70">Affichage du bulletin</p>
       <div className="flex flex-wrap gap-4 text-sm text-navy-900/70">
-        {[["afficher_rang", "Rang"], ["afficher_appreciations", "Appréciations"], ["afficher_decision", "Décision du conseil"]].map(([k, l]) => (
+        {[["afficher_rang", "Rang"], ["afficher_moyenne_classe", "Moyenne de la classe et meilleure moyenne"], ["afficher_appreciations", "Appréciations"], ["afficher_decision", "Décision du conseil"]].map(([k, l]) => (
           <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={cfg[k] !== false} onChange={(e) => maj(k, e.target.checked)} /> {l}</label>
         ))}
       </div>

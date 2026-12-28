@@ -1,3 +1,4 @@
+import { reperesClasse } from "@/lib/reperesClasse.js";
 import { supabase } from "@/lib/supabase.js";
 import { avecRepli } from "@/lib/horsLigne.js";
 
@@ -142,11 +143,22 @@ export async function mesDemandes() {
   });
 }
 
+// Moyenne de la classe et meilleure moyenne de chaque bulletin publié, si
+// l'école l'a choisi (mig. 250). Un repère illisible ne prive jamais le parent
+// du bulletin : il manque, c'est tout.
+async function avecReperes(eleveId, bulletins) {
+  if (!bulletins?.length) return bulletins;
+  const { data, error } = await supabase.rpc("enfant_reperes_classe", { p_eleve: eleveId });
+  if (error) return bulletins;
+  const parId = Object.fromEntries((data ?? []).map((r) => [r.id, reperesClasse(r)]));
+  return bulletins.map((b) => ({ ...b, repere: parId[b.id] || null }));
+}
+
 export async function enfantBulletins(eleveId) {
   return avecRepli(`enfantBulletins:${eleveId}`, async () => {
     const { data, error } = await supabase.rpc("enfant_bulletins", { p_eleve: eleveId });
     if (error) throw error;
-    return data ?? [];
+    return avecReperes(eleveId, data ?? []);
   });
 }
 
@@ -157,7 +169,7 @@ export async function enfantMoyennes(eleveId) {
   return avecRepli(`enfantMoyennes:${eleveId}`, async () => {
     const { data, error } = await supabase.rpc("enfant_moyennes", { p_eleve: eleveId });
     if (error) throw error;
-    return data ?? null;
+    return data ? avecReperes(eleveId, data) : null;
   }).catch(() => null);
 }
 
