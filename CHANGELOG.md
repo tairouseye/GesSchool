@@ -5,6 +5,11 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.4] — Espace parents : « Vérifier les mises à jour »
+Un téléphone pouvait rester sur l'ancienne version sans que le parent sache quoi faire (28/12/2026). Aucune migration.
+- Un bouton à côté du numéro de version (menu **Plus** et **Mon compte**) cherche la nouvelle version, l'installe et recharge l'application.
+- Sinon, il dit pourquoi : déjà à jour, pas de connexion, téléchargement long ou vérification en échec. « Vous avez la dernière version » ne s'affiche que si la recherche a réussi.
+
 ## [3.4.3] — Espace parents : la version de l'application
 La version avait disparu avec le pied de page (v2.306.0). Aucune migration.
 - La version, le crédit « GesPro » et l'assistance (email, WhatsApp) sont dans le menu **Plus** du téléphone et en bas de **Mon compte**. Le pied de page ne revient pas sur les autres pages.

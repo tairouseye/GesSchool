@@ -296,7 +296,7 @@ export default function ParentLayout() {
         </ul>
         {/*  Pas de pied de page dans l'espace parent (v2.306.0) : la version et
              l'assistance sont ici, et en bas de « Mon compte » (grand écran). */}
-        <GesProSignature ton="clair" avecSlogan={false} avecContacts className="border-t border-navy-900/10 pt-3" />
+        <GesProSignature ton="clair" avecSlogan={false} avecContacts avecMiseAJour className="border-t border-navy-900/10 pt-3" />
       </PanneauBas>
 
       {surAccueil && (

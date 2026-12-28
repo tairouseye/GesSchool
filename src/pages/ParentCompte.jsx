@@ -103,7 +103,7 @@ export default function ParentCompte() {
        </details>
       </Carte>
 
-      <GesProSignature ton="clair" avecSlogan={false} avecContacts className="pt-2" />
+      <GesProSignature ton="clair" avecSlogan={false} avecContacts avecMiseAJour className="pt-2" />
     </div>
   );
 }

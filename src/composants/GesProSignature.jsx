@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import BoutonMiseAJour from "@/composants/BoutonMiseAJour.jsx";
 import { GESPRO, lienWhatsAppGesPro } from "@/lib/gespro.js";
 
 // Signature « concepteur » unifiée (remplace les pieds de page copiés).
@@ -10,6 +11,7 @@ export default function GesProSignature({
   avecSlogan = true,
   avecContacts = false,
   avecVersion = true,
+  avecMiseAJour = false,
   className = "",
 }) {
   const clair = ton === "clair";
@@ -23,6 +25,7 @@ export default function GesProSignature({
     return avecVersion ? (
       <div className={`text-center ${className}`}>
         <p className={`font-mono text-[10px] ${faible}`}>GesSchool v{__APP_VERSION__} · {__BUILD_DATE__}</p>
+        {avecMiseAJour && <BoutonMiseAJour />}
       </div>
     ) : null;
   }
@@ -41,6 +44,7 @@ export default function GesProSignature({
         </p>
       )}
       {avecVersion && <p className={`font-mono ${faible}`}>GesSchool v{__APP_VERSION__} · {__BUILD_DATE__}</p>}
+      {avecMiseAJour && <BoutonMiseAJour />}
     </div>
   );
 }

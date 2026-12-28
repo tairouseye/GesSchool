@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
+import { chercherMaj } from "@/lib/verifierMaj.js";
 
 // GesSchool — « Une nouvelle version est disponible ».
 //
@@ -66,6 +67,17 @@ function installer() {
   //  Plus rien n'attend (déjà activée ailleurs) : la page n'a qu'à se recharger.
   if (!attente && !navigator.serviceWorker?.controller) recharger();
   setTimeout(recharger, FILET);
+}
+
+// Bouton « Vérifier les mises à jour » : cherche, télécharge et installe
+// aussitôt. `suivre` reçoit chaque étape (clés de MESSAGES_MAJ).
+export async function chercherEtInstaller(suivre) {
+  suivre("recherche");
+  enregistrement ||= await navigator.serviceWorker?.getRegistration().catch(() => null);
+  const r = await chercherMaj(enregistrement, { enLigne: navigator.onLine, controlee: !!navigator.serviceWorker?.controller });
+  if (r !== "prete") { suivre(r); return; }
+  suivre("installation");
+  installer();
 }
 
 export default function MiseAJour() {
