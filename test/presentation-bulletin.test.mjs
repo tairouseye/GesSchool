@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fmtMoyenne, ordonnerLignes } from "../src/lib/presentationBulletin.js";
+import { avecAppreciations, fmtMoyenne, ordonnerLignes } from "../src/lib/presentationBulletin.js";
 
 test("la virgule, deux décimales, et « — » sans moyenne", () => {
   assert.equal(fmtMoyenne(9.7), "9,70");
@@ -24,4 +24,11 @@ test("matières : coefficient décroissant puis alphabet, école et parent parei
 test("plus de moyenne au point dans les écrans du bulletin", () => {
   for (const f of ["pages/Bulletins.jsx", "pages/Classement.jsx", "pages/Verifier.jsx", "composants/RecapAnnuel.jsx", "composants/ReperesClasse.jsx"])
     assert.doesNotMatch(readFileSync(`src/${f}`, "utf8"), /toFixed\(2\)/, f);
+});
+
+test("colonne Appréciation : seulement si une matière en a une, école et parent", () => {
+  for (const x of [null, [], [undefined, null, ""], ["  "]]) assert.equal(avecAppreciations(x), false);
+  assert.equal(avecAppreciations([undefined, "Bon travail."]), true);
+  for (const f of ["Bulletins", "ParentEnfant"])
+    assert.match(readFileSync(`src/pages/${f}.jsx`, "utf8"), /colAppreciation && <th[^>]*>Appréciation/, f);
 });

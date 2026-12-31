@@ -12,3 +12,6 @@ export const fmtMoyenne = (x) =>
 export const ordonnerLignes = (lignes = []) => [...(lignes ?? [])].sort((a, b) =>
   (Number(b.coef ?? b.coefficient) || 0) - (Number(a.coef ?? a.coefficient) || 0)
   || String(a.matiere || "").localeCompare(String(b.matiere || ""), "fr"));
+
+/** La colonne « Appréciation » ne s'affiche que si une matière au moins en a une. */
+export const avecAppreciations = (textes = []) => (textes ?? []).some((t) => String(t ?? "").trim() !== "");

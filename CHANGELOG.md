@@ -5,6 +5,12 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.6] — Bulletin : la colonne « Appréciation » vide disparaît
+Relecture du modèle de bulletin de Tut'Tank (31/12/2026). Aucune migration.
+- La colonne « Appréciation » du tableau ne s'affiche que si une matière au moins en a une, sur le bulletin de l'école comme sur celui des parents. L'appréciation générale ne change pas.
+- Sans elle, le tableau du bulletin tient sur l'écran d'un téléphone.
+- Le nom de l'école et son sigle ne sont plus répétés en bas du bulletin : le nom est déjà en haut, avec le logo.
+
 ## [3.4.5] — Moyenne de la classe : groupes A et B réunis
 Demande de Tut'Tank (31/12/2026), qui ne distingue pas ses groupes. Migration **252**.
 - La moyenne de la classe et la meilleure moyenne peuvent réunir toutes les classes d'un même niveau : tous les CI ensemble, tous les CP ensemble. Mêmes chiffres sur le bulletin de l'école et sur celui des parents.

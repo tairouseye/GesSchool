@@ -33,7 +33,7 @@ import { enfantAcquis } from "@/lib/acquis.js";
 import { valeur as valeurAcquis } from "@/lib/acquisEchelle.js";
 import { messageErreur } from "@/lib/erreurs.js";
 import { resumeRubriques, tonNote, cahierParRemise } from "@/lib/apercuEnfant.js";
-import { ordonnerLignes } from "@/lib/presentationBulletin.js";
+import { avecAppreciations, ordonnerLignes } from "@/lib/presentationBulletin.js";
 import { baremeValide, moyenneMatiere } from "@/lib/moyennesBareme.js";
 import { pastillePaiement, prochainCours, couleurEnfant, ageEnfant } from "@/lib/accueilParent.js";
 import { dateFr } from "@/lib/dates.js";
@@ -815,6 +815,7 @@ function Bulletins({ bulletins }) {
 
 function BulletinParent({ b, lignes }) {
   const totalCoef = lignes.reduce((s, l) => s + Number(l.coefficient || 0), 0);
+  const colAppreciation = avecAppreciations(lignes.map((l) => l.appreciation));
   return (
     <div className="zone-impression relative overflow-hidden rounded-xl border border-navy-900/10 bg-white p-4 sm:p-8 print:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -833,9 +834,9 @@ function BulletinParent({ b, lignes }) {
       </div>
 
       <div className="mt-6 overflow-x-auto print:overflow-visible" tabIndex={0} role="region" aria-label="Moyennes par matière">
-      <table className="w-full min-w-[30rem] text-left text-sm print:min-w-0">
+      <table className={`w-full text-left text-sm print:min-w-0 ${colAppreciation ? "min-w-[30rem]" : ""}`}>
         <thead className="border-b border-navy-900/15 text-navy-900/50">
-          <tr><th className="py-2 font-medium">Matière</th><th className="py-2 text-center font-medium">Moy. /{baremeDe(b)}</th><th className="py-2 text-center font-medium">Coef.</th><th className="py-2 text-center font-medium">Pts</th><th className="py-2 font-medium">Appréciation</th></tr>
+          <tr><th className="py-2 font-medium">Matière</th><th className="py-2 text-center font-medium">Moy. /{baremeDe(b)}</th><th className="py-2 text-center font-medium">Coef.</th><th className="py-2 text-center font-medium">Pts</th>{colAppreciation && <th className="py-2 pl-3 font-medium">Appréciation</th>}</tr>
         </thead>
         <tbody>
           {ordonnerLignes(lignes).map((l, i) => (
@@ -844,7 +845,7 @@ function BulletinParent({ b, lignes }) {
               <td className="py-2 text-center font-mono">{l.moyenne != null ? deuxDecimales(l.moyenne) : "—"}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.coefficient}</td>
               <td className="py-2 text-center font-mono text-navy-900/60">{l.moyenne != null ? deuxDecimales(Number(l.moyenne) * Number(l.coefficient)) : "—"}</td>
-              <td className="py-2 text-sm text-navy-900/70">{l.appreciation || ""}</td>
+              {colAppreciation && <td className="py-2 pl-3 text-sm text-navy-900/70">{l.appreciation || ""}</td>}
             </tr>
           ))}
           {lignes.length === 0 && <tr><td colSpan={5} className="py-3 text-navy-900/40">—</td></tr>}
@@ -914,7 +915,6 @@ function BulletinParent({ b, lignes }) {
 
       <div className="mt-6 flex items-end justify-between text-sm text-navy-900/40">
         <span>Total coefficients : <span className="font-mono">{totalCoef}</span></span>
-        <span>{b.ecole} · {b.sigle}</span>
       </div>
       <SceauVerification code={codeBulletinId(b.id)} reference={b.periode} />
     </div>

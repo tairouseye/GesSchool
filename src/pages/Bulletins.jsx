@@ -1,4 +1,4 @@
-import { fmtMoyenne } from "@/lib/presentationBulletin.js";
+import { avecAppreciations, fmtMoyenne } from "@/lib/presentationBulletin.js";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { periodeDeReference } from "@/lib/dashboard.js";
@@ -749,6 +749,7 @@ function Sel({ label, value, onChange, options }) {
 // Document bulletin (réutilisé pour l'aperçu ET l'impression PDF).
 function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = "", decision = "", distinction = "", appMat = {}, notation = api.DEFAUT_NOTATION, signataire = null, afficheAbs = false, abs = null }) {
   const totalCoef = resultat.lignes.reduce((s, l) => s + l.coef, 0);
+  const colAppreciation = avecAppreciations(resultat.lignes.map((l) => appMat[l.matiere_id]));
   return (
     <div className="zone-impression relative overflow-hidden rounded-xl border border-navy-900/10 bg-white p-8">
       <div className="flex items-start justify-between">
@@ -773,7 +774,7 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
             <th className="py-2 text-center font-medium">Moyenne</th>
             <th className="py-2 text-center font-medium">Coef.</th>
             <th className="py-2 text-center font-medium">Pts</th>
-            <th className="py-2 font-medium">Appréciation</th>
+            {colAppreciation && <th className="py-2 pl-3 font-medium">Appréciation</th>}
           </tr>
         </thead>
         <tbody>
@@ -785,7 +786,7 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
               <td className="py-2 text-center font-mono text-navy-900/60">
                 {fmtMoyenne(l.moyenne == null ? null : l.moyenne * l.coef)}
               </td>
-              <td className="py-2 text-xs text-navy-900/70">{appMat[l.matiere_id] || ""}</td>
+              {colAppreciation && <td className="py-2 pl-3 text-xs text-navy-900/70">{appMat[l.matiere_id] || ""}</td>}
             </tr>
           ))}
           {resultat.lignes.length === 0 && (
@@ -867,7 +868,6 @@ function BulletinImprimable({ ecole, classe, periode, annee, resultat, appGen = 
 
       <div className="mt-6 flex items-end justify-between text-xs text-navy-900/40">
         <span>Total coefficients : <span className="font-mono">{totalCoef}</span></span>
-        <span>{ecole?.nom} · {ecole?.sigle}</span>
       </div>
       <SceauVerification code={codeBulletin(resultat.eleve.id, periode?.id)} reference={periode?.libelle} />
       {GESPRO.afficherBranding && (
