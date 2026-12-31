@@ -5,6 +5,12 @@ La version applicative est celle de `package.json` (affichée dans l'app). Migra
 
 > Historique antérieur à `2.109.0` : voir l'historique git. Ce journal démarre au chantier **Comptabilité / RH & Paie**.
 
+## [3.4.5] — Moyenne de la classe : groupes A et B réunis
+Demande de Tut'Tank (31/12/2026), qui ne distingue pas ses groupes. Migration **252**.
+- La moyenne de la classe et la meilleure moyenne peuvent réunir toutes les classes d'un même niveau : tous les CI ensemble, tous les CP ensemble. Mêmes chiffres sur le bulletin de l'école et sur celui des parents.
+- Réglage `moyenne_classe_par` posé en base pour Tut'Tank seulement (pas encore de case dans Paramètres). Les autres écoles gardent le calcul par classe ; aucune moyenne d'élève ne change.
+- Essai : `supabase/tests/essai_252.sql` (5 contrôles).
+
 ## [3.4.4] — Espace parents : « Vérifier les mises à jour »
 Un téléphone pouvait rester sur l'ancienne version sans que le parent sache quoi faire (28/12/2026). Aucune migration.
 - Un bouton à côté du numéro de version (menu **Plus** et **Mon compte**) cherche la nouvelle version, l'installe et recharge l'application.
